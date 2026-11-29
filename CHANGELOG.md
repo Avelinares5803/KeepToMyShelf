@@ -6,6 +6,32 @@ Todos los cambios importantes de KeepToMyShelf, en español y en inglés. El for
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-11-29
+
+### Español
+
+#### Añadido
+
+- **Filtrar desde las estadísticas:** con un tipo elegido en «Mostrar», al pulsar una fila (un estado, una valoración, un año, un género o una plataforma) o una cifra (favoritos, rejugados o revisionados, físico o digital) se abre la biblioteca con los elementos que cuenta.
+- **Filtros nuevos:** «Sin estado», «Como mucho» en la valoración (junto con «Al menos» da una valoración exacta) y «Año de fin».
+
+#### Cambiado
+
+- En los **filtros avanzados**, los valores de los catálogos y de las colecciones se eligen en una lista en la que se puede escribir para buscar, por nombre o por otro nombre.
+- La **barra de herramientas de la biblioteca** (buscador, filtros, orden y tamaño de las portadas) se queda arriba al desplazarse, también en las colecciones.
+
+### English
+
+#### Added
+
+- **Filter from the statistics:** with a kind chosen in "Show", clicking a row (a status, a rating, a year, a genre or a platform) or a figure (favorites, replayed or rewatched, physical or digital) opens the library with the items it counts.
+- **New filters:** "No status", "At most" for the rating (together with "At least" it gives an exact rating) and "End year".
+
+#### Changed
+
+- In the **advanced filters**, the values of catalogs and collections are chosen from a list you can type in to search, by name or by another name.
+- The **library toolbar** (search, filters, sort and cover size) stays at the top while scrolling, also in collections.
+
 ## [1.3.0] - 2026-11-27
 
 ### Español
@@ -154,7 +180,8 @@ First published version.
 - The window **opens as it was closed** (size, position, maximized or full screen). **Full screen** with F11 or a button.
 - **Installer** for Windows 10 and 11, per user and with no administrator rights, and a **portable version** in a `.zip` that keeps its data next to the `.exe`.
 
-[Unreleased]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v1.1.0...v1.1.1

@@ -8,7 +8,7 @@ Este documento reúne **qué se quiere construir, qué está hecho y todo lo aco
 - La arquitectura, el desarrollo y las pruebas se explican en [ARCHITECTURE.es.md](ARCHITECTURE.es.md), [DEVELOPMENT.es.md](DEVELOPMENT.es.md) y [TESTING.es.md](TESTING.es.md).
 - La forma de trabajar con Claude Code está en [CLAUDE.md](../CLAUDE.md).
 
-**Última actualización:** 2026-11-29, con la v1.4-D hecha (apartado 3.14).
+**Última actualización:** 2026-11-29, con la v1.4-E hecha y la v1.4 terminada (apartado 3.14).
 
 ---
 
@@ -50,7 +50,7 @@ Aplicación de escritorio **local, sin servidor y sin conexión obligatoria** pa
 | v1.1 Uso diario                | Orden natural, filtros numéricos, mejoras de colecciones, tamaño de las portadas, arrastrar y soltar, versión 1.1.0                                   | ✅ Hecha (v1.1.1)                   |
 | v1.2 Catálogos y formularios   | Errores por campo en el formulario, fusionar valores duplicados, copiar catálogos de otro perfil, versión 1.2.0                                       | ✅ Hecha (v1.2.0)                   |
 | v1.3 Tus datos                 | Copias programadas, exportar e importar (JSON y CSV), estadísticas, versión 1.3.0                                                                     | ✅ Hecha (v1.3.0)                   |
-| v1.4 Moverse por la biblioteca | Desplegable con buscador en los filtros avanzados, barra de herramientas fija, filtros nuevos, estadísticas que llevan a la biblioteca, versión 1.4.0 | En curso (A, B, C y D hechas)       |
+| v1.4 Moverse por la biblioteca | Desplegable con buscador en los filtros avanzados, barra de herramientas fija, filtros nuevos, estadísticas que llevan a la biblioteca, versión 1.4.0 | ✅ Hecha (v1.4.0)                   |
 
 Cada fase se divide en entregas pequeñas (F5-A, F5-B…), cada una con su rama y su PR. Desde la v1.0, las entregas se nombran por versión (v1.1-A, v1.1-B…).
 
@@ -660,7 +660,7 @@ El detalle técnico está en el [ADR 0010](adr/0010-distribution.md).
     - `statsFilters` (en `features/stats/stats-filters.ts`) convierte cada fila en filtros simples, y `viewWithSimpleFilter` (en `library-view.ts`) los aplica a la vista de la biblioteca.
     - Las filas pulsables son botones con un `aria-label` que repite su texto («Terminado: 2 (50 %)»), porque dentro de un botón Chromium leería separados la etiqueta y el número.
     - En las cifras, el botón es el número, nombrado con la etiqueta y el número («Favoritos 12»), y cubre toda la cifra, porque un `dt` no puede ir dentro de un botón.
-- **v1.4-E: versión 1.4.0** (`chore/release-1.4.0`), como la v1.3-F: `npm version 1.4.0 --no-git-tag-version`, la versión 1.4.0 en el `CHANGELOG.md` y la v1.4 marcada como hecha. Antes del merge, la prueba de humo en local; después, la etiqueta `v1.4.0`, el borrador del workflow y su publicación, según [RELEASING.es.md](RELEASING.es.md).
+- **v1.4-E: versión 1.4.0** (`chore/release-1.4.0`). ✅ Hecha, como la v1.3-F: `npm version 1.4.0 --no-git-tag-version`, la versión 1.4.0 en el `CHANGELOG.md` con fecha 2026-11-29 y enlaces de comparación, y la v1.4 marcada como hecha. Las PR de la v1.4 no habían añadido sus entradas al `CHANGELOG.md`, así que se redactaron en esta entrega. Antes del merge, la prueba de humo en local; después, la etiqueta `v1.4.0`, el borrador del workflow y su publicación, según [RELEASING.es.md](RELEASING.es.md).
 
 ---
 

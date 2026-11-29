@@ -167,6 +167,22 @@ describe('StatsService', () => {
         { name: 'Consola A', count: 1 },
       ],
     });
+    // Each value comes with its id in the catalog, which the library filters by.
+    const idOf = (catalog: 'game_genre' | 'screen_genre' | 'platform', name: string) =>
+      fx.catalogs.list(token, catalog).find((each) => each.name === name)!.id;
+    expect(stats('game')).toMatchObject({
+      gameGenres: [
+        { id: idOf('game_genre', 'Zeta género'), name: 'Zeta género' },
+        { id: idOf('game_genre', 'Alfa género'), name: 'Alfa género' },
+      ],
+      platforms: [
+        { id: idOf('platform', 'Consola B'), name: 'Consola B' },
+        { id: idOf('platform', 'Consola A'), name: 'Consola A' },
+      ],
+    });
+    expect(stats('movie').screenGenres).toEqual([
+      { id: idOf('screen_genre', 'Cine género'), name: 'Cine género', count: 1 },
+    ]);
     expect(stats('game')).toMatchObject({ screenGenres: null });
     expect(stats('movie')).toMatchObject({
       gameGenres: null,

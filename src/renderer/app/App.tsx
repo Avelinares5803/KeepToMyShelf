@@ -21,11 +21,15 @@ import { CollectionsScreen } from '../features/collections/CollectionsScreen';
 import { ItemDetailScreen } from '../features/items/ItemDetailScreen';
 import { ItemEditScreen, type EditorGuard } from '../features/items/ItemEditScreen';
 import { UnsavedChangesDialog } from '../features/items/UnsavedChangesDialog';
-import { libraryViewOf, type LibraryViews } from '../features/library/library-view';
+import {
+  libraryViewOf,
+  viewWithSimpleFilter,
+  type LibraryViews,
+} from '../features/library/library-view';
 import { LibraryScreen } from '../features/library/LibraryScreen';
 import { ModeSelectionScreen } from '../features/modes/ModeSelectionScreen';
 import { ProfileSelectionScreen } from '../features/profiles/ProfileSelectionScreen';
-import { StatsScreen } from '../features/stats/StatsScreen';
+import { StatsScreen, type StatsSelection } from '../features/stats/StatsScreen';
 import { TrashScreen } from '../features/trash/TrashScreen';
 import { changeLanguage } from '../i18n';
 import { errorMessage, unwrap } from '../lib/ipc';
@@ -55,6 +59,9 @@ export function App({ initialSettings }: AppProps) {
   const [error, setError] = useState<unknown>(null);
   const [libraryViews, setLibraryViews] = useState<LibraryViews>({});
   const [collectionViews, setCollectionViews] = useState<CollectionViews>({});
+  // What the statistics show, kept (like the library views) until the profile is closed, so it
+  // is still chosen on return from a library opened from them.
+  const [statsSelection, setStatsSelection] = useState<StatsSelection>('all');
   // The common gallery of imported backgrounds, and the blur shown while its slider moves.
   const gallery = useLoad(() => window.api.backgrounds.list(), []);
   const [blurPreview, setBlurPreview] = useState<number | null>(null);
@@ -186,6 +193,7 @@ export function App({ initialSettings }: AppProps) {
     dispatch({ type: 'reset' });
     setLibraryViews({});
     setCollectionViews({});
+    setStatsSelection('all');
     setSession(opened);
   }
 
@@ -404,7 +412,20 @@ export function App({ initialSettings }: AppProps) {
           />
         );
       case 'stats':
-        return <StatsScreen token={token} />;
+        return (
+          <StatsScreen
+            token={token}
+            selection={statsSelection}
+            onSelectionChange={setStatsSelection}
+            onOpenLibrary={(kind, filters) => {
+              setLibraryViews((views) => ({
+                ...views,
+                [kind]: viewWithSimpleFilter(libraryViewOf(views, kind), filters),
+              }));
+              dispatch({ type: 'open', screen: { name: 'library', kind } });
+            }}
+          />
+        );
       case 'collection':
         return (
           <CollectionScreen

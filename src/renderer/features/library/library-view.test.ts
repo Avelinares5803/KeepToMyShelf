@@ -9,6 +9,7 @@ import {
   libraryViewOf,
   reversedSort,
   sortByField,
+  viewWithSimpleFilter,
 } from './library-view';
 import { NO_SIMPLE_FILTERS } from './simple-filters';
 
@@ -58,6 +59,30 @@ describe('library view', () => {
       expect(clearedActiveFilter({ ...view, filterMode: 'advanced' })).toEqual({
         advanced: NO_ADVANCED_FILTERS,
       });
+    });
+  });
+
+  it('shows only what some simple filters find, keeping the advanced ones and the order', () => {
+    const advanced = addCondition(rowAdded, 0);
+    const before = {
+      search: 'zelda',
+      sort: { field: 'rating', direction: 'asc' },
+      filterMode: 'advanced',
+      filters: { ...NO_SIMPLE_FILTERS, favorite: true, replay: true },
+      advanced,
+      filtersOpen: false,
+      anchor: { itemId: 7, index: 30 },
+    } as const;
+    const filters = { ...NO_SIMPLE_FILTERS, status: ['completed' as const] };
+
+    expect(viewWithSimpleFilter(before, filters)).toEqual({
+      search: '',
+      sort: { field: 'rating', direction: 'asc' },
+      filterMode: 'simple',
+      filters,
+      advanced,
+      filtersOpen: true,
+      anchor: null,
     });
   });
 

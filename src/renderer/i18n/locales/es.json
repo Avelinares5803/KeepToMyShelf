@@ -309,6 +309,8 @@
     "show": "Mostrar",
     "all": "Todo",
     "empty": "Todavía no hay nada que contar. Las estadísticas no cuentan la papelera.",
+    "pickKind": "Elige un tipo en «Mostrar» para pulsar una fila y ver sus elementos en la biblioteca.",
+    "openInLibrary": "Ver en la biblioteca",
     "sections": {
       "summary": "Resumen",
       "statuses": "Estados",

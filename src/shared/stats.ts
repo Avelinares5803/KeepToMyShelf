@@ -1,8 +1,9 @@
 import type { ItemStatus } from '../core/items/item-draft';
 import type { ItemKind } from './content';
 
-/** A catalog value and how many items have it. */
+/** A catalog value and how many items have it. The id lets the library filter by it. */
 export interface CountedValue {
+  readonly id: number;
   readonly name: string;
   readonly count: number;
 }

@@ -39,7 +39,9 @@ const FULL_GAME: ItemDraft = {
   ],
 };
 
-describe('ImportService', () => {
+// Each import first writes an automatic backup (a ZIP), which took a slow Windows CI runner over
+// the usual 5 s in a test that takes a fraction of a second locally (CI of #94).
+describe('ImportService', { timeout: 30_000 }, () => {
   let fx: ProfileFixture;
   /** The profile the file comes from. */
   let source: string;

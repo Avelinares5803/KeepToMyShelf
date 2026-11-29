@@ -57,7 +57,9 @@ function withManifest(entries: readonly TestZipEntry[], manifest: unknown): Test
 const titlesOf = (fx: ProfileFixture, token: string) =>
   fx.sessions.require(token).db.prepare('SELECT title FROM item ORDER BY title').pluck().all();
 
-describe('RestoreService', () => {
+// Each test starts from a full backup (a ZIP with a large image) and restores one, which took a
+// slow Windows CI runner over the usual 5 s, and the hook over 10 s (CI of #94).
+describe('RestoreService', { timeout: 30_000 }, () => {
   let fx: ProfileFixture;
   let profileId: string;
   let token: string;
@@ -107,7 +109,7 @@ describe('RestoreService', () => {
     await addItemWithMedia('Chrono Trigger');
     backupPath = join(fx.scratchDir, 'Copia de Ana.zip');
     await fx.backups.createForSession(token, backupPath, noProgress);
-  });
+  }, 30_000);
 
   afterEach(() => {
     fx.cleanup();

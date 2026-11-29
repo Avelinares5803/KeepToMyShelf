@@ -183,33 +183,38 @@ describe('scheduled backups', () => {
     });
   });
 
-  it(`keeps the ${SCHEDULED_BACKUPS_KEPT} most recent of each profile, and nothing else is removed`, async () => {
-    // Another profile's, an automatic one and a file of the user are not counted nor touched.
-    const otherId = fx.profiles.create({ name: 'Bea' }).profile.id;
-    mkdirSync(dirOf(otherId), { recursive: true });
-    const old = '2020-01-01 10-00-00 - Bea - scheduled.zip';
-    writeFileSync(join(dirOf(otherId), old), 'x');
-    const automatic = '2020-01-01 10-00-00 - Ana - before-delete.zip';
-    writeFileSync(join(fx.paths.backupsDir, automatic), 'x');
-    mkdirSync(dirOf(profileId), { recursive: true });
-    writeFileSync(join(dirOf(profileId), 'mía.zip'), 'x');
+  // It writes 12 backups in a row, which took a slow runner over the usual 5 s (release of 1.4.0).
+  it(
+    `keeps the ${SCHEDULED_BACKUPS_KEPT} most recent of each profile, and nothing else is removed`,
+    { timeout: 30_000 },
+    async () => {
+      // Another profile's, an automatic one and a file of the user are not counted nor touched.
+      const otherId = fx.profiles.create({ name: 'Bea' }).profile.id;
+      mkdirSync(dirOf(otherId), { recursive: true });
+      const old = '2020-01-01 10-00-00 - Bea - scheduled.zip';
+      writeFileSync(join(dirOf(otherId), old), 'x');
+      const automatic = '2020-01-01 10-00-00 - Ana - before-delete.zip';
+      writeFileSync(join(fx.paths.backupsDir, automatic), 'x');
+      mkdirSync(dirOf(profileId), { recursive: true });
+      writeFileSync(join(dirOf(profileId), 'mía.zip'), 'x');
 
-    const made: string[] = [];
-    for (let index = 0; index < SCHEDULED_BACKUPS_KEPT + 2; index++) {
-      addItem(`Juego ${index}`);
-      fx.advanceDays(7);
-      await fx.scheduledBackups.runDue();
-      made.push(
-        saved()
-          .filter((name) => name !== 'mía.zip')
-          .at(-1)!,
-      );
-    }
+      const made: string[] = [];
+      for (let index = 0; index < SCHEDULED_BACKUPS_KEPT + 2; index++) {
+        addItem(`Juego ${index}`);
+        fx.advanceDays(7);
+        await fx.scheduledBackups.runDue();
+        made.push(
+          saved()
+            .filter((name) => name !== 'mía.zip')
+            .at(-1)!,
+        );
+      }
 
-    expect(saved()).toEqual([...made.slice(2), 'mía.zip']);
-    expect(savedOf(otherId)).toEqual([old]);
-    expect(existsSync(join(fx.paths.backupsDir, automatic))).toBe(true);
-  });
+      expect(saved()).toEqual([...made.slice(2), 'mía.zip']);
+      expect(savedOf(otherId)).toEqual([old]);
+      expect(existsSync(join(fx.paths.backupsDir, automatic))).toBe(true);
+    },
+  );
 
   it('can be restored like any other backup', async () => {
     fx.advanceDays(7);

@@ -78,6 +78,7 @@ git push origin v1.1.0
 ## If something goes wrong
 
 - **The workflow fails:** fix the problem in a pull request and create a new tag: the next release candidate (`v1.1.0-rc.2`) if a candidate failed, or the next patch version (`v1.1.1`) if a final version failed, even if it was never published. That is what happened with 1.1.0. **Never move a tag that was already pushed**: someone may have downloaded what it pointed to.
+- **A test fails by chance:** if the code is fine and a test just failed on a slow runner (for example, it ran out of time), open the failed run in **Actions** and click **Re-run failed jobs**. It runs again on the same commit, without moving the tag, and creates the draft if everything passes. That is what happened with 1.4.0. Then fix the test in a pull request, without a new version.
 - **The smoke test and `Expand-Archive`:** the script unzips the portable zip with .NET (`[IO.Compression.ZipFile]::ExtractToDirectory`), not with `Expand-Archive`. In GitHub Actions, PowerShell 7 starts Windows PowerShell 5.1, which inherits `PSModulePath` and loads PowerShell 7's `Archive` module, which does not work with the .NET Framework. That is why the 1.1.0 workflow failed.
 - **The tag does not match the version:** delete it and create it again. It is safe because the workflow has created nothing:
 

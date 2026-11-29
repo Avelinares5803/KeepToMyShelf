@@ -129,11 +129,134 @@ test('sums up the library, by kind, without the trash', async () => {
     .getByRole('button', { name: 'Ana', exact: true })
     .click();
   await button('Estadísticas').click();
+  // The kind chosen is kept until the profile is closed.
+  await expect(page.getByLabel('Mostrar')).toHaveValue('movie');
+  await page.getByLabel('Mostrar').selectOption('all');
   await expect(figure('Resumen', 'Total')).toHaveText('3');
   await expect(bars('Géneros de videojuegos')).toHaveText(['Aventura uno: 1']);
   await expect(bars('Mis plataformas')).toHaveText(['Consola uno: 1']);
   await expect(figure('Horas jugadas', 'Tiempo total')).toHaveText('01:30');
   await expect(section('Terminados por año')).not.toContainText('sin fecha');
+});
+
+test('opens the library with exactly the items a row or a figure counts', async () => {
+  seedItems(dataDir, [
+    {
+      title: 'Zelda',
+      status: 'completed',
+      finishedOn: '2021-03-14',
+      rating: 10,
+      favorite: true,
+      physical: true,
+      entries: [genre('Aventura uno'), owned('Consola uno')],
+    },
+    {
+      title: 'Metroid',
+      status: 'completed',
+      finishedOn: 'unknown',
+      rating: 7,
+      entries: [genre('Aventura uno'), genre('Acción uno'), owned('Consola dos')],
+    },
+    // Ended in 2021, but not completed.
+    { title: 'Tetris', status: 'abandoned', finishedOn: '2021' },
+    { title: 'Pong', rating: 7, digital: true },
+    // Another library.
+    { kind: 'movie', title: 'Alien', status: 'completed', finishedOn: '2021', rating: 7 },
+  ]);
+  const titles = page.locator('.item-card__title');
+  const panel = page.getByRole('region', { name: 'Filtros simples', exact: true });
+  const show = page.getByLabel('Mostrar');
+
+  // With every kind, it is not known which library to open: nothing can be pressed.
+  await button('Estadísticas').click();
+  await expect(page.getByText(/^Elige un tipo en «Mostrar» para pulsar una fila/)).toBeVisible();
+  await expect(page.locator('.stats__grid').getByRole('button')).toHaveCount(0);
+
+  await show.selectOption('game');
+  await expect(page.getByText(/^Elige un tipo/)).toHaveCount(0);
+  // Rows with nothing in them cannot be pressed either.
+  await expect(section('Estados').getByRole('button')).toHaveCount(3);
+  await expect(bars('Estados').first()).toHaveText('Por empezar: 0 (0 %)');
+
+  /** Presses a row (or figure) and checks the library it opens, then goes back. */
+  const pressAndExpect = async (sectionName: string, name: string, expected: string[]) => {
+    await section(sectionName).getByRole('button', { name, exact: true }).click();
+    await expect(heading(`Videojuegos (${expected.length})`)).toBeVisible();
+    await expect(titles).toHaveText(expected);
+    await expect(panel).toBeVisible();
+    await button('Volver').click();
+    await expect(heading('Estadísticas')).toBeVisible();
+    // The kind chosen is kept on return.
+    await expect(show).toHaveValue('game');
+  };
+
+  // Completed in 2021: the status and the end year.
+  await section('Terminados por año').getByRole('button', { name: '2021: 1', exact: true }).click();
+  await expect(titles).toHaveText(['Zelda']);
+  await expect(button('Filtros (3)')).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Ruta de navegación' })).toContainText(
+    'Estadísticas',
+  );
+  await button('Volver').click();
+  await expect(show).toHaveValue('game');
+
+  await pressAndExpect('Valoraciones', '3,5 estrellas: 2 (50 %)', ['Metroid', 'Pong']);
+  await pressAndExpect('Valoraciones', 'Sin valorar: 1 (25 %)', ['Tetris']);
+  await pressAndExpect('Estados', 'Sin estado: 1 (25 %)', ['Pong']);
+  await pressAndExpect('Estados', 'Terminado: 2 (50 %)', ['Metroid', 'Zelda']);
+  await pressAndExpect('Géneros', 'Aventura uno: 2', ['Metroid', 'Zelda']);
+  await pressAndExpect('Mis plataformas', 'Consola uno: 1', ['Zelda']);
+  await pressAndExpect('Resumen', 'Favoritos 1', ['Zelda']);
+  await pressAndExpect('Resumen', 'Digital 1', ['Pong']);
+  // Favorites, physical and digital can; the total, the replays (none) and the hours cannot.
+  await expect(section('Resumen').getByRole('button')).toHaveCount(3);
+  await expect(section('Horas jugadas').getByRole('button')).toHaveCount(0);
+
+  // The kind chosen is kept until the profile is closed, also through the mode selection.
+  await page
+    .getByRole('navigation', { name: 'Ruta de navegación' })
+    .getByRole('button', { name: 'Ana', exact: true })
+    .click();
+  await button('Estadísticas').click();
+  await expect(show).toHaveValue('game');
+});
+
+test('replaces the simple filters and the search, keeping the advanced filters', async () => {
+  seedItems(dataDir, [
+    { title: 'Zelda', favorite: true, entries: [genre('Aventura uno')] },
+    { title: 'Metroid', replay: true, entries: [genre('Aventura uno')] },
+    { title: 'Tetris', favorite: true },
+  ]);
+  const titles = page.locator('.item-card__title');
+
+  // The games library, with a search, a simple filter and an advanced one in use.
+  await button('Videojuegos').click();
+  await page.getByLabel('Buscar por título', { exact: true }).fill('zzz');
+  await button('Filtros').click();
+  await page.getByRole('checkbox', { name: 'Rejugados', exact: true }).check();
+  await button('Filtros avanzados').click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Usar filtros avanzados' }).click();
+  await button('Añadir condición').click();
+  await page.getByLabel('Campo', { exact: true }).selectOption({ label: 'Géneros' });
+  await page.getByLabel('Valor', { exact: true }).click();
+  await page.getByRole('option', { name: 'Aventura uno', exact: true }).click();
+  await expect(button('Filtros (1)')).toBeVisible();
+
+  await page
+    .getByRole('navigation', { name: 'Ruta de navegación' })
+    .getByRole('button', { name: 'Ana', exact: true })
+    .click();
+  await button('Estadísticas').click();
+  await page.getByLabel('Mostrar').selectOption('game');
+  await section('Resumen').getByRole('button', { name: 'Favoritos 2', exact: true }).click();
+
+  // Only "Favorite", in the simple filters, which apply; the advanced ones are kept.
+  await expect(titles).toHaveText(['Tetris', 'Zelda']);
+  await expect(page.getByLabel('Buscar por título', { exact: true })).toHaveValue('');
+  await expect(button('Filtros simples (1)')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button('Filtros avanzados (1)')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByRole('checkbox', { name: 'Favoritos', exact: true })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Rejugados', exact: true })).not.toBeChecked();
 });
 
 test('shows the ten most used genres, and all of them on request', async () => {

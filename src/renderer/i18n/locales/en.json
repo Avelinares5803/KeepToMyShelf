@@ -309,6 +309,8 @@
     "show": "Show",
     "all": "All",
     "empty": "There is nothing to count yet. Statistics do not count the trash.",
+    "pickKind": "Choose a kind in “Show” to press a row and see its items in the library.",
+    "openInLibrary": "See in the library",
     "sections": {
       "summary": "Summary",
       "statuses": "Statuses",

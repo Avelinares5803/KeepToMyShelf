@@ -8,7 +8,7 @@ Este documento reúne **qué se quiere construir, qué está hecho y todo lo aco
 - La arquitectura, el desarrollo y las pruebas se explican en [ARCHITECTURE.es.md](ARCHITECTURE.es.md), [DEVELOPMENT.es.md](DEVELOPMENT.es.md) y [TESTING.es.md](TESTING.es.md).
 - La forma de trabajar con Claude Code está en [CLAUDE.md](../CLAUDE.md).
 
-**Última actualización:** 2026-11-28, con la v1.4-C hecha (apartado 3.14).
+**Última actualización:** 2026-11-29, con la v1.4-D hecha (apartado 3.14).
 
 ---
 
@@ -50,7 +50,7 @@ Aplicación de escritorio **local, sin servidor y sin conexión obligatoria** pa
 | v1.1 Uso diario                | Orden natural, filtros numéricos, mejoras de colecciones, tamaño de las portadas, arrastrar y soltar, versión 1.1.0                                   | ✅ Hecha (v1.1.1)                   |
 | v1.2 Catálogos y formularios   | Errores por campo en el formulario, fusionar valores duplicados, copiar catálogos de otro perfil, versión 1.2.0                                       | ✅ Hecha (v1.2.0)                   |
 | v1.3 Tus datos                 | Copias programadas, exportar e importar (JSON y CSV), estadísticas, versión 1.3.0                                                                     | ✅ Hecha (v1.3.0)                   |
-| v1.4 Moverse por la biblioteca | Desplegable con buscador en los filtros avanzados, barra de herramientas fija, filtros nuevos, estadísticas que llevan a la biblioteca, versión 1.4.0 | En curso (A, B y C hechas)          |
+| v1.4 Moverse por la biblioteca | Desplegable con buscador en los filtros avanzados, barra de herramientas fija, filtros nuevos, estadísticas que llevan a la biblioteca, versión 1.4.0 | En curso (A, B, C y D hechas)       |
 
 Cada fase se divide en entregas pequeñas (F5-A, F5-B…), cada una con su rama y su PR. Desde la v1.0, las entregas se nombran por versión (v1.1-A, v1.1-B…).
 
@@ -644,13 +644,22 @@ El detalle técnico está en el [ADR 0010](adr/0010-distribution.md).
     - La valoración es `(al menos Y como mucho) O sin valorar`. Cada desplegable elegido cuenta 1 en «Filtros (N)». Si «Al menos» es mayor que «Como mucho», los dos se marcan como no válidos y aparece un aviso; no sale ningún elemento. Cada nombre va encima de su desplegable, para que quepa «4,5 estrellas» en el ancho de la sección.
     - «Año de fin» existe en los tres tipos y se ofrece, como los demás números, cuando algún elemento lo tiene.
   - **Por dentro:** la medida `finishedYear` y el operador `isEmpty` en las opciones (`choice`). Las dos usan la misma regla que las estadísticas: el estado `NULL` es «Sin estado», y el año solo se toma de una fecha que empieza por cuatro cifras. Una prueba de integración comprueba que el filtro y las estadísticas cuentan lo mismo, lo que necesita la v1.4-D.
-- **v1.4-D: pulsar las estadísticas para filtrar** (`feat/stats-to-library`). Acordado el 2026-11-28:
+- **v1.4-D: pulsar las estadísticas para filtrar** (`feat/stats-to-library`). ✅ Hecha. Acordado el 2026-11-28:
   - **Se pueden pulsar** las filas de estados (también «Sin estado»), valoraciones (también «Sin valorar»), terminados por año, géneros y plataformas, y las cifras de favoritos, rejugados, físico y digital. **No se pueden pulsar** el total, los totales por tipo ni las horas jugadas.
   - **La biblioteca muestra exactamente los elementos que cuenta la fila.** Por ejemplo, «Terminados en 2025» es el estado «Terminado» y el año de fin 2025.
   - **Solo con un tipo elegido en «Mostrar».** Con «Todo» no se sabe qué biblioteca abrir, porque los estados mezclan los tres tipos y los géneros de películas y series son de dos bibliotecas.
   - **Se sustituyen los filtros simples sin preguntar:** la biblioteca se abre con ese único filtro, la búsqueda vacía y el panel de filtros abierto, para que se vea qué se ha aplicado. Los filtros avanzados no se tocan.
   - **Al volver, Estadísticas conserva el tipo elegido**, que hoy se reiniciaría a «Todo».
-  - Por dentro: las estadísticas de géneros y plataformas devuelven también el id de cada valor, porque los filtros trabajan con ids.
+  - **Detalles acordados al implementarla (2026-11-29):**
+    - Las filas y cifras con 0 no se pueden pulsar, porque abrirían una biblioteca vacía.
+    - El tipo elegido dura hasta cerrar el perfil, como las vistas de la biblioteca: se conserva también al salir a la pantalla de modos y volver a entrar.
+    - Con «Todo», una nota bajo el título explica que hay que elegir un tipo. Con un tipo, las filas se resaltan al pasar el ratón y tienen el aviso «Ver en la biblioteca».
+    - La biblioteca se abre arriba del todo y conserva el orden. Si se usaban los filtros avanzados, pasa a los simples sin preguntar, y los avanzados se guardan.
+  - **Por dentro:**
+    - Las estadísticas de géneros y plataformas devuelven también el id de cada valor, porque los filtros trabajan con ids.
+    - `statsFilters` (en `features/stats/stats-filters.ts`) convierte cada fila en filtros simples, y `viewWithSimpleFilter` (en `library-view.ts`) los aplica a la vista de la biblioteca.
+    - Las filas pulsables son botones con un `aria-label` que repite su texto («Terminado: 2 (50 %)»), porque dentro de un botón Chromium leería separados la etiqueta y el número.
+    - En las cifras, el botón es el número, nombrado con la etiqueta y el número («Favoritos 12»), y cubre toda la cifra, porque un `dt` no puede ir dentro de un botón.
 - **v1.4-E: versión 1.4.0** (`chore/release-1.4.0`), como la v1.3-F: `npm version 1.4.0 --no-git-tag-version`, la versión 1.4.0 en el `CHANGELOG.md` y la v1.4 marcada como hecha. Antes del merge, la prueba de humo en local; después, la etiqueta `v1.4.0`, el borrador del workflow y su publicación, según [RELEASING.es.md](RELEASING.es.md).
 
 ---

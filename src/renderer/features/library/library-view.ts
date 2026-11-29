@@ -62,6 +62,20 @@ export const clearedActiveFilter = (view: LibraryView): Partial<LibraryView> =>
 export const libraryViewOf = (views: LibraryViews, kind: ItemKind): LibraryView =>
   views[kind] ?? INITIAL_LIBRARY_VIEW;
 
+/**
+ * The library showing only what `filters` find (e.g. a row of the statistics): those simple
+ * filters replace the ones marked, the search is emptied, the panel opens so they can be seen,
+ * and the list starts from the top. The advanced filters and the order are kept.
+ */
+export const viewWithSimpleFilter = (view: LibraryView, filters: SimpleFilters): LibraryView => ({
+  ...view,
+  search: '',
+  filterMode: 'simple',
+  filters,
+  filtersOpen: true,
+  anchor: null,
+});
+
 /** Titles read from A to Z; for the rest, what people look for first is the newest or best. */
 function initialDirection(field: ItemSortField): SortDirection {
   return field === 'title' ? 'asc' : 'desc';

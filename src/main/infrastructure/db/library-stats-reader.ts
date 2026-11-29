@@ -136,7 +136,7 @@ function countValues(
 ): CountedValue[] {
   return db
     .prepare(
-      `SELECT entry.name AS name, count(*) AS count
+      `SELECT entry.id AS id, entry.name AS name, count(*) AS count
        FROM item_entry
        JOIN item ON item.id = item_entry.item_id
        JOIN catalog_entry entry ON entry.id = item_entry.entry_id

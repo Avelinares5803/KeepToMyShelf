@@ -8,7 +8,7 @@ Este documento reúne **qué se quiere construir, qué está hecho y todo lo aco
 - La arquitectura, el desarrollo y las pruebas se explican en [ARCHITECTURE.es.md](ARCHITECTURE.es.md), [DEVELOPMENT.es.md](DEVELOPMENT.es.md) y [TESTING.es.md](TESTING.es.md).
 - La forma de trabajar con Claude Code está en [CLAUDE.md](../CLAUDE.md).
 
-**Última actualización:** 2026-11-29, con la v1.4-E hecha y la v1.4 terminada (apartado 3.14).
+**Última actualización:** 2026-11-29, con la v1.4.0 publicada (apartado 3.14).
 
 ---
 
@@ -660,7 +660,9 @@ El detalle técnico está en el [ADR 0010](adr/0010-distribution.md).
     - `statsFilters` (en `features/stats/stats-filters.ts`) convierte cada fila en filtros simples, y `viewWithSimpleFilter` (en `library-view.ts`) los aplica a la vista de la biblioteca.
     - Las filas pulsables son botones con un `aria-label` que repite su texto («Terminado: 2 (50 %)»), porque dentro de un botón Chromium leería separados la etiqueta y el número.
     - En las cifras, el botón es el número, nombrado con la etiqueta y el número («Favoritos 12»), y cubre toda la cifra, porque un `dt` no puede ir dentro de un botón.
-- **v1.4-E: versión 1.4.0** (`chore/release-1.4.0`). ✅ Hecha, como la v1.3-F: `npm version 1.4.0 --no-git-tag-version`, la versión 1.4.0 en el `CHANGELOG.md` con fecha 2026-11-29 y enlaces de comparación, y la v1.4 marcada como hecha. Las PR de la v1.4 no habían añadido sus entradas al `CHANGELOG.md`, así que se redactaron en esta entrega. Antes del merge, la prueba de humo en local; después, la etiqueta `v1.4.0`, el borrador del workflow y su publicación, según [RELEASING.es.md](RELEASING.es.md).
+- **v1.4-E: versión 1.4.0** (`chore/release-1.4.0`). ✅ Hecha, como la v1.3-F: `npm version 1.4.0 --no-git-tag-version`, la versión 1.4.0 en el `CHANGELOG.md` con fecha 2026-11-29 y enlaces de comparación, y la v1.4 marcada como hecha. Las PR de la v1.4 no habían añadido sus entradas al `CHANGELOG.md`, así que se redactaron en esta entrega. Antes del merge se pasó la prueba de humo en local con los archivos 1.4.0. Después del merge: la etiqueta `v1.4.0`, el borrador del workflow y su publicación, según [RELEASING.es.md](RELEASING.es.md). **La v1.4.0 se publicó el 2026-11-29.**
+  - **El workflow de la release falló la primera vez** en una prueba de las copias programadas («keeps the 10 most recent…»), que hace 12 copias seguidas y superó los 5 s de Vitest en un runner lento (la batería tardó 153 s, frente a 32 s en local). La #87 ya había dado 30 s a las pruebas de ese archivo que escriben archivos grandes, pero no a esta. Como el código estaba bien, se reintentó con **Re-run failed jobs**, sobre la misma etiqueta, y pasó. No hizo falta una 1.4.1.
+  - **Después** (`fix/scheduled-backups-timeout`): esa prueba tiene también 30 s, y RELEASING explica cuándo reintentar el workflow y cuándo hace falta una versión nueva. Se miraron las demás pruebas lentas: `item-filter-values` ya tiene su propio límite, y las siguientes (de 1,5 a 1,7 s en local, de medios y copias) no han fallado nunca en la CI, así que no se tocaron.
 
 ---
 

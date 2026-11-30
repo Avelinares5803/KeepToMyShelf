@@ -8,7 +8,7 @@ Este documento reúne **qué se quiere construir, qué está hecho y todo lo aco
 - La arquitectura, el desarrollo y las pruebas se explican en [ARCHITECTURE.es.md](ARCHITECTURE.es.md), [DEVELOPMENT.es.md](DEVELOPMENT.es.md) y [TESTING.es.md](TESTING.es.md).
 - La forma de trabajar con Claude Code está en [CLAUDE.md](../CLAUDE.md).
 
-**Última actualización:** 2026-11-30, con la corrección de la fila al volver a la biblioteca (apartado 3.14).
+**Última actualización:** 2026-11-30, con la versión 1.4.1 (apartado 3.14).
 
 ---
 
@@ -50,7 +50,7 @@ Aplicación de escritorio **local, sin servidor y sin conexión obligatoria** pa
 | v1.1 Uso diario                | Orden natural, filtros numéricos, mejoras de colecciones, tamaño de las portadas, arrastrar y soltar, versión 1.1.0                                   | ✅ Hecha (v1.1.1)                   |
 | v1.2 Catálogos y formularios   | Errores por campo en el formulario, fusionar valores duplicados, copiar catálogos de otro perfil, versión 1.2.0                                       | ✅ Hecha (v1.2.0)                   |
 | v1.3 Tus datos                 | Copias programadas, exportar e importar (JSON y CSV), estadísticas, versión 1.3.0                                                                     | ✅ Hecha (v1.3.0)                   |
-| v1.4 Moverse por la biblioteca | Desplegable con buscador en los filtros avanzados, barra de herramientas fija, filtros nuevos, estadísticas que llevan a la biblioteca, versión 1.4.0 | ✅ Hecha (v1.4.0)                   |
+| v1.4 Moverse por la biblioteca | Desplegable con buscador en los filtros avanzados, barra de herramientas fija, filtros nuevos, estadísticas que llevan a la biblioteca, versión 1.4.0 | ✅ Hecha (v1.4.1)                   |
 
 Cada fase se divide en entregas pequeñas (F5-A, F5-B…), cada una con su rama y su PR. Desde la v1.0, las entregas se nombran por versión (v1.1-A, v1.1-B…).
 
@@ -677,6 +677,7 @@ El detalle técnico está en el [ADR 0010](adr/0010-distribution.md).
   - **Pero salió un fallo real de la app, en la biblioteca y en las colecciones:** al volver, Chromium redondea el desplazamiento pedido a píxeles físicos (0,8 px CSS con el escalado al 125 %), y la fila queda una fracción de píxel bajo la barra. Al salir de nuevo se anotaba la fila de encima, así que **cada ida y vuelta sin desplazarse subía una fila**.
   - **Corrección:** `noteAnchor` tiene una tolerancia de 1 px (`ROUNDING_TOLERANCE`): una fila tapada menos de un píxel no cuenta como cortada.
   - **Pruebas:** `expectReturnBelowToolbar` pulsa por coordenadas, y dos E2E nuevas (biblioteca y colección) hacen tres idas y vueltas sin desplazarse. Sin la corrección fallan 6 de 6 en la segunda vuelta; con ella, el archivo completo pasa 210 de 210 (30 vueltas).
+- **v1.4.1: versión de parche** (`chore/release-1.4.1`, 2026-11-30), con esa corrección. Como la v1.4-E: `npm version 1.4.1 --no-git-tag-version`, la versión 1.4.1 en el `CHANGELOG.md` con fecha 2026-11-30 y enlaces de comparación. Después del merge: la etiqueta `v1.4.1`, el borrador del workflow y su publicación, según [RELEASING.es.md](RELEASING.es.md).
 
 ---
 

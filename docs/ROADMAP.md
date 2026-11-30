@@ -8,7 +8,7 @@ Este documento reúne **qué se quiere construir, qué está hecho y todo lo aco
 - La arquitectura, el desarrollo y las pruebas se explican en [ARCHITECTURE.es.md](ARCHITECTURE.es.md), [DEVELOPMENT.es.md](DEVELOPMENT.es.md) y [TESTING.es.md](TESTING.es.md).
 - La forma de trabajar con Claude Code está en [CLAUDE.md](../CLAUDE.md).
 
-**Última actualización:** 2026-11-29, con la v1.4.0 publicada (apartado 3.14).
+**Última actualización:** 2026-11-30, con la corrección de la fila al volver a la biblioteca (apartado 3.14).
 
 ---
 
@@ -669,8 +669,14 @@ El detalle técnico está en el [ADR 0010](adr/0010-distribution.md).
   - **Cambios:** `restore-service.test.ts` tiene 30 s en todo el archivo y en su `beforeEach` (cada prueba parte de una copia completa con una imagen grande), e `import-service.test.ts`, 30 s en todo el archivo (cada importación escribe antes una copia automática). Se comprobó que los límites propios se aplican: con `--testTimeout=1` pasan las 61 pruebas, y sin el cambio fallan todas; lo mismo con el hook y `--hookTimeout=300`. Con el cambio, el perfil de estrés pasa sin fallos.
   - **Siguiente candidata, sin tocar:** `backup-service` también escribe ZIP y es la más justa con estrés (4,3 s, con su hook), pero no ha fallado nunca en la CI.
   - **E2E investigadas** (con un tiempo fijo de una hora):
-    - `library-sticky-toolbar.spec.ts`, «keeps the toolbar in view in a collection…»: **se reproduce** (7 de 30 sola) y **es un fallo de la app**, no de la prueba. Al volver a una colección, la cuadrícula queda a veces, de forma estable, una fila más arriba: el ancla anotada al salir es la fila de antes del último desplazamiento. Esperar dos fotogramas antes de abrir el elemento lo reduce, pero no lo elimina. Todo apunta a que el `scrollOffset` interno de TanStack Virtual queda desfasado de la posición real cuando corrige el desplazamiento al medir filas más altas de lo estimado; en las colecciones las tarjetas muestran el tipo, y la estimación de la altura de la fila no lo cuenta. En la biblioteca no falla. La prueba no se cambia: queda como corrección aparte (apartado 6).
+    - `library-sticky-toolbar.spec.ts`, «keeps the toolbar in view in a collection…»: **se reproduce** (7 de 30 sola) y **es un fallo de la app**, no de la prueba. Al volver a una colección, la cuadrícula queda a veces, de forma estable, una fila más arriba: el ancla anotada al salir es la fila de antes del último desplazamiento. Esperar dos fotogramas antes de abrir el elemento lo reduce, pero no lo elimina. Todo apunta a que el `scrollOffset` interno de TanStack Virtual queda desfasado de la posición real cuando corrige el desplazamiento al medir filas más altas de lo estimado; en las colecciones las tarjetas muestran el tipo, y la estimación de la altura de la fila no lo cuenta. En la biblioteca no falla. La prueba no se cambia: queda como corrección aparte. **Este diagnóstico resultó equivocado:** ver la entrega siguiente.
     - `backgrounds.spec.ts`, el deslizador del desenfoque: **no se reproduce** (30 de 30 sola, 20 de 20 con la CPU cargada y la batería completa, 157 de 157). No se cambia; si vuelve a fallar, hay que guardar su traza.
+- **Después: la fila al volver a la biblioteca** (`fix/collection-return-row`, 2026-11-30). Sin versión; entra en el `CHANGELOG.md` como «Unreleased».
+  - **Diagnóstico** (con un registro temporal en `LibraryGrid`): ninguna de las dos hipótesis anotadas era la causa. Las alturas estimadas de las filas coinciden con las medidas (la línea del tipo cabe en la altura mínima de la tarjeta), y el `scrollOffset` de TanStack Virtual coincide con la posición real al salir.
+  - **El fallo de la E2E de la colección era de la prueba:** antes de pulsar con `locator.click()`, Playwright a veces desplaza la tarjeta, que está 10 px bajo la barra a propósito, para mostrarla entera (16 px, lo que pide su `scroll-margin-top`, o más). La app anota bien la fila que se ve tras ese desplazamiento. Pulsando por coordenadas en la parte visible, como un usuario, pasa 30 de 30 (antes, 7 de 30). No se averiguó por qué solo ocurría en la colección.
+  - **Pero salió un fallo real de la app, en la biblioteca y en las colecciones:** al volver, Chromium redondea el desplazamiento pedido a píxeles físicos (0,8 px CSS con el escalado al 125 %), y la fila queda una fracción de píxel bajo la barra. Al salir de nuevo se anotaba la fila de encima, así que **cada ida y vuelta sin desplazarse subía una fila**.
+  - **Corrección:** `noteAnchor` tiene una tolerancia de 1 px (`ROUNDING_TOLERANCE`): una fila tapada menos de un píxel no cuenta como cortada.
+  - **Pruebas:** `expectReturnBelowToolbar` pulsa por coordenadas, y dos E2E nuevas (biblioteca y colección) hacen tres idas y vueltas sin desplazarse. Sin la corrección fallan 6 de 6 en la segunda vuelta; con ella, el archivo completo pasa 210 de 210 (30 vueltas).
 
 ---
 
@@ -707,10 +713,6 @@ Ordenadas por versión el 2026-11-19, al planificar la v1.1, y revisadas el 2026
 **Calidad, cuando encaje** (cambia los workflows, así que necesita permiso):
 
 - Ejecutar las E2E también en Linux (con xvfb) y medir la cobertura (objetivos: `core/` ≥ 90 %, `application/` e `infrastructure/` ≥ 80 %).
-
-**Correcciones pendientes** (anotadas el 2026-11-29, en `fix/slow-ci-tests`):
-
-- **Volver a una colección queda a veces una fila más arriba** (ver el apartado 3.14, «estabilizar las pruebas de la CI»). Hace fallar de vez en cuando la E2E «keeps the toolbar in view in a collection…». Opciones por comprobar: que la estimación de la altura de la fila cuente la línea del tipo cuando se muestra (`showKind`), para que el virtualizador no tenga que corregir el desplazamiento, o anotar el ancla con la posición real mientras la cuadrícula sigue montada. La E2E repetida 30 veces sirve para comprobar que falla antes y no después.
 
 **v2.0 o más adelante:**
 

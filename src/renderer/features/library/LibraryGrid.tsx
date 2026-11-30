@@ -29,6 +29,13 @@ const PLAIN_CARD_HEIGHT = 7;
 const TITLE_HEIGHT = 1.6;
 /** Rows drawn beyond the visible ones, so scrolling and Tab always find something there. */
 const OVERSCAN_ROWS = 3;
+/**
+ * In CSS pixels: a row hidden under the toolbar by less than this does not count as hidden.
+ * The browser rounds the scroll position to whole device pixels (0.8 CSS pixels at 125 %
+ * scaling), so the row returned to may end up a fraction of a pixel under the toolbar. Without
+ * this, the row above it would be noted, and each return would show one row higher.
+ */
+const ROUNDING_TOLERANCE = 1;
 
 interface LibraryGridProps {
   items: readonly ItemSummary[];
@@ -167,7 +174,7 @@ export function LibraryGrid({
   const laidOutColumns = useRef(0);
   const noteAnchor = () => {
     // The first row seen is the one just below the toolbar.
-    const offset = (virtualizer.scrollOffset ?? 0) + covered;
+    const offset = (virtualizer.scrollOffset ?? 0) + covered + ROUNDING_TOLERANCE;
     const row = offset > (box?.top ?? 0) ? virtualizer.getVirtualItemForOffset(offset) : undefined;
     const index = row === undefined ? -1 : row.index * columns;
     const item = items[index];

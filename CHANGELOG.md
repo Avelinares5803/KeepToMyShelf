@@ -6,6 +6,18 @@ Todos los cambios importantes de KeepToMyShelf, en español y en inglés. El for
 
 ## [Unreleased]
 
+### Español
+
+#### Corregido
+
+- Al volver de un elemento a la biblioteca o a una colección sin desplazarse, la cuadrícula ya no sube una fila cada vez.
+
+### English
+
+#### Fixed
+
+- Coming back from an item to the library or a collection without scrolling no longer moves the grid up one row each time.
+
 ## [1.4.0] - 2026-11-29
 
 ### Español

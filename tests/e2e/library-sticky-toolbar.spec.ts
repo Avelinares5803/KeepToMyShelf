@@ -92,18 +92,40 @@ async function scrollUnderToolbar(): Promise<string> {
 }
 
 /**
+ * Opens the item and comes back. It is clicked where it is seen, like a user would: before a
+ * locator's click(), Playwright may scroll a card that is partly under the toolbar into view,
+ * and then the row noted is the one seen after that scroll.
+ */
+async function openAndReturn(title: string): Promise<void> {
+  const { x, y, width, height } = (await card(title).boundingBox())!;
+  const toolbarBottom = (await box(toolbar())).bottom;
+  await page.mouse.click(x + width / 2, Math.max(y, toolbarBottom) + height / 4);
+  await expect(heading(title)).toBeVisible();
+  await button('Volver').click();
+  await expectToolbarAtTop();
+}
+
+/**
  * Opens the item and comes back: the row cut by the toolbar is placed whole right below it,
  * not under it, and not one row lower (which happens if the row noted is the one hidden under
  * the toolbar).
  */
 async function expectReturnBelowToolbar(title: string): Promise<void> {
-  await card(title).click();
-  await expect(heading(title)).toBeVisible();
-  await button('Volver').click();
-
-  await expectToolbarAtTop();
+  await openAndReturn(title);
   await expectBelowToolbar(card(title));
   expect(await firstBelowToolbar()).toBe(title);
+}
+
+/**
+ * Going back and forth without scrolling stays on the same row. The browser rounds the scroll
+ * position returned to, which can leave the row a fraction of a pixel under the toolbar; that
+ * row must still be the one noted, not the one above it.
+ */
+async function expectSameRowAfterReturns(title: string): Promise<void> {
+  for (let trip = 1; trip <= 3; trip += 1) {
+    await openAndReturn(title);
+    expect(await firstBelowToolbar(), `return ${trip}`).toBe(title);
+  }
 }
 
 test.beforeEach(async () => {
@@ -128,18 +150,32 @@ async function openGames(count: number): Promise<void> {
   await expect(cards().first()).toBeVisible();
 }
 
+async function openCollection(count: number): Promise<void> {
+  seedItems(dataDir, games(count));
+  seedCollections(dataDir, [{ name: 'Favoritos', items: games(count).map(({ title }) => title) }]);
+  await button('Colecciones').click();
+  await button(`Favoritos ${count} elementos`).click();
+  await expect(cards().first()).toBeVisible();
+}
+
 test('keeps the toolbar in view and returns to the item below it', async () => {
   await openGames(500);
   await expectReturnBelowToolbar(await scrollUnderToolbar());
 });
 
 test('keeps the toolbar in view in a collection, and returns to the item below it', async () => {
-  seedItems(dataDir, games(300));
-  seedCollections(dataDir, [{ name: 'Favoritos', items: games(300).map(({ title }) => title) }]);
-  await button('Colecciones').click();
-  await button('Favoritos 300 elementos').click();
-  await expect(cards().first()).toBeVisible();
+  await openCollection(300);
   await expectReturnBelowToolbar(await scrollUnderToolbar());
+});
+
+test('stays on the same row after going back and forth several times', async () => {
+  await openGames(500);
+  await expectSameRowAfterReturns(await scrollUnderToolbar());
+});
+
+test('stays on the same row of a collection after going back and forth several times', async () => {
+  await openCollection(300);
+  await expectSameRowAfterReturns(await scrollUnderToolbar());
 });
 
 test('does not hide under the toolbar the card reached going back with the keyboard', async () => {

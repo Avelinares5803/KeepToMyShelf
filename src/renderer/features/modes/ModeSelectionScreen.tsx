@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { ITEM_KINDS, type ItemKind } from '../../../shared/content';
 import {
+  AnimeEyeIcon,
   ChartIcon,
   CollectionIcon,
   FilmIcon,
@@ -20,6 +21,7 @@ const ICONS: Record<ItemKind, () => React.JSX.Element> = {
   game: GamepadIcon,
   movie: FilmIcon,
   series: TvIcon,
+  anime: AnimeEyeIcon,
 };
 
 export function ModeSelectionScreen({

@@ -13,7 +13,7 @@ import {
   ITEM_SORT_FIELDS,
   SORT_DIRECTIONS,
 } from '../core/filters/item-sort';
-import { ITEM_STATUSES } from '../core/items/item-draft';
+import { ITEM_STATUSES, RELEASE_FORMATS } from '../core/items/item-draft';
 import { IMAGE_STORAGE_CHOICES } from '../core/media/import-rules';
 import { ITEM_KINDS } from './content';
 import {
@@ -76,6 +76,9 @@ const itemDraftSchema = z.object({
   minutesPlayed: z.number().nullable(),
   seasonsCount: z.number().nullable(),
   episodesCount: z.number().nullable(),
+  releaseFormat: z.enum(RELEASE_FORMATS).nullable(),
+  seasonFrom: z.number().nullable(),
+  seasonTo: z.number().nullable(),
   relations: relationsSchema,
   releases: z.array(releaseSchema).max(1_000).readonly(),
 });

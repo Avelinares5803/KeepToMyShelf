@@ -5,7 +5,12 @@ import { ConflictError, NotFoundError } from '../../core/errors';
 import { filterFieldsFor, type NumberMeasure } from '../../core/filters/filter-fields';
 import { validateFilter, type FilterNode } from '../../core/filters/filter-tree';
 import type { ItemSort } from '../../core/filters/item-sort';
-import { validateItemDraft, type ItemDraft, type ItemStatus } from '../../core/items/item-draft';
+import {
+  validateItemDraft,
+  type ItemDraft,
+  type ItemStatus,
+  type ReleaseFormat,
+} from '../../core/items/item-draft';
 import { lowestFreeNumber } from '../../core/naming/lowest-free-number';
 import { normalizeForSearch } from '../../core/text/normalize';
 import type { ItemKind } from '../../shared/content';
@@ -69,6 +74,9 @@ interface DetailRow extends SummaryRow {
   started_on: string | null;
   finished_on: string | null;
   minutes_played: number | null;
+  release_format: ReleaseFormat | null;
+  season_from: number | null;
+  season_to: number | null;
   created_at: string;
   updated_at: string;
   seasons_count: number | null;
@@ -429,6 +437,9 @@ export class ItemService {
       minutesPlayed: row.minutes_played,
       seasonsCount: row.seasons_count,
       episodesCount: row.episodes_count,
+      releaseFormat: row.release_format,
+      seasonFrom: row.season_from,
+      seasonTo: row.season_to,
       relations: this.readRelations(db, id),
       releases: this.readReleases(db, id),
       createdAt: row.created_at,

@@ -3,7 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { catalogForRole, type Catalog, type ItemRole } from '../../../core/catalogs/catalogs';
 import { ValidationError } from '../../../core/errors';
 import type { FieldError } from '../../../core/field-errors';
-import { ITEM_STATUSES, type ItemStatus } from '../../../core/items/item-draft';
+import {
+  ITEM_STATUSES,
+  RELEASE_FORMATS,
+  type ItemStatus,
+  type ReleaseFormat,
+} from '../../../core/items/item-draft';
 import type { OwnershipFormat } from '../../../core/items/ownership';
 import type { CatalogEntrySummary } from '../../../shared/catalogs';
 import type { ItemKind } from '../../../shared/content';
@@ -334,7 +339,7 @@ function ItemForm({
     if (catalog === null) return null;
     return (
       <EntryPicker
-        label={roleLabel(t, role)}
+        label={roleLabel(t, kind, role)}
         hideLabel={options.hideLabel}
         entries={catalogs[catalog] ?? []}
         kind={kind}
@@ -557,6 +562,52 @@ function ItemForm({
                 error={errorFor('episodes')}
               />
             </div>
+          )}
+          {kind === 'anime' && (
+            <>
+              <div className="field">
+                <label htmlFor={`${id}-release-format`}>{t('items.fields.releaseFormat')}</label>
+                <select
+                  id={`${id}-release-format`}
+                  value={form.releaseFormat}
+                  onChange={(event) =>
+                    set({ releaseFormat: event.target.value as ReleaseFormat | '' })
+                  }
+                >
+                  <option value="">{t('items.notSpecified')}</option>
+                  {RELEASE_FORMATS.map((format) => (
+                    <option key={format} value={format}>
+                      {t(`items.releaseFormat.${format}`)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="inline-field">
+                <fieldset className="fieldset">
+                  <legend>{t('items.fields.seasonRange')}</legend>
+                  <div className="inline-field">
+                    <NumberField
+                      label={t('items.fields.seasonFrom')}
+                      value={form.seasonFrom}
+                      onChange={(seasonFrom) => set({ seasonFrom })}
+                      error={errorFor('seasonFrom')}
+                    />
+                    <NumberField
+                      label={t('items.fields.seasonTo')}
+                      value={form.seasonTo}
+                      onChange={(seasonTo) => set({ seasonTo })}
+                      error={errorFor('seasonTo')}
+                    />
+                  </div>
+                </fieldset>
+                <NumberField
+                  label={t('items.fields.episodes')}
+                  value={form.episodes}
+                  onChange={(episodes) => set({ episodes })}
+                  error={errorFor('episodes')}
+                />
+              </div>
+            </>
           )}
           {sheetRoles(kind).map((role) => (
             <div key={role}>{picker(role)}</div>

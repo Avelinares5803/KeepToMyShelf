@@ -26,7 +26,7 @@ describe('StatsService', () => {
   it('counts nothing in an empty library, though the default catalogs exist', () => {
     expect(stats()).toEqual({
       total: 0,
-      byKind: { game: 0, movie: 0, series: 0 },
+      byKind: { game: 0, movie: 0, series: 0, anime: 0 },
       favorites: 0,
       replays: 0,
       physical: 0,

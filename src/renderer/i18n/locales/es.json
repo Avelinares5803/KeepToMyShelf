@@ -47,7 +47,8 @@
     "title": "¿Qué quieres consultar?",
     "game": "Videojuegos",
     "movie": "Películas",
-    "series": "Series"
+    "series": "Series",
+    "anime": "Anime"
   },
   "library": {
     "search": "Buscar por título",
@@ -61,7 +62,8 @@
       "favorite": "Favoritos",
       "replay": {
         "game": "Rejugados",
-        "screen": "Revisionadas"
+        "screen": "Revisionadas",
+        "anime": "Revisionados"
       },
       "noStatus": "Sin estado",
       "atLeast": "Al menos",
@@ -71,7 +73,8 @@
       "unrated": "Sin valorar",
       "releaseYear": {
         "game": "Año de lanzamiento",
-        "screen": "Año de estreno"
+        "screen": "Año de estreno",
+        "anime": "Año de emisión"
       },
       "finishedYear": "Año de fin",
       "from": "Desde",
@@ -113,7 +116,8 @@
       "notFavorite": "No favoritos",
       "notReplay": {
         "game": "No rejugados",
-        "screen": "No revisionadas"
+        "screen": "No revisionadas",
+        "anime": "No revisionados"
       },
       "operators": {
         "is": "es",
@@ -139,7 +143,8 @@
       "rating": "Valoración",
       "releaseDate": "Fecha de lanzamiento",
       "premiereDate": "Fecha de estreno",
-      "releaseOrPremiereDate": "Fecha de lanzamiento o estreno",
+      "airDate": "Fecha de emisión",
+      "releaseOrPremiereDate": "Fecha de lanzamiento, estreno o emisión",
       "startedOn": "Fecha de inicio",
       "finishedOn": "Fecha de fin",
       "direction": {
@@ -166,12 +171,14 @@
     "kind": {
       "game": "Videojuego",
       "movie": "Película",
-      "series": "Serie"
+      "series": "Serie",
+      "anime": "Anime"
     },
     "new": {
       "game": "Nuevo videojuego",
       "movie": "Nueva película",
-      "series": "Nueva serie"
+      "series": "Nueva serie",
+      "anime": "Nuevo anime"
     },
     "edit": "Editar",
     "editItem": "Editar «{{title}}»",
@@ -196,10 +203,26 @@
       "hours": "Horas",
       "minutes": "Minutos",
       "seasons": "Temporadas",
-      "episodes": "Capítulos",
+      "episodes": "Episodios",
+      "releaseFormat": "Formato de emisión",
+      "season": "Temporada",
+      "seasonRange": "Temporadas",
+      "seasonFrom": "De",
+      "seasonTo": "A",
       "description": "Descripción",
       "notes": "Notas",
       "addedOn": "Añadido el"
+    },
+    "seasonRange": {
+      "one": "Temporada {{season}}",
+      "range": "Temporadas {{from}} a {{to}}"
+    },
+    "releaseFormat": {
+      "tv": "Serie de TV",
+      "movie": "Película",
+      "ova": "OVA",
+      "ona": "ONA",
+      "special": "Especial"
     },
     "rating": {
       "label": "Valoración",
@@ -220,11 +243,18 @@
         "in_progress": "En curso",
         "completed": "Terminada",
         "abandoned": "Abandonada"
+      },
+      "anime": {
+        "not_started": "Por empezar",
+        "in_progress": "En curso",
+        "completed": "Terminado",
+        "abandoned": "Abandonado"
       }
     },
     "replay": {
       "game": "Rejugado",
-      "screen": "Revisionada"
+      "screen": "Revisionada",
+      "anime": "Revisionado"
     },
     "format": {
       "physical": "Físico",
@@ -234,6 +264,7 @@
     "dates": {
       "game": "Fechas de juego",
       "screen": "Fechas de visionado",
+      "anime": "Fechas de visionado",
       "start": "Inicio",
       "end": "Fin",
       "day": "Día",
@@ -262,7 +293,12 @@
       "actor": "Reparto",
       "composer": "Compositores",
       "origin_country": "Países de origen",
-      "tag": "Etiquetas"
+      "tag": "Etiquetas",
+      "demographic": "Demografías",
+      "source_work": "Obra original",
+      "original_creator": "Autores de la obra original",
+      "studio": "Estudios de animación",
+      "voice_actor": "Actores de voz"
     },
     "relations": {
       "placeholder": "Escribe para buscar o crear",
@@ -276,6 +312,7 @@
     "releases": {
       "game": "Fechas de lanzamiento",
       "screen": "Fechas de estreno",
+      "anime": "Fechas de emisión",
       "add": "Añadir fecha",
       "row": "Fecha {{number}}",
       "region": "Región",
@@ -429,7 +466,10 @@
       "person": "Personas",
       "tag": "Etiquetas",
       "region": "Regiones",
-      "country": "Países"
+      "country": "Países",
+      "anime_genre": "Géneros de anime",
+      "anime_demographic": "Demografías",
+      "source_work": "Obras originales"
     },
     "add": "Añadir",
     "edit": "Editar",
@@ -617,7 +657,8 @@
       "library": "Biblioteca completa (JSON)",
       "game": "Videojuegos (CSV)",
       "movie": "Películas (CSV)",
-      "series": "Series (CSV)"
+      "series": "Series (CSV)",
+      "anime": "Anime (CSV)"
     },
     "separator": {
       "label": "Separador",
@@ -877,7 +918,14 @@
       "invalid_hours": "Las horas deben ser un número entero entre 0 y 99.999.",
       "invalid_minutes": "Los minutos deben ser un número entero entre 0 y 59.",
       "hours_only_for_games": "Solo los videojuegos tienen horas jugadas.",
-      "counts_only_for_series": "Solo las series tienen temporadas y capítulos.",
+      "seasons_count_only_for_series": "Solo las series tienen una cantidad de temporadas.",
+      "episodes_only_for_series_and_anime": "Solo las series y el anime tienen episodios.",
+      "release_format_only_for_anime": "Solo el anime tiene formato de emisión.",
+      "season_range_only_for_anime": "Solo el anime tiene un rango de temporadas.",
+      "invalid_release_format": "El formato de emisión no es válido.",
+      "invalid_season": "La temporada debe ser un número entero de 1 o más.",
+      "season_from_missing": "Indica la temporada inicial.",
+      "season_range_reversed": "La temporada final no puede ser anterior a la inicial.",
       "invalid_count": "Debe ser un número entero de 0 o más.",
       "not_found": "Ese elemento ya no existe.",
       "no_cover": "Ese elemento ya no tiene portada.",
@@ -955,6 +1003,7 @@
       "csv_kind_game": "Son las de un CSV de videojuegos. Elige «Videojuegos» y vuelve a intentarlo.",
       "csv_kind_movie": "Son las de un CSV de películas. Elige «Películas» y vuelve a intentarlo.",
       "csv_kind_series": "Son las de un CSV de series. Elige «Series» y vuelve a intentarlo.",
+      "csv_kind_anime": "Son las de un CSV de anime. Elige «Anime» y vuelve a intentarlo.",
       "csv_cell_without_column": "Tiene un valor en una columna sin cabecera.",
       "csv_invalid_status": "No es un estado: usa «Por empezar», «En curso», «Terminado» o «Abandonado».",
       "csv_invalid_yes_no": "Escribe «Sí» o «No», o déjalo vacío.",

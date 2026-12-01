@@ -156,17 +156,69 @@ describe('validateItemDraft', () => {
       );
     });
 
-    it('allows seasons and episodes only for series', () => {
+    it('allows a number of seasons only for series, and episodes for series and anime', () => {
       const result = validateItemDraft('series', draft({ seasonsCount: 3, episodesCount: 26 }));
       expect(result).toMatchObject({ seasonsCount: 3, episodesCount: 26 });
+      expect(validateItemDraft('anime', draft({ episodesCount: 12 })).episodesCount).toBe(12);
       expectCode(
         () => validateItemDraft('game', draft({ seasonsCount: 1 })),
-        'item.counts_only_for_series',
+        'item.seasons_count_only_for_series',
+      );
+      expectCode(
+        () => validateItemDraft('anime', draft({ seasonsCount: 1 })),
+        'item.seasons_count_only_for_series',
       );
       expectCode(
         () => validateItemDraft('movie', draft({ episodesCount: 1 })),
-        'item.counts_only_for_series',
+        'item.episodes_only_for_series_and_anime',
       );
+    });
+
+    it('allows a release format and a range of seasons only for anime', () => {
+      expect(
+        validateItemDraft('anime', draft({ releaseFormat: 'ova', seasonFrom: 1, seasonTo: 2 })),
+      ).toMatchObject({ releaseFormat: 'ova', seasonFrom: 1, seasonTo: 2 });
+      expectCode(
+        () => validateItemDraft('series', draft({ releaseFormat: 'tv' })),
+        'item.release_format_only_for_anime',
+      );
+      expectCode(
+        () => validateItemDraft('movie', draft({ seasonTo: 2 })),
+        'item.season_range_only_for_anime',
+      );
+      expectCode(
+        () =>
+          validateItemDraft(
+            'anime',
+            draft({ releaseFormat: 'manga' as ItemDraft['releaseFormat'] }),
+          ),
+        'item.invalid_release_format',
+      );
+    });
+
+    it.each<[string, number | null, number | null, number | null, number | null]>([
+      ['one season', 2, null, 2, null],
+      ['"from 2 to 2" as one season', 2, 2, 2, null],
+      ['a range', 2, 3, 2, 3],
+      ['no seasons', null, null, null, null],
+    ])('stores %s of an anime in its normal form', (_label, from, to, storedFrom, storedTo) => {
+      expect(validateItemDraft('anime', draft({ seasonFrom: from, seasonTo: to }))).toMatchObject({
+        seasonFrom: storedFrom,
+        seasonTo: storedTo,
+      });
+    });
+
+    it.each<[string, number | null, number | null, string, string]>([
+      ['only the last season', null, 3, 'seasonFrom', 'item.season_from_missing'],
+      ['a last season before the first', 3, 2, 'seasonTo', 'item.season_range_reversed'],
+      ['season 0', 0, null, 'seasonFrom', 'item.invalid_season'],
+      ['a decimal season', 1, 2.5, 'seasonTo', 'item.invalid_season'],
+      ['a too high season', ITEM_LIMITS.count + 1, null, 'seasonFrom', 'item.invalid_season'],
+    ])('rejects %s of an anime', (_label, from, to, field, code) => {
+      const result = checkItemDraft('anime', draft({ seasonFrom: from, seasonTo: to }));
+      expect(result.ok ? [] : result.errors.map((error) => [error.field, error.code])).toEqual([
+        [field, code],
+      ]);
     });
 
     it.each([-1, 1.5, ITEM_LIMITS.count + 1])('rejects %s as a series count', (count) => {

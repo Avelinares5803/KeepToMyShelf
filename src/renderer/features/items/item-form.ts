@@ -8,7 +8,12 @@ import {
 import { ValidationError } from '../../../core/errors';
 import { FieldErrorCollector, type FieldError } from '../../../core/field-errors';
 import { toHoursAndMinutes, toTotalMinutes } from '../../../core/items/duration';
-import { checkItemDraft, type ItemDraft, type ItemStatus } from '../../../core/items/item-draft';
+import {
+  checkItemDraft,
+  type ItemDraft,
+  type ItemStatus,
+  type ReleaseFormat,
+} from '../../../core/items/item-draft';
 import type {
   EntryRef,
   ItemRelationsDraft,
@@ -48,6 +53,9 @@ export interface ItemFormState {
   readonly minutes: string;
   readonly seasons: string;
   readonly episodes: string;
+  readonly releaseFormat: ReleaseFormat | '';
+  readonly seasonFrom: string;
+  readonly seasonTo: string;
   readonly relations: RelationFields;
   readonly releases: readonly ReleaseFields[];
 }
@@ -117,6 +125,9 @@ export function toFormState(item: ItemDetails | null): ItemFormState {
     minutes: text(duration?.minutes),
     seasons: text(item?.seasonsCount),
     episodes: text(item?.episodesCount),
+    releaseFormat: item?.releaseFormat ?? '',
+    seasonFrom: text(item?.seasonFrom),
+    seasonTo: text(item?.seasonTo),
     relations: item ? toRelationFields(item.relations) : {},
     releases: item?.releases.map(toReleaseFields) ?? [],
   };
@@ -239,6 +250,10 @@ function formFieldFor(error: FieldError, rowIndexes: readonly number[]): string 
       return 'seasons';
     case 'episodesCount':
       return 'episodes';
+    case 'releaseFormat':
+    case 'seasonFrom':
+    case 'seasonTo':
+      return field;
     case 'releases': {
       const row = index === undefined ? undefined : rowIndexes[Number(index)];
       return row !== undefined && error.code.startsWith('date.')
@@ -257,7 +272,8 @@ export interface ItemFormCheck {
   /**
    * Errors shown next to a field. Fields: `title`, `alternateTitles.<index>`, `description`,
    * `notes`, `startedOn.<part>`, `finishedOn.<part>` (part: day, month or year), `hours`,
-   * `minutes`, `seasons`, `episodes` and `releases.<row>.<part>`.
+   * `minutes`, `seasons`, `episodes`, `releaseFormat`, `seasonFrom`, `seasonTo` and
+   * `releases.<row>.<part>`.
    */
   readonly fieldErrors: readonly FieldError[];
   /** Errors that no single field shows. */
@@ -287,7 +303,10 @@ export function checkItemForm(kind: ItemKind, form: ItemFormState): ItemFormChec
     finishedOn: parseDateFields(form.finishedOn, 'finishedOn', errors),
     minutesPlayed: kind === 'game' ? parseDuration(form.hours, form.minutes, errors) : null,
     seasonsCount: kind === 'series' ? parseNumber(form.seasons) : null,
-    episodesCount: kind === 'series' ? parseNumber(form.episodes) : null,
+    episodesCount: kind === 'series' || kind === 'anime' ? parseNumber(form.episodes) : null,
+    releaseFormat: kind === 'anime' && form.releaseFormat !== '' ? form.releaseFormat : null,
+    seasonFrom: kind === 'anime' ? parseNumber(form.seasonFrom) : null,
+    seasonTo: kind === 'anime' ? parseNumber(form.seasonTo) : null,
     relations: toRelationsDraft(form.relations),
     releases,
   };

@@ -22,6 +22,12 @@ interface DefaultCatalogs {
   /** Countries of origin. */
   readonly country: readonly string[];
   readonly country_aliases: DefaultAliases;
+  readonly anime_genre: readonly string[];
+  /** Other names of default anime genres (e.g. "BL" for "Yaoi"). */
+  readonly anime_genre_aliases: DefaultAliases;
+  readonly anime_demographic: readonly string[];
+  /** Japanese words are written with their long vowels; the "ou" spelling goes as alias. */
+  readonly anime_demographic_aliases: DefaultAliases;
 }
 
 // Platform names are the same in every language except a few generic ones. Grouped by
@@ -336,6 +342,49 @@ export const DEFAULT_CATALOGS: Record<Language, DefaultCatalogs> = {
       'Reino Unido': ['UK'],
       'Países Bajos': ['Holanda'],
     },
+    // Out of the list, as tags: zombies, parody, gore, cooking, school, space and idols (idol
+    // anime go in "Música"): no subgenres nor settings.
+    anime_genre: [
+      'Acción',
+      'Aventura',
+      'Comedia',
+      'Drama',
+      'Fantasía',
+      'Ciencia ficción',
+      'Romance',
+      'Terror',
+      'Misterio',
+      'Suspense',
+      'Psicológico',
+      'Sobrenatural',
+      'Slice of life',
+      'Histórico',
+      'Guerra',
+      'Policiaca',
+      'Deportes',
+      'Música',
+      'Peleas',
+      'Mecha',
+      'Isekai',
+      'Chicas mágicas',
+      'Juegos de mesa y azar',
+      'Ecchi',
+      'Hentai',
+      'Yaoi',
+      'Yuri',
+    ],
+    anime_genre_aliases: {
+      'Slice of life': ['Vida cotidiana', 'Recuentos de la vida'],
+      'Chicas mágicas': ['Mahō shōjo', 'Mahou shoujo'],
+      Yaoi: ['BL', "Boys' Love"],
+      Yuri: ['GL', "Girls' Love"],
+    },
+    anime_demographic: ['Kodomo', 'Shōnen', 'Shōjo', 'Seinen', 'Josei'],
+    anime_demographic_aliases: {
+      Kodomo: ['Infantil'],
+      Shōnen: ['Shounen'],
+      Shōjo: ['Shoujo'],
+    },
   },
   en: {
     platform: platforms('Mobile', 'Arcade'),
@@ -478,6 +527,46 @@ export const DEFAULT_CATALOGS: Record<Language, DefaultCatalogs> = {
       'United Kingdom': ['UK'],
       Netherlands: ['Holland'],
     },
+    anime_genre: [
+      'Action',
+      'Adventure',
+      'Comedy',
+      'Drama',
+      'Fantasy',
+      'Science fiction',
+      'Romance',
+      'Horror',
+      'Mystery',
+      'Thriller',
+      'Psychological',
+      'Supernatural',
+      'Slice of life',
+      'Historical',
+      'War',
+      'Crime',
+      'Sports',
+      'Music',
+      'Fighting',
+      'Mecha',
+      'Isekai',
+      'Magical girls',
+      'Board games and gambling',
+      'Ecchi',
+      'Hentai',
+      'Yaoi',
+      'Yuri',
+    ],
+    anime_genre_aliases: {
+      'Magical girls': ['Mahō shōjo', 'Mahou shoujo'],
+      Yaoi: ['BL', "Boys' Love"],
+      Yuri: ['GL', "Girls' Love"],
+    },
+    anime_demographic: ['Kodomo', 'Shōnen', 'Shōjo', 'Seinen', 'Josei'],
+    anime_demographic_aliases: {
+      Kodomo: ["Children's"],
+      Shōnen: ['Shounen'],
+      Shōjo: ['Shoujo'],
+    },
   },
 };
 
@@ -485,6 +574,8 @@ const SEEDED_FLAG = 'default_catalogs_seeded';
 // Countries arrived later (schema v3), so they have their own flag: libraries seeded before
 // still receive them once.
 const COUNTRIES_SEEDED_FLAG = 'default_countries_seeded';
+// The same for the anime genres and demographics (schema v7).
+const ANIME_SEEDED_FLAG = 'default_anime_catalogs_seeded';
 
 /**
  * Copies the default catalogs into a library, once. Afterwards they are ordinary values the
@@ -538,6 +629,16 @@ export function seedDefaultCatalogs(db: SqliteDatabase, language: Language): voi
         insertWithAliases('country', { name }, lists.country_aliases);
       }
       markSeeded(COUNTRIES_SEEDED_FLAG);
+    }
+
+    if (!seeded(ANIME_SEEDED_FLAG)) {
+      for (const name of lists.anime_genre) {
+        insertWithAliases('anime_genre', { name }, lists.anime_genre_aliases);
+      }
+      for (const name of lists.anime_demographic) {
+        insertWithAliases('anime_demographic', { name }, lists.anime_demographic_aliases);
+      }
+      markSeeded(ANIME_SEEDED_FLAG);
     }
   })();
 }

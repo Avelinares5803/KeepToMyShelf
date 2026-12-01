@@ -4,8 +4,19 @@ import type { NumberMeasure } from '../../../core/filters/filter-fields';
 import type { ItemStatus } from '../../../core/items/item-draft';
 import type { ItemKind } from '../../../shared/content';
 
-// Spanish adjectives agree in gender: "videojuego terminado", "película/serie terminada".
-const grammar = (kind: ItemKind) => (kind === 'game' ? 'game' : 'screen');
+/**
+ * The group of translations each kind takes its wording from. Spanish adjectives agree in
+ * gender ("videojuego terminado", "película/serie terminada", "anime terminado"), and anime
+ * is watched like movies and series but aired rather than premiered.
+ */
+const WORDING: Readonly<Record<ItemKind, 'game' | 'screen' | 'anime'>> = {
+  game: 'game',
+  movie: 'screen',
+  series: 'screen',
+  anime: 'anime',
+};
+
+const grammar = (kind: ItemKind) => WORDING[kind];
 
 export const statusLabel = (t: TFunction, kind: ItemKind, status: ItemStatus) =>
   t(`items.status.${grammar(kind)}.${status}`);
@@ -24,7 +35,7 @@ export const notReplayPluralLabel = (t: TFunction, kind: ItemKind) =>
 /** "Play dates" for games, "Watch dates" for movies and series. */
 export const datesLabel = (t: TFunction, kind: ItemKind) => t(`items.dates.${grammar(kind)}`);
 
-/** "Release dates" for games, "Premiere dates" for movies and series. */
+/** "Release dates" for games, "Premiere dates" for movies and series, "Air dates" for anime. */
 export const releasesLabel = (t: TFunction, kind: ItemKind) => t(`items.releases.${grammar(kind)}`);
 
 /** Name of a number the filters offer: "Release year" for games, "Premiere year" for the rest. */
@@ -40,11 +51,36 @@ export function measureLabel(t: TFunction, kind: ItemKind, measure: NumberMeasur
 }
 
 /** Name of a role in the form and the detail view ("Developers", "Cast"...). */
-export const roleLabel = (t: TFunction, role: ItemRole) => t(`items.roles.${role}`);
+export const roleLabel = (t: TFunction, kind: ItemKind, role: ItemRole) =>
+  // The cast of an anime are its voice actors.
+  kind === 'anime' && role === 'actor' ? t('items.roles.voice_actor') : t(`items.roles.${role}`);
 
-/** Roles of the "Details" section, in the order the form and the detail view show them. */
-export function sheetRoles(kind: ItemKind): ItemRole[] {
-  return kind === 'game'
-    ? ['released_on', 'genre', 'publisher', 'developer', 'composer', 'origin_country']
-    : ['genre', 'producer', 'director', 'actor', 'composer', 'origin_country'];
-}
+const SCREEN_SHEET: readonly ItemRole[] = [
+  'genre',
+  'producer',
+  'director',
+  'actor',
+  'composer',
+  'origin_country',
+];
+
+/** Roles of the "Details" section of each kind, in the order the form and detail view show. */
+const SHEET_ROLES: Readonly<Record<ItemKind, readonly ItemRole[]>> = {
+  game: ['released_on', 'genre', 'publisher', 'developer', 'composer', 'origin_country'],
+  movie: SCREEN_SHEET,
+  series: SCREEN_SHEET,
+  anime: [
+    'genre',
+    'demographic',
+    'source_work',
+    'original_creator',
+    'studio',
+    'producer',
+    'director',
+    'actor',
+    'composer',
+    'origin_country',
+  ],
+};
+
+export const sheetRoles = (kind: ItemKind): readonly ItemRole[] => SHEET_ROLES[kind];

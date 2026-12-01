@@ -54,8 +54,8 @@ const keysOf = (...labels: Label[]) => labels.flatMap(({ es, en }) => [key(es), 
 /** The column ids of a kind, by the key of their label in each language. */
 function columnsByHeader(kind: ItemKind): Map<string, string> {
   const columns = new Map<string, string>();
-  for (const { id, label } of csvColumns(kind)) {
-    for (const header of keysOf(label)) columns.set(header, id);
+  for (const { id, label, formerLabels = [] } of csvColumns(kind)) {
+    for (const header of keysOf(label, ...formerLabels)) columns.set(header, id);
   }
   return columns;
 }

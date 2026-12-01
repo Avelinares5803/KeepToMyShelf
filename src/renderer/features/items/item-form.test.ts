@@ -188,6 +188,64 @@ describe('item form', () => {
     it('rejects a series count that is not a whole number', () => {
       expectCode(() => toItemDraft('series', form({ seasons: 'tres' })), 'item.invalid_count');
     });
+
+    it('reads the release format, the range of seasons and the episodes of an anime only', () => {
+      const anime = form({
+        releaseFormat: 'tv',
+        seasonFrom: '2',
+        seasonTo: '3',
+        seasons: '5',
+        episodes: '24',
+      });
+      expect(toItemDraft('anime', anime)).toMatchObject({
+        releaseFormat: 'tv',
+        seasonFrom: 2,
+        seasonTo: 3,
+        seasonsCount: null,
+        episodesCount: 24,
+      });
+      expect(toItemDraft('series', anime)).toMatchObject({
+        releaseFormat: null,
+        seasonFrom: null,
+        seasonTo: null,
+        seasonsCount: 5,
+      });
+    });
+
+    it('round-trips the fields of an anime, one season shown as "from" alone', () => {
+      const anime: ItemDetails = {
+        ...details,
+        kind: 'anime',
+        minutesPlayed: null,
+        releaseFormat: 'ova',
+        seasonFrom: 2,
+        seasonTo: null,
+        episodesCount: 6,
+        relations: {},
+      };
+      expect(toFormState(anime)).toMatchObject({
+        releaseFormat: 'ova',
+        seasonFrom: '2',
+        seasonTo: '',
+        episodes: '6',
+      });
+      expect(toItemDraft('anime', toFormState(anime))).toMatchObject({
+        releaseFormat: 'ova',
+        seasonFrom: 2,
+        seasonTo: null,
+        episodesCount: 6,
+      });
+    });
+
+    it('marks the part of the range of seasons that is wrong', () => {
+      const fields = (overrides: Partial<ItemFormState>) =>
+        checkItemForm('anime', form(overrides)).fieldErrors.map(({ field, code }) => [field, code]);
+      expect(fields({ seasonTo: '3' })).toEqual([['seasonFrom', 'item.season_from_missing']]);
+      expect(fields({ seasonFrom: '3', seasonTo: '2' })).toEqual([
+        ['seasonTo', 'item.season_range_reversed'],
+      ]);
+      expect(fields({ seasonFrom: 'dos' })).toEqual([['seasonFrom', 'item.invalid_season']]);
+    });
   });
 
   describe('relations and release dates', () => {

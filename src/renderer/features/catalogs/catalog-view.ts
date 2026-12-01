@@ -8,6 +8,9 @@ export const CATALOG_ORDER: readonly Catalog[] = [
   'platform',
   'game_genre',
   'screen_genre',
+  'anime_genre',
+  'anime_demographic',
+  'source_work',
   'franchise',
   'company',
   'person',
@@ -28,9 +31,17 @@ export const KIND_FILTERED_CATALOGS: readonly Catalog[] = [
 /** The kind whose values are shown, or null for all values (used or not). */
 export type KindFilter = ItemKind | null;
 
-/** The first catalog to show: platforms for video games, genres for movies and series. */
+/** The first catalog to show for each kind: the most typical of its own. */
+const INITIAL_CATALOGS: Readonly<Record<ItemKind, Catalog>> = {
+  game: 'platform',
+  movie: 'screen_genre',
+  series: 'screen_genre',
+  anime: 'anime_genre',
+};
+
+/** The first catalog to show: platforms when no kind is chosen. */
 export function initialCatalog(kind: KindFilter): Catalog {
-  return kind === 'movie' || kind === 'series' ? 'screen_genre' : 'platform';
+  return kind === null ? 'platform' : INITIAL_CATALOGS[kind];
 }
 
 /** Items that use a value: of the chosen kind, or of every kind. */

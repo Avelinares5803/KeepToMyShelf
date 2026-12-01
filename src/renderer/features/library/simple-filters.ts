@@ -1,7 +1,7 @@
 import type { ItemRole } from '../../../core/catalogs/catalogs';
 import { isValidNumber, type NumberMeasure } from '../../../core/filters/filter-fields';
 import type { FilterCondition, FilterNode } from '../../../core/filters/filter-tree';
-import type { ItemStatus } from '../../../core/items/item-draft';
+import type { ItemStatus, ReleaseFormat } from '../../../core/items/item-draft';
 import type { ItemFilterValues } from '../../../shared/items';
 
 export const FORMAT_OPTIONS = ['physical', 'digital'] as const;
@@ -15,6 +15,10 @@ export interface SimpleFilters {
   /** "No status", one more option of the status. */
   readonly noStatus: boolean;
   readonly format: readonly FormatOption[];
+  /** Anime only: TV series, movie, OVA... */
+  readonly releaseFormat: readonly ReleaseFormat[];
+  /** "Not set", one more option of the release format. */
+  readonly noReleaseFormat: boolean;
   /** "At least" this stored rating (1..10). */
   readonly minRating: number | null;
   /** "At most" this stored rating (1..10). With the same as "at least", an exact rating. */
@@ -39,6 +43,8 @@ export const NO_SIMPLE_FILTERS: SimpleFilters = {
   status: [],
   noStatus: false,
   format: [],
+  releaseFormat: [],
+  noReleaseFormat: false,
   minRating: null,
   maxRating: null,
   unrated: false,
@@ -115,6 +121,10 @@ export function toFilterTree(filters: SimpleFilters): FilterNode | undefined {
       ...(filters.noStatus ? [isEmpty('status')] : []),
     ],
     filters.format.map((format) => is('format', format)),
+    [
+      ...filters.releaseFormat.map((format) => is('releaseFormat', format)),
+      ...(filters.noReleaseFormat ? [isEmpty('releaseFormat')] : []),
+    ],
     [...ratingRange(filters), ...(filters.unrated ? [isEmpty('rating')] : [])],
     ...Object.entries(filters.roles).map(([role, ids]) => ids.map((id) => is(role, id))),
     filters.collections.map((id) => is('collection', id)),
@@ -142,6 +152,8 @@ export function countMarks(filters: SimpleFilters): number {
     filters.status.length +
     Number(filters.noStatus) +
     filters.format.length +
+    filters.releaseFormat.length +
+    Number(filters.noReleaseFormat) +
     Number(filters.minRating !== null) +
     Number(filters.maxRating !== null) +
     Number(filters.unrated) +

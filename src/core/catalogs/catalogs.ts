@@ -13,6 +13,9 @@ export const CATALOGS = [
   'person',
   'franchise',
   'country',
+  'anime_genre',
+  'anime_demographic',
+  'source_work',
 ] as const;
 export type Catalog = (typeof CATALOGS)[number];
 
@@ -33,6 +36,10 @@ export const ITEM_ROLES = [
   'actor',
   'tag',
   'origin_country',
+  'demographic',
+  'source_work',
+  'original_creator',
+  'studio',
 ] as const;
 export type ItemRole = (typeof ITEM_ROLES)[number];
 
@@ -62,6 +69,20 @@ const ROLE_CATALOGS: Record<ItemKind, Partial<Record<ItemRole, Catalog>>> = {
   series: {
     franchise: 'franchise',
     genre: 'screen_genre',
+    producer: 'company',
+    director: 'person',
+    actor: 'person',
+    composer: 'person',
+    origin_country: 'country',
+    tag: 'tag',
+  },
+  anime: {
+    franchise: 'franchise',
+    genre: 'anime_genre',
+    demographic: 'anime_demographic',
+    source_work: 'source_work',
+    original_creator: 'person',
+    studio: 'company',
     producer: 'company',
     director: 'person',
     actor: 'person',

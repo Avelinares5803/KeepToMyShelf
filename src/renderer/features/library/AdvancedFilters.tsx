@@ -166,7 +166,7 @@ function Condition({
     condition.field === null ? undefined : filterFieldFor(kind, condition.field)?.source;
 
   const fieldLabel = (field: string) => {
-    if (ITEM_ROLES.includes(field as ItemRole)) return roleLabel(t, field as ItemRole);
+    if (ITEM_ROLES.includes(field as ItemRole)) return roleLabel(t, kind, field as ItemRole);
     if (NUMBER_MEASURES.includes(field as NumberMeasure)) {
       return measureLabel(t, kind, field as NumberMeasure);
     }
@@ -191,7 +191,10 @@ function Condition({
       case 'choice':
         return from.values.map((value) => ({
           value,
-          label: statusLabel(t, kind, value as ItemStatus),
+          label:
+            from.column === 'status'
+              ? statusLabel(t, kind, value as ItemStatus)
+              : t(`items.releaseFormat.${value}`),
         }));
       case 'flag':
         return condition.field === 'favorite'
@@ -220,7 +223,7 @@ function Condition({
   };
 
   const operators = source ? operatorsFor(source) : [];
-  // "Not rated" for the rating; numbers and the status are "not set".
+  // "Not rated" for the rating; numbers, the status and the release format are "not set".
   const operatorLabel = (operator: FilterOperator) =>
     (source?.type === 'number' || source?.type === 'choice') && operator === 'isEmpty'
       ? t('library.advanced.operators.notSet')

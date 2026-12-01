@@ -7,6 +7,7 @@ const CONTENT_NAMES = {
   game: { es: 'Videojuegos', en: 'Video games' },
   movie: { es: 'Películas', en: 'Movies' },
   series: { es: 'Series', en: 'Series' },
+  anime: { es: 'Anime', en: 'Anime' },
 } as const;
 
 /** The name offered: "KeepToMyShelf - Ana - Videojuegos - 2026-11-25 18-30.csv". */

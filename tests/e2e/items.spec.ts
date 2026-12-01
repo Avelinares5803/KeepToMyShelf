@@ -387,7 +387,7 @@ test('keeps the cast in the chosen order', async () => {
 });
 
 test('calls the composers by the same name in every kind and language', async () => {
-  for (const mode of ['Videojuegos', 'Películas', 'Series']) {
+  for (const mode of ['Videojuegos', 'Películas', 'Series', 'Anime']) {
     await button(mode).click();
     await button('Añadir').click();
     await page.getByLabel('Título', { exact: true }).fill('Con compositor');

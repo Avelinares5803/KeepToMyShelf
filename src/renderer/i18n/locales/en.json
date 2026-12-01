@@ -47,7 +47,8 @@
     "title": "What would you like to browse?",
     "game": "Video games",
     "movie": "Movies",
-    "series": "Series"
+    "series": "Series",
+    "anime": "Anime"
   },
   "library": {
     "search": "Search by title",
@@ -61,7 +62,8 @@
       "favorite": "Favorites",
       "replay": {
         "game": "Replayed",
-        "screen": "Rewatched"
+        "screen": "Rewatched",
+        "anime": "Rewatched"
       },
       "noStatus": "No status",
       "atLeast": "At least",
@@ -71,7 +73,8 @@
       "unrated": "Not rated",
       "releaseYear": {
         "game": "Release year",
-        "screen": "Premiere year"
+        "screen": "Premiere year",
+        "anime": "Air year"
       },
       "finishedYear": "End year",
       "from": "From",
@@ -113,7 +116,8 @@
       "notFavorite": "Not favorites",
       "notReplay": {
         "game": "Not replayed",
-        "screen": "Not rewatched"
+        "screen": "Not rewatched",
+        "anime": "Not rewatched"
       },
       "operators": {
         "is": "is",
@@ -139,7 +143,8 @@
       "rating": "Rating",
       "releaseDate": "Release date",
       "premiereDate": "Premiere date",
-      "releaseOrPremiereDate": "Release or premiere date",
+      "airDate": "Air date",
+      "releaseOrPremiereDate": "Release, premiere or air date",
       "startedOn": "Start date",
       "finishedOn": "End date",
       "direction": {
@@ -166,12 +171,14 @@
     "kind": {
       "game": "Video game",
       "movie": "Movie",
-      "series": "Series"
+      "series": "Series",
+      "anime": "Anime"
     },
     "new": {
       "game": "New video game",
       "movie": "New movie",
-      "series": "New series"
+      "series": "New series",
+      "anime": "New anime"
     },
     "edit": "Edit",
     "editItem": "Edit “{{title}}”",
@@ -197,9 +204,25 @@
       "minutes": "Minutes",
       "seasons": "Seasons",
       "episodes": "Episodes",
+      "releaseFormat": "Release format",
+      "season": "Season",
+      "seasonRange": "Seasons",
+      "seasonFrom": "From",
+      "seasonTo": "To",
       "description": "Description",
       "notes": "Notes",
       "addedOn": "Added on"
+    },
+    "seasonRange": {
+      "one": "Season {{season}}",
+      "range": "Seasons {{from}} to {{to}}"
+    },
+    "releaseFormat": {
+      "tv": "TV series",
+      "movie": "Movie",
+      "ova": "OVA",
+      "ona": "ONA",
+      "special": "Special"
     },
     "rating": {
       "label": "Rating",
@@ -220,11 +243,18 @@
         "in_progress": "In progress",
         "completed": "Completed",
         "abandoned": "Abandoned"
+      },
+      "anime": {
+        "not_started": "Not started",
+        "in_progress": "In progress",
+        "completed": "Completed",
+        "abandoned": "Abandoned"
       }
     },
     "replay": {
       "game": "Replayed",
-      "screen": "Rewatched"
+      "screen": "Rewatched",
+      "anime": "Rewatched"
     },
     "format": {
       "physical": "Physical",
@@ -234,6 +264,7 @@
     "dates": {
       "game": "Play dates",
       "screen": "Watch dates",
+      "anime": "Watch dates",
       "start": "Start",
       "end": "End",
       "day": "Day",
@@ -262,7 +293,12 @@
       "actor": "Cast",
       "composer": "Composers",
       "origin_country": "Countries of origin",
-      "tag": "Tags"
+      "tag": "Tags",
+      "demographic": "Demographics",
+      "source_work": "Source work",
+      "original_creator": "Original creators",
+      "studio": "Animation studios",
+      "voice_actor": "Voice actors"
     },
     "relations": {
       "placeholder": "Type to search or create",
@@ -276,6 +312,7 @@
     "releases": {
       "game": "Release dates",
       "screen": "Premiere dates",
+      "anime": "Air dates",
       "add": "Add date",
       "row": "Date {{number}}",
       "region": "Region",
@@ -429,7 +466,10 @@
       "person": "People",
       "tag": "Tags",
       "region": "Regions",
-      "country": "Countries"
+      "country": "Countries",
+      "anime_genre": "Anime genres",
+      "anime_demographic": "Demographics",
+      "source_work": "Source works"
     },
     "add": "Add",
     "edit": "Edit",
@@ -617,7 +657,8 @@
       "library": "Whole library (JSON)",
       "game": "Video games (CSV)",
       "movie": "Movies (CSV)",
-      "series": "Series (CSV)"
+      "series": "Series (CSV)",
+      "anime": "Anime (CSV)"
     },
     "separator": {
       "label": "Separator",
@@ -877,7 +918,14 @@
       "invalid_hours": "Hours must be a whole number between 0 and 99,999.",
       "invalid_minutes": "Minutes must be a whole number between 0 and 59.",
       "hours_only_for_games": "Only video games have hours played.",
-      "counts_only_for_series": "Only series have seasons and episodes.",
+      "seasons_count_only_for_series": "Only series have a number of seasons.",
+      "episodes_only_for_series_and_anime": "Only series and anime have episodes.",
+      "release_format_only_for_anime": "Only anime has a release format.",
+      "season_range_only_for_anime": "Only anime has a range of seasons.",
+      "invalid_release_format": "The release format is not valid.",
+      "invalid_season": "The season must be a whole number of 1 or more.",
+      "season_from_missing": "Enter the first season.",
+      "season_range_reversed": "The last season cannot be before the first one.",
       "invalid_count": "It must be a whole number of 0 or more.",
       "not_found": "That item no longer exists.",
       "no_cover": "That item no longer has a cover.",
@@ -955,6 +1003,7 @@
       "csv_kind_game": "They are those of a CSV file of video games. Choose “Video games” and try again.",
       "csv_kind_movie": "They are those of a CSV file of movies. Choose “Movies” and try again.",
       "csv_kind_series": "They are those of a CSV file of series. Choose “Series” and try again.",
+      "csv_kind_anime": "They are those of a CSV file of anime. Choose “Anime” and try again.",
       "csv_cell_without_column": "It has a value in a column without a header.",
       "csv_invalid_status": "It is not a status: use “Not started”, “In progress”, “Completed” or “Abandoned”.",
       "csv_invalid_yes_no": "Write “Yes” or “No”, or leave it empty.",

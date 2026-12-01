@@ -137,6 +137,8 @@ describe('toFilterTree', () => {
       status: ['completed', 'abandoned'],
       noStatus: true,
       format: ['physical', 'digital'],
+      releaseFormat: [],
+      noReleaseFormat: false,
       minRating: 8,
       maxRating: 10,
       unrated: true,
@@ -149,6 +151,35 @@ describe('toFilterTree', () => {
       collections: [3],
     });
     expect(validateFilter('game', tree!)).not.toBeNull();
+  });
+
+  it('uses OR between release formats and "not set", and builds what the engine accepts', () => {
+    const tree = toFilterTree(
+      filters({
+        releaseFormat: ['tv', 'ova'],
+        noReleaseFormat: true,
+        roles: { studio: [1], demographic: [2], source_work: [3] },
+        ranges: { season: { from: '2', to: '2' } },
+      }),
+    );
+    expect(tree).toEqual(
+      and(
+        or(is('releaseFormat', 'tv'), is('releaseFormat', 'ova'), {
+          type: 'condition',
+          field: 'releaseFormat',
+          operator: 'isEmpty',
+          value: null,
+        }),
+        or(is('studio', 1)),
+        or(is('demographic', 2)),
+        or(is('source_work', 3)),
+        and(
+          { type: 'condition', field: 'season', operator: 'gte', value: 2 },
+          { type: 'condition', field: 'season', operator: 'lte', value: 2 },
+        ),
+      ),
+    );
+    expect(validateFilter('anime', tree!)).not.toBeNull();
   });
 });
 
@@ -182,6 +213,8 @@ describe('countMarks', () => {
         status: ['completed', 'abandoned'],
         noStatus: true,
         format: ['digital'],
+        releaseFormat: ['tv'],
+        noReleaseFormat: true,
         minRating: 8,
         maxRating: 10,
         unrated: true,
@@ -189,7 +222,7 @@ describe('countMarks', () => {
         ranges: { releaseYear: { from: '1990', to: '1999' }, hoursPlayed: { from: 'x', to: '' } },
         collections: [4, 5],
       }),
-    ).toBe(15);
+    ).toBe(17);
   });
 });
 

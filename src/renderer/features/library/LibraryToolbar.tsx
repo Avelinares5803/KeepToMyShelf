@@ -37,10 +37,16 @@ const directionGroup = (field: ItemSortField) => {
   return field === 'rating' ? 'number' : 'date';
 };
 
-/** "Release date" for games, "premiere date" for movies and series, both for every kind. */
+const RELEASE_DATE_KEYS: Readonly<Record<ItemKind, string>> = {
+  game: 'library.sort.releaseDate',
+  movie: 'library.sort.premiereDate',
+  series: 'library.sort.premiereDate',
+  anime: 'library.sort.airDate',
+};
+
+/** "Release date" for games, "premiere date" for movies and series, "air date" for anime. */
 function releaseDateKey(kind: ItemKind | null): string {
-  if (kind === null) return 'library.sort.releaseOrPremiereDate';
-  return kind === 'game' ? 'library.sort.releaseDate' : 'library.sort.premiereDate';
+  return kind === null ? 'library.sort.releaseOrPremiereDate' : RELEASE_DATE_KEYS[kind];
 }
 
 /**

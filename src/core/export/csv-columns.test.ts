@@ -16,6 +16,8 @@ import {
 
 const LOCALES = { es, en };
 const LANGUAGES: Language[] = ['es', 'en'];
+/** The group of translations each kind takes its wording from, as in the app. */
+const WORDING = { game: 'game', movie: 'screen', series: 'screen', anime: 'anime' } as const;
 
 const EMPTY: ExportedItem = {
   uuid: 'u',
@@ -87,7 +89,7 @@ describe('csvColumns', () => {
   it.each(LANGUAGES)('names everything as the app does (%s)', (language) => {
     const { items, collections } = LOCALES[language];
     for (const kind of ITEM_KINDS) {
-      const gender = kind === 'game' ? 'game' : 'screen';
+      const gender = WORDING[kind];
       const labels = Object.fromEntries(
         csvColumns(kind).map(({ id, label }) => [id, label[language]]),
       );
@@ -112,7 +114,10 @@ describe('csvColumns', () => {
         expected['seasons'] = items.fields.seasons;
         expected['episodes'] = items.fields.episodes;
       }
-      for (const role of rolesForKind(kind)) expected[role] = items.roles[role];
+      for (const role of rolesForKind(kind)) {
+        expected[role] =
+          kind === 'anime' && role === 'actor' ? items.roles.voice_actor : items.roles[role];
+      }
       expect(labels).toEqual(expected);
       for (const status of ITEM_STATUSES) {
         expect(statusLabel(kind, status)[language]).toBe(items.status[gender][status]);

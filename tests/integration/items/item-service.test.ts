@@ -90,6 +90,72 @@ describe('ItemService', () => {
       expect(fx.items.get(token, series.id)).toMatchObject({ seasonsCount: 3, episodesCount: 26 });
     });
 
+    it('stores the release format, the range of seasons, the episodes and roles of an anime', () => {
+      const anime = create('anime', {
+        title: 'Shingeki no Kyojin',
+        releaseFormat: 'tv',
+        seasonFrom: 2,
+        seasonTo: 3,
+        episodesCount: 22,
+        relations: {
+          studio: [{ kind: 'new', name: 'Wit Studio' }],
+          source_work: [{ kind: 'new', name: 'Shingeki no Kyojin (manga)' }],
+          original_creator: [{ kind: 'new', name: 'Hajime Isayama' }],
+          actor: [{ kind: 'new', name: 'Yūki Kaji' }],
+        },
+      });
+
+      expect(fx.items.get(token, anime.id)).toMatchObject({
+        kind: 'anime',
+        releaseFormat: 'tv',
+        seasonFrom: 2,
+        seasonTo: 3,
+        seasonsCount: null,
+        episodesCount: 22,
+        relations: {
+          studio: [{ name: 'Wit Studio' }],
+          source_work: [{ name: 'Shingeki no Kyojin (manga)' }],
+          original_creator: [{ name: 'Hajime Isayama' }],
+          actor: [{ name: 'Yūki Kaji' }],
+        },
+      });
+      const catalogOf = (name: string) =>
+        fx.sessions
+          .require(token)
+          .db.prepare('SELECT catalog FROM catalog_entry WHERE name = ?')
+          .pluck()
+          .get(name);
+      expect(catalogOf('Wit Studio')).toBe('company');
+      expect(catalogOf('Shingeki no Kyojin (manga)')).toBe('source_work');
+      expect(catalogOf('Hajime Isayama')).toBe('person');
+    });
+
+    it('stores one season of an anime ("from 2 to 2") as that season alone', () => {
+      const anime = create('anime', { seasonFrom: 2, seasonTo: 2 });
+
+      expect(fx.items.get(token, anime.id)).toMatchObject({ seasonFrom: 2, seasonTo: null });
+    });
+
+    it('rejects anime fields in other kinds and anime genres in an anime of the wrong catalog', () => {
+      expectCode(
+        () => create('series', { releaseFormat: 'tv' }),
+        ValidationError,
+        'item.release_format_only_for_anime',
+      );
+      expectCode(
+        () => create('anime', { seasonsCount: 2 }),
+        ValidationError,
+        'item.seasons_count_only_for_series',
+      );
+      const drama = fx.catalogs.list(token, 'screen_genre').find((e) => e.name === 'Drama')!;
+      expectCode(
+        () => create('anime', { relations: { genre: [{ kind: 'existing', id: drama.id }] } }),
+        ValidationError,
+        'item.wrong_catalog',
+      );
+      expect(fx.items.list(token, 'anime')).toEqual([]);
+    });
+
     it('rejects invalid drafts without storing anything', () => {
       expectCode(
         () => create('movie', { minutesPlayed: 90 }),
@@ -186,6 +252,14 @@ describe('ItemService', () => {
       expect(
         fx.items.update(token, series.id, draft({ seasonsCount: 2, episodesCount: 16 })),
       ).toMatchObject({ seasonsCount: 2, episodesCount: 16 });
+    });
+
+    it('updates and clears the fields of an anime', () => {
+      const anime = create('anime', { releaseFormat: 'ova', seasonFrom: 1, episodesCount: 6 });
+
+      expect(fx.items.update(token, anime.id, draft({ seasonFrom: 3, seasonTo: 4 }))).toMatchObject(
+        { releaseFormat: null, seasonFrom: 3, seasonTo: 4, episodesCount: null },
+      );
     });
 
     it('refuses to edit an item in the trash', () => {

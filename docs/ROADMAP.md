@@ -8,7 +8,7 @@ Este documento reúne **qué se quiere construir, qué está hecho y todo lo aco
 - La arquitectura, el desarrollo y las pruebas se explican en [ARCHITECTURE.es.md](ARCHITECTURE.es.md), [DEVELOPMENT.es.md](DEVELOPMENT.es.md) y [TESTING.es.md](TESTING.es.md).
 - La forma de trabajar con Claude Code está en [CLAUDE.md](../CLAUDE.md).
 
-**Última actualización:** 2026-11-30, con la versión 1.4.1 (apartado 3.14).
+**Última actualización:** 2026-12-01, con el plan de la versión 2.0 (apartado 3.15).
 
 ---
 
@@ -51,6 +51,7 @@ Aplicación de escritorio **local, sin servidor y sin conexión obligatoria** pa
 | v1.2 Catálogos y formularios   | Errores por campo en el formulario, fusionar valores duplicados, copiar catálogos de otro perfil, versión 1.2.0                                       | ✅ Hecha (v1.2.0)                   |
 | v1.3 Tus datos                 | Copias programadas, exportar e importar (JSON y CSV), estadísticas, versión 1.3.0                                                                     | ✅ Hecha (v1.3.0)                   |
 | v1.4 Moverse por la biblioteca | Desplegable con buscador en los filtros avanzados, barra de herramientas fija, filtros nuevos, estadísticas que llevan a la biblioteca, versión 1.4.0 | ✅ Hecha (v1.4.1)                   |
+| v2.0 Anime                     | El anime como cuarto tipo: migración que rehace `item`, el anime en toda la app y en los datos, versión 2.0.0                                         | 📋 Planificada                      |
 
 Cada fase se divide en entregas pequeñas (F5-A, F5-B…), cada una con su rama y su PR. Desde la v1.0, las entregas se nombran por versión (v1.1-A, v1.1-B…).
 
@@ -677,7 +678,52 @@ El detalle técnico está en el [ADR 0010](adr/0010-distribution.md).
   - **Pero salió un fallo real de la app, en la biblioteca y en las colecciones:** al volver, Chromium redondea el desplazamiento pedido a píxeles físicos (0,8 px CSS con el escalado al 125 %), y la fila queda una fracción de píxel bajo la barra. Al salir de nuevo se anotaba la fila de encima, así que **cada ida y vuelta sin desplazarse subía una fila**.
   - **Corrección:** `noteAnchor` tiene una tolerancia de 1 px (`ROUNDING_TOLERANCE`): una fila tapada menos de un píxel no cuenta como cortada.
   - **Pruebas:** `expectReturnBelowToolbar` pulsa por coordenadas, y dos E2E nuevas (biblioteca y colección) hacen tres idas y vueltas sin desplazarse. Sin la corrección fallan 6 de 6 en la segunda vuelta; con ella, el archivo completo pasa 210 de 210 (30 vueltas).
-- **v1.4.1: versión de parche** (`chore/release-1.4.1`, 2026-11-30), con esa corrección. Como la v1.4-E: `npm version 1.4.1 --no-git-tag-version`, la versión 1.4.1 en el `CHANGELOG.md` con fecha 2026-11-30 y enlaces de comparación. Después del merge: la etiqueta `v1.4.1`, el borrador del workflow y su publicación, según [RELEASING.es.md](RELEASING.es.md).
+- **v1.4.1: versión de parche** (`chore/release-1.4.1`, 2026-11-30), con esa corrección. Como la v1.4-E: `npm version 1.4.1 --no-git-tag-version`, la versión 1.4.1 en el `CHANGELOG.md` con fecha 2026-11-30 y enlaces de comparación. Después del merge: la etiqueta `v1.4.1`, el borrador del workflow y su publicación, según [RELEASING.es.md](RELEASING.es.md). **La v1.4.1 se publicó el 2026-11-30.**
+
+### 3.15 Versión 2.0: anime (planificada el 2026-12-01)
+
+**Objetivo:** el anime como cuarto tipo, sin otras mejoras. Sale de la mejora anotada en el apartado 6. Sin dependencias nuevas. Hace falta **una migración (0007) que rehace `item`**, porque los tipos están limitados por un `CHECK` de la migración 0001 y SQLite no permite cambiarlo. Cada entrega tiene su rama y su PR, y se trabaja un chat por entrega. Antes de implementar cada una, se acuerda su detalle y se anota aquí.
+
+**Versión 2.0.0, no 1.5.0:** según [RELEASING.es.md](RELEASING.es.md), MAYOR es «una copia de seguridad que la versión anterior ya no puede abrir», y una copia o un JSON de la 2.0 no se pueden abrir en la 1.4. Con la misma regla, los libros serán la 3.0.0.
+
+**Todo el esquema del anime va en la migración 0007**, porque una migración fusionada no se modifica: los campos, papeles y catálogos de abajo quedan cerrados con este plan.
+
+**Acordado el 2026-12-01:**
+
+- **Tipo `anime`**, «Anime» en los dos idiomas. Va detrás de las series en todos los selectores de tipo (biblioteca, papelera, colecciones, catálogos, estadísticas, exportar e importar).
+- **Seguimiento como en películas y series, pero en masculino:** los estados de siempre (Por empezar, En curso, Terminado, Abandonado), «Revisionado», «Fechas de visionado». Las fechas de estreno se llaman **«Fechas de emisión»** (y el año y el orden, «Año de emisión» y «Fecha de emisión»).
+- **Campos propios:**
+  - **Formato de emisión** («Release format»): Serie de TV, Película, OVA, ONA o Especial. Una lista fija con un solo valor, opcional, en una columna nueva de `item`. Se filtra como el estado: casillas en los simples y «es», «no es» y «sin indicar» en los avanzados. No se llama «Formato» porque así se llama ya Físico/Digital/Ambos.
+  - **Temporadas como rango, «de … a …»:** cuáles abarca la entrada, no cuántas tiene el anime. Dos columnas nuevas de `item`. «De 2» con «a» vacío, y también «de 2 a 2», se guardan como «2» y se muestran como «Temporada 2»; «de 2 a 3», como «Temporadas 2 a 3». Solo «a» es un error («Indica la temporada inicial»), y «a» menor que «de» también. El total del anime se ve en su saga, que agrupa las entradas de cada temporada. **Filtro «Temporada»**, numérico, con «Desde» y «Hasta»: un anime cumple si su rango coincide en algo con el elegido, así que «Desde 2 Hasta 2» da todo lo que incluye la temporada 2. Las series siguen con la cantidad de temporadas.
+  - **Episodios:** los de esa entrada, en `series_details`, como en las series. **«Capítulos» pasa a llamarse «Episodios» también en las series** (en inglés ya era «Episodes»), porque «capítulos» se usa más en libros y cómics.
+  - **Openings y endings:** dos listas, cada una con varias canciones ordenables (↑/↓). Cada canción tiene **título** (obligatorio) e **intérpretes**, cero o más, **del catálogo «Personas»**: los actores de voz cantan a menudo los endings, y así son el mismo valor. «Personas» acoge también a los grupos. Tabla nueva. La ficha las numera («Opening 1: …»). **Filtro «Intérpretes».** Es la primera vez que un valor de catálogo se usa fuera de `item_entry`, así que fusionar, eliminar (quita al intérprete de la canción, que se conserva), contar usos, exportar e importar tienen que tener en cuenta las canciones.
+- **Tres catálogos nuevos** (doce en total), con su pantalla en «Catálogos» como los demás:
+  - **Géneros de anime** (`anime_genre`), propio, como los de videojuegos.
+  - **Demografías** (`anime_demographic`), con varios valores por anime, porque alguno las mezcla. Un catálogo en lugar de una lista fija, para aprovechar los filtros, las estadísticas y la exportación de los catálogos. Muchos animes no tienen demografía, y el campo vacío no se muestra.
+  - **Obras originales** (`source_work`): el título de la obra en la que se basa, con varios valores. Las temporadas basadas en el mismo manga comparten el valor, que tiene alias y se filtra. Empieza vacío.
+- **Papeles del anime**, en este orden en la ficha (el detalle se ajusta en la B1): formato de emisión, temporadas y episodios (no son papeles, pero van aquí), géneros, demografías, **«Obra original»** (`source_work`), **«Autores de la obra original»** (`original_creator`, personas), **«Estudios de animación»** (`studio`, empresas), productoras, dirección, **«Actores de voz»** (el papel `actor`, que en películas y series es «Reparto»), compositores, openings, endings, países de origen y fechas de emisión. Además, sagas y etiquetas, como en todos los tipos.
+- **Fuera:** los animadores (demasiado detalle) y el relleno (hay episodios que mezclan canon y relleno).
+- **Listas iniciales,** con una sola marca de carga nueva, que lleva las dos listas una vez a todos los perfiles, también a los existentes, en su idioma:
+  - **Géneros:** Acción, Aventura, Comedia, Drama, Fantasía, Ciencia ficción, Romance, Terror, Misterio, Suspense, Psicológico, Sobrenatural, Slice of life (alias Vida cotidiana y Recuentos de la vida), Histórico, Guerra, Policiaca, Deportes, Música, Peleas, Mecha, Isekai, Chicas mágicas (alias Mahō shōjo y Mahou shoujo), Juegos de mesa y azar, Ecchi, Hentai, Yaoi (alias BL y Boys' Love) y Yuri (alias GL y Girls' Love). Los nombres en inglés se fijan en la B1.
+  - **Fuera de la lista, como etiquetas:** Zombis, Parodia, Gore, Cocina, Escolar, Espacial e Idols, con el criterio de siempre (sin subgéneros ni ambientaciones). Los animes de idols van en Música.
+  - **Demografías:** Kodomo (alias Infantil), Shōnen (alias Shounen), Shōjo (alias Shoujo), Seinen y Josei. Las palabras japonesas llevan la vocal larga, y la forma con «ou» va como alias, porque la búsqueda ya ignora las tildes pero no encuentra «shounen» en «Shōnen».
+- **Pantalla de modos:** una tarjeta «Anime» con un icono SVG propio. Cinco tarjetas caben en la ventana por defecto; en la mínima (960 px) la última baja de fila, y se revisa con capturas en la B1. La fila de «herramientas» sigue anotada para cuando lleguen los libros.
+- **Sin comparaciones «videojuego o lo demás»:** varias partes eligen el texto o el bloque con `kind === 'game'` y tratan el resto como películas y series (`labels.ts`, `csv-columns.ts`, el orden de la barra de herramientas, la pantalla y el lector de estadísticas, el catálogo inicial de «Catálogos», los usos por tipo de `catalog-service`, y temporadas y episodios solo para `series`). El anime necesita el masculino con el vocabulario de pantalla, así que se sustituyen por funciones o tablas por tipo, y una prueba recorre los cuatro tipos.
+- **Estadísticas:** «Mostrar: Anime», con su bloque de géneros; con «Todo», tres bloques de géneros.
+- **Exportar e importar:**
+  - **JSON: `formatVersion` 2 siempre,** para que la 1.4 diga «archivo de una versión más nueva» en lugar de «archivo no válido». La 2.0 sigue importando los archivos de la versión 1.
+  - **CSV:** una plantilla para el anime, con las columnas de las series más las nuevas. Las temporadas van en **«Temporadas (de-a)»** (`2` o `2-3`), distinta de la cantidad de las series. La importación acepta también «Capítulos» (los CSV de la 1.x) y «Revisionada» en el anime, para poder importar como anime un CSV de películas o de series (sin su columna de temporadas): es la forma de pasar al anime lo que hoy está guardado como serie. El formato de los openings y endings en una celda se fija en la B2.
+  - **Copias de seguridad:** una copia de la 1.4 se restaura en la 2.0 y se migra al abrir el perfil. Una de la 2.0 en la 1.4 da `backup.too_new`. Copiar catálogos de un perfil sin migrar sigue pidiendo abrirlo una vez.
+- **Migración: un `CHECK` con los cuatro tipos**, como hasta ahora. Se descartó pasar la restricción a disparadores para no rehacer la tabla con los libros: los libros necesitarán migrar de todos modos (columnas, papeles, catálogos), y el procedimiento queda escrito y probado en la v2.0-A.
+
+**Entregas, en este orden:**
+
+- **v2.0-A: migración 0007** (`feat/anime-schema`). Sin cambios visibles. Rehace `item` (tipo `anime`, formato de emisión y rango de temporadas), `catalog_entry` (los tres catálogos) e `item_entry` (los papeles `studio`, `source_work`, `original_creator` y `demographic`), y crea las tablas de openings y endings y sus intérpretes. Vuelve a crear lo que se pierde al rehacer `item`: los disparadores de la portada (0005) y los índices `item_placeholder_unique`, `item_library` e `item_cover`. **Prueba** con una base en el esquema 6 con los tres tipos y todo relleno (títulos alternativos, relaciones, lanzamientos, multimedia, portadas, colecciones, `series_details`): conserva filas e ids, los disparadores de la portada siguen actuando, `foreign_key_check` queda limpio, se acepta `anime` y se rechaza un tipo desconocido. El procedimiento se anota en el [ADR 0002](adr/0002-database-migrations.md). Un chat.
+- **v2.0-B1: el anime en la app** (`feat/anime-kind`). Tipo, papeles, listas iniciales y su marca, formulario, ficha, biblioteca, filtros (formato de emisión, temporada e intérpretes), papelera, colecciones, «Catálogos» (también la fusión y el borrado con las canciones), tarjeta de modo, traducciones y E2E. Uno o dos chats.
+- **v2.0-B2: el anime en tus datos** (`feat/anime-data`). JSON versión 2, plantilla CSV y sus nombres alternativos, estadísticas y copiar catálogos. Actualiza los ADR 0004, 0012 y 0013 y la documentación en los dos idiomas (README y ARCHITECTURE). Un chat.
+- **v2.0-C: versión 2.0.0** (`chore/release-2.0.0`), como la v1.4-E, con la prueba de humo local. El `CHANGELOG.md` avisa de que las copias y los JSON de la 2.0 no se abren en la 1.4.
+
+**Riesgos:** la migración rehace tres tablas a la vez (lo cubren la copia previa a migrar y su prueba). Entre la B1 y la B2, `main` tendrá el anime sin su exportación completa; no se publica nada hasta la C. Las E2E que recorren los tipos hay que adaptarlas.
 
 ---
 
@@ -709,7 +755,7 @@ Cambios ya decididos respecto a la planificación del 2026-10-20, para no volver
 
 ## 6. Mejoras anotadas (fuera del alcance actual)
 
-Ordenadas por versión el 2026-11-19, al planificar la v1.1, y revisadas el 2026-11-23, al planificar la v1.2, el 2026-11-25, al planificar la v1.3, y el 2026-11-28, al planificar la v1.4. Lo que entra en la v1.1 está en el apartado 3.11; lo de la v1.2 (fusionar duplicados, copiar catálogos de otro perfil y errores por campo), en el 3.12; lo de la v1.3 (copias programadas, exportar, importar y estadísticas), en el 3.13; y lo de la v1.4 (desplegable con buscador en los filtros avanzados, barra de herramientas fija y pulsar las estadísticas), en el 3.14.
+Ordenadas por versión el 2026-11-19, al planificar la v1.1, y revisadas el 2026-11-23, al planificar la v1.2, el 2026-11-25, al planificar la v1.3, el 2026-11-28, al planificar la v1.4, y el 2026-12-01, al planificar la v2.0. Lo que entra en la v1.1 está en el apartado 3.11; lo de la v1.2 (fusionar duplicados, copiar catálogos de otro perfil y errores por campo), en el 3.12; lo de la v1.3 (copias programadas, exportar, importar y estadísticas), en el 3.13; lo de la v1.4 (desplegable con buscador en los filtros avanzados, barra de herramientas fija y pulsar las estadísticas), en el 3.14; y el anime, en el 3.15.
 
 **Calidad, cuando encaje** (cambia los workflows, así que necesita permiso):
 
@@ -717,9 +763,9 @@ Ordenadas por versión el 2026-11-19, al planificar la v1.1, y revisadas el 2026
 
 **v2.0 o más adelante:**
 
-- **Anime** como cuarto tipo (series, películas, ONA, OVA). Requiere una migración que rehaga `item`.
-- **Libros** como tipo nuevo, junto a videojuegos, películas, series y el futuro anime (añadido el 2026-11-19). Igual que el anime, requiere rehacer `item`, porque los tipos están limitados por un `CHECK` en la migración `0001`. Conviene hacer los dos tipos en la misma migración. Quedan por decidir sus campos propios (autoría, editorial, páginas, ISBN, si se incluyen cómics y audiolibros…), sus estados («Leído», «Releído»), sus papeles en los catálogos y sus listas iniciales de géneros.
-- **Distinguir las herramientas de los tipos en la pantalla de modos** (anotada en la v1.3-E, al añadir «Estadísticas»), cuando lleguen el anime y los libros. Con seis tarjetas de tipo, Catálogos y Estadísticas (y quizá Colecciones, que hoy es una tarjeta) deberían diferenciarse más, aunque solo sea por el color. Propuesta: una segunda fila de «herramientas», con tarjetas más pequeñas y otro color de acento.
+- ~~**Anime** como cuarto tipo~~: pasa a la v2.0 (apartado 3.15).
+- **Libros** como tipo nuevo, junto a videojuegos, películas, series y anime (añadido el 2026-11-19). Requiere rehacer `item` otra vez, porque los tipos están limitados por un `CHECK`; el procedimiento es el de la migración 0007 de la v2.0 (se decidió no hacer los dos tipos en la misma migración, para no cerrar ahora los campos de los libros). Quedan por decidir sus campos propios (autoría, editorial, páginas, ISBN, si se incluyen cómics y audiolibros…), sus estados («Leído», «Releído»), sus papeles en los catálogos y sus listas iniciales de géneros. Podrían enlazarse con las «Obras originales» del anime. Con la regla de RELEASING, serían la 3.0.0.
+- **Distinguir las herramientas de los tipos en la pantalla de modos** (anotada en la v1.3-E, al añadir «Estadísticas»), cuando lleguen los libros (en la v2.0 solo se añade la tarjeta «Anime»). Con seis tarjetas de tipo, Catálogos y Estadísticas (y quizá Colecciones, que hoy es una tarjeta) deberían diferenciarse más, aunque solo sea por el color. Propuesta: una segunda fila de «herramientas», con tarjetas más pequeñas y otro color de acento.
 - Visor de PDF integrado (pdf.js).
 - Integración opcional con APIs (IGDB, TMDB) e importación masiva.
 - Sincronización entre dispositivos.
@@ -733,4 +779,6 @@ Ordenadas por versión el 2026-11-19, al planificar la v1.1, y revisadas el 2026
 - Colecciones: orden manual y filtros por atributo al elegir un tipo.
 - Arrastrar y soltar también los fondos de Ajustes y la portada de una colección, con el mecanismo de la v1.1-E.
 - Seguimiento por temporada o episodio; varias sesiones de juego o visionado.
+- Cambiar el tipo de un elemento (por ejemplo, de serie a anime). Mientras tanto, se puede exportar el CSV de series e importarlo como anime (apartado 3.15).
+- Temporadas como rango («de … a …») también en las series, y openings y endings en las series (anotadas en la v2.0).
 - Estadísticas (anotadas en la v1.3-E): estadísticas por persona o empresa, y elegir un rango de fechas. Pulsar una barra para abrir la biblioteca filtrada pasó a la v1.4-D.

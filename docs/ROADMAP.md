@@ -8,7 +8,7 @@ Este documento reúne **qué se quiere construir, qué está hecho y todo lo aco
 - La arquitectura, el desarrollo y las pruebas se explican en [ARCHITECTURE.es.md](ARCHITECTURE.es.md), [DEVELOPMENT.es.md](DEVELOPMENT.es.md) y [TESTING.es.md](TESTING.es.md).
 - La forma de trabajar con Claude Code está en [CLAUDE.md](../CLAUDE.md).
 
-**Última actualización:** 2026-12-01, con el plan de la versión 2.0 (apartado 3.15).
+**Última actualización:** 2026-12-01, con la v2.0-A, la migración 0007 (apartado 3.15).
 
 ---
 
@@ -51,7 +51,7 @@ Aplicación de escritorio **local, sin servidor y sin conexión obligatoria** pa
 | v1.2 Catálogos y formularios   | Errores por campo en el formulario, fusionar valores duplicados, copiar catálogos de otro perfil, versión 1.2.0                                       | ✅ Hecha (v1.2.0)                   |
 | v1.3 Tus datos                 | Copias programadas, exportar e importar (JSON y CSV), estadísticas, versión 1.3.0                                                                     | ✅ Hecha (v1.3.0)                   |
 | v1.4 Moverse por la biblioteca | Desplegable con buscador en los filtros avanzados, barra de herramientas fija, filtros nuevos, estadísticas que llevan a la biblioteca, versión 1.4.0 | ✅ Hecha (v1.4.1)                   |
-| v2.0 Anime                     | El anime como cuarto tipo: migración que rehace `item`, el anime en toda la app y en los datos, versión 2.0.0                                         | 📋 Planificada                      |
+| v2.0 Anime                     | El anime como cuarto tipo: migración que rehace `item`, el anime en toda la app y en los datos, versión 2.0.0                                         | 🚧 En curso (v2.0-A hecha)          |
 
 Cada fase se divide en entregas pequeñas (F5-A, F5-B…), cada una con su rama y su PR. Desde la v1.0, las entregas se nombran por versión (v1.1-A, v1.1-B…).
 
@@ -719,6 +719,12 @@ El detalle técnico está en el [ADR 0010](adr/0010-distribution.md).
 **Entregas, en este orden:**
 
 - **v2.0-A: migración 0007** (`feat/anime-schema`). Sin cambios visibles. Rehace `item` (tipo `anime`, formato de emisión y rango de temporadas), `catalog_entry` (los tres catálogos) e `item_entry` (los papeles `studio`, `source_work`, `original_creator` y `demographic`), y crea las tablas de openings y endings y sus intérpretes. Vuelve a crear lo que se pierde al rehacer `item`: los disparadores de la portada (0005) y los índices `item_placeholder_unique`, `item_library` e `item_cover`. **Prueba** con una base en el esquema 6 con los tres tipos y todo relleno (títulos alternativos, relaciones, lanzamientos, multimedia, portadas, colecciones, `series_details`): conserva filas e ids, los disparadores de la portada siguen actuando, `foreign_key_check` queda limpio, se acepta `anime` y se rechaza un tipo desconocido. El procedimiento se anota en el [ADR 0002](adr/0002-database-migrations.md). Un chat.
+  - ✅ **Hecha.** Detalle acordado al implementarla (2026-12-01):
+    - Las columnas nuevas de `item` son `release_format` (`tv`, `movie`, `ova`, `ona` o `special`), `season_from` y `season_to`. Las tres solo se admiten en el anime.
+    - La temporada mínima es la 1.
+    - La base de datos impone la forma normalizada del rango: `season_to` vacío o mayor que `season_from`, así que «de 2 a 2» solo puede guardarse como «2».
+    - Las canciones van en `item_song` (`type` `opening` o `ending`, título y orden) e `item_song_performer` (intérpretes con orden). La aplicación, no la base de datos, comprueba que el intérprete sea del catálogo «Personas» y que solo el anime tenga canciones, como ya hace con los papeles de `item_entry`.
+    - El esquema está resumido en el ADR 0002.
 - **v2.0-B1: el anime en la app** (`feat/anime-kind`). Tipo, papeles, listas iniciales y su marca, formulario, ficha, biblioteca, filtros (formato de emisión, temporada e intérpretes), papelera, colecciones, «Catálogos» (también la fusión y el borrado con las canciones), tarjeta de modo, traducciones y E2E. Uno o dos chats.
 - **v2.0-B2: el anime en tus datos** (`feat/anime-data`). JSON versión 2, plantilla CSV y sus nombres alternativos, estadísticas y copiar catálogos. Actualiza los ADR 0004, 0012 y 0013 y la documentación en los dos idiomas (README y ARCHITECTURE). Un chat.
 - **v2.0-C: versión 2.0.0** (`chore/release-2.0.0`), como la v1.4-E, con la prueba de humo local. El `CHANGELOG.md` avisa de que las copias y los JSON de la 2.0 no se abren en la 1.4.

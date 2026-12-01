@@ -20,6 +20,25 @@ Cada perfil tiene su propia base de datos SQLite (`library.db`). El esquema evol
 - **Una migración publicada nunca se modifica ni se reordena.** Cualquier corrección se hace con una migración nueva.
 - Cada fase añade su propia migración con las tablas que necesita, en lugar de crear todo el esquema de una vez.
 
+### Rehacer una tabla (desde la migración 0007)
+
+Es la forma de cambiar un `CHECK`, por ejemplo para añadir un tipo de elemento, un catálogo o un papel. La 0003 rehízo `catalog_entry` e `item_entry`; la 0007 rehízo además `item`, a la que apuntan casi todas las tablas. El procedimiento, dentro de la misma migración:
+
+1. Crear `<tabla>_new` con el esquema nuevo completo: columnas, `CHECK`, `REFERENCES` y comentarios.
+2. Copiar las filas con `INSERT INTO <tabla>_new (columnas…) SELECT columnas… FROM <tabla>`, **nombrando las columnas** y con el `id` incluido, para conservar los ids. Las columnas nuevas quedan con su valor por defecto. Las columnas añadidas con `ALTER TABLE ADD COLUMN` (como `item.cover_media_id`) están al final de la tabla original; nombrarlas evita depender de ese orden.
+3. `DROP TABLE <tabla>` y `ALTER TABLE <tabla>_new RENAME TO <tabla>`. Como las claves foráneas están desactivadas, el borrado no elimina en cascada las filas que apuntan a ella. Las tablas hijas la nombran por su nombre, así que, tras el renombrado, vuelven a apuntar a la nueva sin tocarlas.
+4. **Volver a crear sus índices y disparadores**, que desaparecen con el `DROP`, copiando su definición de la migración que los creó. En la 0007: `item_placeholder_unique`, `item_library` e `item_cover` (0001 y 0005), y `item_cover_insert` e `item_cover_update` (0005).
+
+Su prueba parte de una base en la versión anterior con todas las tablas rellenas y comprueba que:
+
+- las filas y los ids de todas las tablas son iguales antes y después;
+- `sqlite_master` tiene los mismos objetos que antes más los nuevos, y ninguno `_new`;
+- los disparadores siguen actuando;
+- las tablas hijas siguen apuntando a la tabla rehecha, tanto al borrar en cascada como al rechazar referencias rotas;
+- `foreign_key_check` e `integrity_check` salen limpios.
+
+Ver `tests/integration/db/library-migration-v7.test.ts`.
+
 ### Copias de seguridad
 
 - Antes de migrar una base que ya tiene datos (versión > 0), se crea una copia con `VACUUM INTO` en `backups/<nombre>-v<versión>-<fecha>.db`, junto a la base de datos.
@@ -44,7 +63,18 @@ Cada perfil tiene su propia base de datos SQLite (`library.db`). El esquema evol
 - `item_alt_title`: títulos alternativos.
 - Los números provisionales son únicos por tipo, incluidos los elementos en la papelera.
 
+### Esquema 0007 (anime, v2.0)
+
+- `item` admite el tipo `anime`, y tres columnas que solo puede tener el anime:
+  - `release_format`: `tv`, `movie`, `ova`, `ona` o `special`.
+  - `season_from` y `season_to`: el rango de temporadas que abarca la entrada, desde la 1. Una sola temporada se guarda solo en `season_from`, así que `season_to`, si existe, es mayor.
+- Los episodios del anime van en `series_details`, como los de las series.
+- `catalog_entry` admite los catálogos `anime_genre`, `anime_demographic` y `source_work`.
+- `item_entry` admite los papeles `studio`, `source_work`, `original_creator` y `demographic`. Los géneros del anime usan el papel `genre`.
+- `item_song` guarda los openings y endings (`type`), con título y orden.
+- `item_song_performer` enlaza cada canción con sus intérpretes del catálogo «Personas». La aplicación comprueba que sean de ese catálogo. Borrar a una persona la quita de la canción, que se conserva.
+
 ## Consecuencias
 
 - Las migraciones son transparentes y fáciles de revisar en las pull requests.
-- Los cambios que requieran reconstruir una tabla (SQLite no permite todos los `ALTER TABLE`) necesitarán desactivar temporalmente las claves foráneas. El ejecutor se ampliará cuando haga falta el primero.
+- Los cambios que requieran reconstruir una tabla (SQLite no permite todos los `ALTER TABLE`) siguen el procedimiento de «Rehacer una tabla», con las claves foráneas desactivadas por el migrador.

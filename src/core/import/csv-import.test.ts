@@ -136,6 +136,14 @@ describe('readCsvItems', () => {
     ).toMatchObject(movie);
   });
 
+  it('still reads the episodes of a CSV from version 1.x, where they were "Capítulos"', () => {
+    const [row] = rowsOf('series', sheet('Título;Capítulos', 'Lost;121'));
+    expect(row!.item).toMatchObject({ title: 'Lost', episodesCount: 121 });
+    expect(rowsOf('series', sheet('Título;Episodios', 'Lost;121'))[0]!.item.episodesCount).toBe(
+      121,
+    );
+  });
+
   it('gives untitled rows no title, and a new UUID to every row', () => {
     const rows = rowsOf('game', exportCsv('game', [{ item: {} }, { item: { title: 'Ico' } }]));
     expect(rows.map(({ item }) => item.title)).toEqual([null, 'Ico']);

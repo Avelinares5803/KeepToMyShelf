@@ -142,7 +142,7 @@ function ItemDetail({
     const entries = item.relations[role] ?? [];
     if (entries.length === 0) return null;
     return (
-      <Row key={role} label={roleLabel(t, role)}>
+      <Row key={role} label={roleLabel(t, kind, role)}>
         {entries.map((entry) => entry.name).join(', ')}
       </Row>
     );
@@ -280,7 +280,19 @@ function ItemDetail({
           {kind === 'series' && item.seasonsCount !== null && (
             <Row label={t('items.fields.seasons')}>{item.seasonsCount}</Row>
           )}
-          {kind === 'series' && item.episodesCount !== null && (
+          {kind === 'anime' && item.releaseFormat !== null && (
+            <Row label={t('items.fields.releaseFormat')}>
+              {t(`items.releaseFormat.${item.releaseFormat}`)}
+            </Row>
+          )}
+          {kind === 'anime' && item.seasonFrom !== null && (
+            <Row label={t('items.fields.seasonRange')}>
+              {item.seasonTo === null
+                ? t('items.seasonRange.one', { season: item.seasonFrom })
+                : t('items.seasonRange.range', { from: item.seasonFrom, to: item.seasonTo })}
+            </Row>
+          )}
+          {(kind === 'series' || kind === 'anime') && item.episodesCount !== null && (
             <Row label={t('items.fields.episodes')}>{item.episodesCount}</Row>
           )}
           {sheetRoles(kind).map(relationRow)}

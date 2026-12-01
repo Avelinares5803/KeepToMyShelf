@@ -7,7 +7,7 @@ import {
   NUMBER_MEASURES,
   type NumberMeasure,
 } from '../../../core/filters/filter-fields';
-import { ITEM_STATUSES } from '../../../core/items/item-draft';
+import { ITEM_STATUSES, RELEASE_FORMATS } from '../../../core/items/item-draft';
 import { RATING_MAX, RATING_MIN, ratingToStars } from '../../../core/items/rating';
 import { normalizeForSearch } from '../../../core/text/normalize';
 import type { ItemKind } from '../../../shared/content';
@@ -139,6 +139,27 @@ export function SimpleFilters({ kind, filters, values, onChange }: SimpleFilters
           ))}
         </Section>
 
+        {filterFieldFor(kind, 'releaseFormat') !== null && (
+          <Section
+            label={t('items.fields.releaseFormat')}
+            marks={filters.releaseFormat.length + Number(filters.noReleaseFormat)}
+          >
+            {RELEASE_FORMATS.map((format) => (
+              <Checkbox
+                key={format}
+                label={t(`items.releaseFormat.${format}`)}
+                checked={filters.releaseFormat.includes(format)}
+                onChange={() => change({ releaseFormat: toggled(filters.releaseFormat, format) })}
+              />
+            ))}
+            <Checkbox
+              label={t('items.notSpecified')}
+              checked={filters.noReleaseFormat}
+              onChange={() => change({ noReleaseFormat: !filters.noReleaseFormat })}
+            />
+          </Section>
+        )}
+
         {NUMBER_MEASURES.filter((measure) => filterFieldFor(kind, measure) !== null).map(
           (measure) => {
             const range = values?.ranges[measure];
@@ -167,9 +188,9 @@ export function SimpleFilters({ kind, filters, values, onChange }: SimpleFilters
           if (options === undefined || options.length === 0) return null;
           const marked = filters.roles[role] ?? [];
           return (
-            <Section key={role} label={roleLabel(t, role)} marks={marked.length}>
+            <Section key={role} label={roleLabel(t, kind, role)} marks={marked.length}>
               <ValueList
-                label={roleLabel(t, role)}
+                label={roleLabel(t, kind, role)}
                 options={options}
                 marked={marked}
                 onChange={(ids) => changeRole(role, ids)}

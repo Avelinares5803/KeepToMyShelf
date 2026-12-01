@@ -15,14 +15,14 @@ const entry = (
   usage: Partial<CatalogEntrySummary['usage']> = {},
   catalog: Catalog = 'platform',
 ): CatalogEntrySummary => {
-  const counts = { game: 0, movie: 0, series: 0, ...usage };
+  const counts = { game: 0, movie: 0, series: 0, anime: 0, ...usage };
   return {
     id: name.length,
     catalog,
     name,
     aliases,
     scope: null,
-    usage: { total: counts.game + counts.movie + counts.series, ...counts },
+    usage: { total: counts.game + counts.movie + counts.series + counts.anime, ...counts },
   };
 };
 
@@ -33,11 +33,12 @@ describe('catalog view', () => {
     expect([...CATALOG_ORDER].sort()).toEqual([...CATALOGS].sort());
   });
 
-  it('starts with platforms for video games and with genres for movies and series', () => {
+  it('starts with platforms for video games and with the genres of the other kinds', () => {
     expect(initialCatalog('game')).toBe('platform');
     expect(initialCatalog(null)).toBe('platform');
     expect(initialCatalog('movie')).toBe('screen_genre');
     expect(initialCatalog('series')).toBe('screen_genre');
+    expect(initialCatalog('anime')).toBe('anime_genre');
   });
 
   describe('search', () => {
@@ -118,9 +119,10 @@ describe('catalog view', () => {
     });
 
     it('counts the uses of the chosen kind, or all of them', () => {
-      const composer = entry('Joe Hisaishi', [], { game: 1, movie: 4 }, 'person');
+      const composer = entry('Joe Hisaishi', [], { game: 1, movie: 4, anime: 2 }, 'person');
       expect(usageCount(composer, 'movie')).toBe(4);
-      expect(usageCount(composer, null)).toBe(5);
+      expect(usageCount(composer, 'anime')).toBe(2);
+      expect(usageCount(composer, null)).toBe(7);
     });
   });
 });

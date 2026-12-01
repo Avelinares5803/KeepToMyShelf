@@ -20,7 +20,7 @@ const entry = (
   name,
   aliases,
   scope,
-  usage: { total: 0, game: 0, movie: 0, series: 0 },
+  usage: { total: 0, game: 0, movie: 0, series: 0, anime: 0 },
 });
 
 const megaDrive = entry('Mega Drive', ['Sega Genesis']);

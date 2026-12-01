@@ -79,6 +79,7 @@ function existing(
       game: new Set(parts.placeholders?.game),
       movie: new Set(parts.placeholders?.movie),
       series: new Set(parts.placeholders?.series),
+      anime: new Set(parts.placeholders?.anime),
     },
     catalogEntries: new Map(
       (parts.entries ?? []).map(([catalog, name, scope]) => [

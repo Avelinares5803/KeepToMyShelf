@@ -1,4 +1,5 @@
 import type { Catalog, GenreScope } from '../core/catalogs/catalogs';
+import type { ItemKind } from './content';
 
 /** A catalog value with how many items use it (items in the trash included). */
 export interface CatalogEntrySummary {
@@ -8,12 +9,8 @@ export interface CatalogEntrySummary {
   /** Other names the value is also known by, found when searching. */
   readonly aliases: readonly string[];
   readonly scope: GenreScope | null;
-  readonly usage: {
-    readonly total: number;
-    readonly game: number;
-    readonly movie: number;
-    readonly series: number;
-  };
+  /** Items that use the value: in all, and of each kind. */
+  readonly usage: { readonly total: number } & Readonly<Record<ItemKind, number>>;
 }
 
 /** What copying one catalog from another profile would do. */

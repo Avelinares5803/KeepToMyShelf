@@ -180,6 +180,18 @@ export const CollectionIcon = ({ size = 40 }: { size?: number }) => (
   </Icon>
 );
 
+/** A big drawn eye with shines in it, as anime draws them. */
+export const AnimeEyeIcon = () => (
+  <Icon size={40}>
+    <path d="M2 13c2.5-4.5 6-7 10-7s7.5 2.5 10 7" />
+    <path d="M5 16.5c2 1.7 4.3 2.5 7 2.5s5-.8 7-2.5" />
+    <circle cx="12" cy="13" r="4.5" />
+    <circle cx="13.6" cy="11.2" r="1.3" fill="currentColor" />
+    <circle cx="10.4" cy="15" r="0.6" fill="currentColor" />
+    <path d="M4 9.5L2.5 8M7 7L6 5.2M20 9.5l1.5-1.5" />
+  </Icon>
+);
+
 export const TvIcon = () => (
   <Icon size={40}>
     <rect x="2" y="6" width="20" height="13" rx="2" />

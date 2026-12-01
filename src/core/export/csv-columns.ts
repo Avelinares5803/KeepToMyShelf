@@ -14,8 +14,11 @@ export type Label = Readonly<Record<Language, string>>;
 
 const label = (es: string, en: string): Label => ({ es, en });
 
-/** Spanish adjectives agree in gender: "terminado" (game), "terminada" (movie, series). */
-const byKind = (kind: ItemKind, game: Label, screen: Label) => (kind === 'game' ? game : screen);
+/**
+ * The wording of each kind. Spanish adjectives agree in gender: "terminado" (game, anime),
+ * "terminada" (movie, series); and anime is watched, but aired rather than premiered.
+ */
+const byKind = (kind: ItemKind, labels: Readonly<Record<ItemKind, Label>>) => labels[kind];
 
 const ROLE_LABELS: Readonly<Record<ItemRole, Label>> = {
   franchise: label('Sagas', 'Franchises'),
@@ -30,7 +33,25 @@ const ROLE_LABELS: Readonly<Record<ItemRole, Label>> = {
   composer: label('Compositores', 'Composers'),
   origin_country: label('Países de origen', 'Countries of origin'),
   tag: label('Etiquetas', 'Tags'),
+  demographic: label('Demografías', 'Demographics'),
+  source_work: label('Obra original', 'Source work'),
+  original_creator: label('Autores de la obra original', 'Original creators'),
+  studio: label('Estudios de animación', 'Animation studios'),
 };
+
+/** The cast of an anime are its voice actors. */
+const roleLabel = (kind: ItemKind, role: ItemRole): Label =>
+  kind === 'anime' && role === 'actor'
+    ? label('Actores de voz', 'Voice actors')
+    : ROLE_LABELS[role];
+
+/** The same label for every kind, except the Spanish feminine of movies and series. */
+const byGender = (masculine: Label, feminine: Label): Readonly<Record<ItemKind, Label>> => ({
+  game: masculine,
+  movie: feminine,
+  series: feminine,
+  anime: masculine,
+});
 
 export function statusLabel(kind: ItemKind, status: ItemStatus): Label {
   switch (status) {
@@ -39,9 +60,15 @@ export function statusLabel(kind: ItemKind, status: ItemStatus): Label {
     case 'in_progress':
       return label('En curso', 'In progress');
     case 'completed':
-      return byKind(kind, label('Terminado', 'Completed'), label('Terminada', 'Completed'));
+      return byKind(
+        kind,
+        byGender(label('Terminado', 'Completed'), label('Terminada', 'Completed')),
+      );
     case 'abandoned':
-      return byKind(kind, label('Abandonado', 'Abandoned'), label('Abandonada', 'Abandoned'));
+      return byKind(
+        kind,
+        byGender(label('Abandonado', 'Abandoned'), label('Abandonada', 'Abandoned')),
+      );
   }
 }
 
@@ -67,6 +94,8 @@ export interface CsvColumn {
   /** Names the column in code; the file shows its label. */
   readonly id: string;
   readonly label: Label;
+  /** Names it had in earlier versions, which the import still accepts. */
+  readonly formerLabels?: readonly Label[];
   readonly value: (item: ExportedItem, context: CsvContext) => string;
 }
 
@@ -107,7 +136,12 @@ export function csvColumns(kind: ItemKind): CsvColumn[] {
     },
     {
       id: 'isReplay',
-      label: byKind(kind, label('Rejugado', 'Replayed'), label('Revisionada', 'Rewatched')),
+      label: byKind(kind, {
+        game: label('Rejugado', 'Replayed'),
+        movie: label('Revisionada', 'Rewatched'),
+        series: label('Revisionada', 'Rewatched'),
+        anime: label('Revisionado', 'Rewatched'),
+      }),
       value: (item, context) => yesNo(item.isReplay, context),
     },
     {
@@ -156,18 +190,21 @@ export function csvColumns(kind: ItemKind): CsvColumn[] {
       },
       {
         id: 'episodes',
-        label: label('Capítulos', 'Episodes'),
+        label: label('Episodios', 'Episodes'),
+        // Version 1.x called them "Capítulos".
+        formerLabels: [label('Capítulos', 'Episodes')],
         value: (item) => count(item.episodesCount),
       },
     );
   }
   columns.push({
     id: 'releases',
-    label: byKind(
-      kind,
-      label('Fechas de lanzamiento', 'Release dates'),
-      label('Fechas de estreno', 'Premiere dates'),
-    ),
+    label: byKind(kind, {
+      game: label('Fechas de lanzamiento', 'Release dates'),
+      movie: label('Fechas de estreno', 'Premiere dates'),
+      series: label('Fechas de estreno', 'Premiere dates'),
+      anime: label('Fechas de emisión', 'Air dates'),
+    }),
     // A date has no ": ", so the last one always ends the region.
     value: (item) =>
       joinList(
@@ -177,7 +214,7 @@ export function csvColumns(kind: ItemKind): CsvColumn[] {
   for (const role of rolesForKind(kind)) {
     columns.push({
       id: role,
-      label: ROLE_LABELS[role],
+      label: roleLabel(kind, role),
       value: (item) => joinList(item.relations[role] ?? []),
     });
   }

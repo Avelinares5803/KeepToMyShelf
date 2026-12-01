@@ -14,6 +14,7 @@ import type {
   CatalogCopyResult,
   CatalogEntrySummary,
 } from '../../shared/catalogs';
+import { ITEM_KINDS, type ItemKind } from '../../shared/content';
 import type { SqliteDatabase } from '../infrastructure/db/connection';
 import {
   readLibraryCatalogs,
@@ -22,16 +23,13 @@ import {
 import type { DataPaths } from '../infrastructure/paths';
 import type { SessionManager } from './session-manager';
 
-interface EntryRow {
+type EntryRow = {
   id: number;
   catalog: Catalog;
   name: string;
   scope: GenreScope | null;
   total: number;
-  game: number;
-  movie: number;
-  series: number;
-}
+} & Record<ItemKind, number>;
 
 export interface CatalogEntryInput {
   readonly name: string;
@@ -42,7 +40,8 @@ export interface CatalogEntryInput {
 }
 
 // Items that use each value, by kind. A value can be used through item_entry (any catalog)
-// or as the region of a release date. Items in the trash are counted too.
+// or as the region of a release date. Items in the trash are counted too. The kinds are
+// constants of the code, never user input, so they can be written into the SQL.
 const USAGE_QUERY = `
   WITH usage AS (
     SELECT entry_id, item_id FROM item_entry
@@ -51,9 +50,9 @@ const USAGE_QUERY = `
   )
   SELECT e.id, e.catalog, e.name, e.scope,
          COUNT(DISTINCT i.id) AS total,
-         COUNT(DISTINCT CASE WHEN i.kind = 'game' THEN i.id END) AS game,
-         COUNT(DISTINCT CASE WHEN i.kind = 'movie' THEN i.id END) AS movie,
-         COUNT(DISTINCT CASE WHEN i.kind = 'series' THEN i.id END) AS series
+         ${ITEM_KINDS.map(
+           (kind) => `COUNT(DISTINCT CASE WHEN i.kind = '${kind}' THEN i.id END) AS ${kind}`,
+         ).join(',\n         ')}
   FROM catalog_entry e
   LEFT JOIN usage u ON u.entry_id = e.id
   LEFT JOIN item i ON i.id = u.item_id`;
@@ -64,7 +63,13 @@ const toSummary = (row: EntryRow, aliases: string[]): CatalogEntrySummary => ({
   name: row.name,
   aliases,
   scope: row.scope,
-  usage: { total: row.total, game: row.game, movie: row.movie, series: row.series },
+  usage: {
+    total: row.total,
+    ...(Object.fromEntries(ITEM_KINDS.map((kind) => [kind, row[kind]])) as Record<
+      ItemKind,
+      number
+    >),
+  },
 });
 
 export interface CatalogServiceDeps {

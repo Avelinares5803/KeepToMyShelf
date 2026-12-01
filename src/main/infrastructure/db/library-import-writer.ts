@@ -21,6 +21,7 @@ export function readExistingLibrary(db: SqliteDatabase): ExistingLibrary {
     game: new Set(),
     movie: new Set(),
     series: new Set(),
+    anime: new Set(),
   };
   for (const { kind, placeholder_no } of items) {
     if (placeholder_no !== null) placeholders[kind].add(placeholder_no);

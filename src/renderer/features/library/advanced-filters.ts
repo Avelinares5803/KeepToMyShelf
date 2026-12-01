@@ -192,6 +192,7 @@ export function fieldsToOffer(kind: ItemKind, values: ItemFilterValues | null): 
     'status',
     'rating',
     'format',
+    ...(filterFieldFor(kind, 'releaseFormat') === null ? [] : ['releaseFormat']),
     ...numbers,
     ...rolesForKind(kind).filter(hasValues),
     ...((values?.collections.length ?? 0) > 0 ? ['collection'] : []),

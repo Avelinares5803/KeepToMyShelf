@@ -1,7 +1,7 @@
 import { ITEM_KINDS, type ItemKind } from '../../shared/content';
 import { catalogForRole, ITEM_ROLES, type ItemRole } from '../catalogs/catalogs';
 import { MAX_HOURS_PLAYED } from '../items/duration';
-import { ITEM_LIMITS, ITEM_STATUSES } from '../items/item-draft';
+import { ITEM_LIMITS, ITEM_STATUSES, RELEASE_FORMATS } from '../items/item-draft';
 import { isValidRating } from '../items/rating';
 
 export const FILTER_OPERATORS = ['is', 'isNot', 'gte', 'lte', 'isEmpty'] as const;
@@ -15,9 +15,18 @@ export type ItemFlagColumn = 'is_favorite' | 'is_replay' | 'owns_physical' | 'ow
  * - `releaseYear`: the year of its earliest release, the same date that sorts by release;
  * - `finishedYear`: the year of its end date; an empty or unknown one has no year;
  * - `hoursPlayed`: whole hours, compared with the minutes stored, so 10:30 is "at most 11";
- * - `seasons`: the seasons of a series.
+ * - `seasons`: how many seasons a series has;
+ * - `season`: the range of seasons an anime entry covers. It is not one number: "at least 2"
+ *   compares its last season and "at most 2" its first, so "from 2 to 2" finds every entry
+ *   that includes season 2.
  */
-export const NUMBER_MEASURES = ['releaseYear', 'finishedYear', 'hoursPlayed', 'seasons'] as const;
+export const NUMBER_MEASURES = [
+  'releaseYear',
+  'finishedYear',
+  'hoursPlayed',
+  'seasons',
+  'season',
+] as const;
 export type NumberMeasure = (typeof NUMBER_MEASURES)[number];
 
 /** The values each measure can have, the same that items can store. */
@@ -26,6 +35,7 @@ export const NUMBER_LIMITS: Readonly<Record<NumberMeasure, { min: number; max: n
   finishedYear: { min: 1, max: 9999 },
   hoursPlayed: { min: 0, max: MAX_HOURS_PLAYED },
   seasons: { min: 0, max: ITEM_LIMITS.count },
+  season: { min: 1, max: ITEM_LIMITS.count },
 };
 
 /**
@@ -36,7 +46,11 @@ export type FilterSource =
   /** A catalog value related to the item in this role. The value is the entry's id. */
   | { readonly type: 'role'; readonly role: ItemRole }
   /** A text column with a closed list of values, which may be missing. */
-  | { readonly type: 'choice'; readonly column: 'status'; readonly values: readonly string[] }
+  | {
+      readonly type: 'choice';
+      readonly column: 'status' | 'release_format';
+      readonly values: readonly string[];
+    }
   /** A yes/no column. */
   | { readonly type: 'flag'; readonly column: ItemFlagColumn }
   /** Named options stored as yes/no columns, so an item can match several of them. */
@@ -92,6 +106,12 @@ export const FILTER_FIELDS: readonly FilterField[] = [
   { id: 'finishedYear', kinds: ITEM_KINDS, source: { type: 'number', measure: 'finishedYear' } },
   { id: 'hoursPlayed', kinds: ['game'], source: { type: 'number', measure: 'hoursPlayed' } },
   { id: 'seasons', kinds: ['series'], source: { type: 'number', measure: 'seasons' } },
+  {
+    id: 'releaseFormat',
+    kinds: ['anime'],
+    source: { type: 'choice', column: 'release_format', values: RELEASE_FORMATS },
+  },
+  { id: 'season', kinds: ['anime'], source: { type: 'number', measure: 'season' } },
   ...ITEM_ROLES.map(roleField),
   { id: 'collection', kinds: ITEM_KINDS, source: { type: 'collection' } },
 ];

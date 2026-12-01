@@ -3,7 +3,7 @@ import type { Catalog } from '../../../src/core/catalogs/catalogs';
 import { AppError, NotFoundError, ValidationError } from '../../../src/core/errors';
 import { EMPTY_ITEM_DRAFT, type ItemDraft } from '../../../src/core/items/item-draft';
 import type { EntryRef } from '../../../src/core/items/item-relations';
-import type { ItemKind } from '../../../src/shared/content';
+import { ITEM_KINDS, type ItemKind } from '../../../src/shared/content';
 import { createProfileFixture, type ProfileFixture } from '../../support/profile-fixture';
 
 const existing = (id: number): EntryRef => ({ kind: 'existing', id });
@@ -70,7 +70,7 @@ describe('ItemService relations and release dates', () => {
   it('stores the countries of origin of every kind of item', () => {
     const japan = entry('country', 'Japón');
 
-    for (const kind of ['game', 'movie', 'series'] as const) {
+    for (const kind of ITEM_KINDS) {
       const item = create(kind, {
         relations: { origin_country: [existing(japan.id), added('Corea del Norte')] },
       });
@@ -80,10 +80,11 @@ describe('ItemService relations and release dates', () => {
       ]);
     }
     expect(fx.catalogs.list(token, 'country').find((e) => e.id === japan.id)?.usage).toEqual({
-      total: 3,
+      total: 4,
       game: 1,
       movie: 1,
       series: 1,
+      anime: 1,
     });
   });
 

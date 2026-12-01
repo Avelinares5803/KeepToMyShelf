@@ -30,7 +30,7 @@ function prepared(db: SqliteDatabase, sql: string): Statement {
 
 /**
  * Writes every attribute of an item except its title: the item's row, its alternate titles,
- * its series details, its catalog values and its release dates. `timestamp` becomes its
+ * its series (and anime) details, its catalog values and its release dates. `timestamp` becomes its
  * modification date. Shared by the item form and the import, so both store items alike.
  */
 export function writeItemAttributes(
@@ -44,7 +44,7 @@ export function writeItemAttributes(
     db,
     `UPDATE item SET description = ?, notes = ?, is_favorite = ?, rating = ?, status = ?,
        is_replay = ?, owns_physical = ?, owns_digital = ?, started_on = ?, finished_on = ?,
-       minutes_played = ?, updated_at = ?
+       minutes_played = ?, release_format = ?, season_from = ?, season_to = ?, updated_at = ?
      WHERE id = ?`,
   ).run(
     valid.description,
@@ -58,6 +58,9 @@ export function writeItemAttributes(
     valid.startedOn === null ? null : toStoredUsageDate(valid.startedOn),
     valid.finishedOn === null ? null : toStoredUsageDate(valid.finishedOn),
     valid.minutesPlayed,
+    valid.releaseFormat,
+    valid.seasonFrom,
+    valid.seasonTo,
     timestamp,
     id,
   );
@@ -71,7 +74,8 @@ export function writeItemAttributes(
     insertAlternate.run(id, title, normalizeForSearch(title), index),
   );
 
-  if (kind === 'series') {
+  // Anime keeps its episodes here too; its seasons are a range in `item`.
+  if (kind === 'series' || kind === 'anime') {
     prepared(
       db,
       `INSERT INTO series_details (item_id, seasons_count, episodes_count) VALUES (?, ?, ?)

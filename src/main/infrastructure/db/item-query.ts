@@ -35,8 +35,11 @@ interface LibrarySchema {
     owns_digital: number;
     rating: number | null;
     status: string | null;
+    release_format: string | null;
     started_on: string | null;
     finished_on: string | null;
+    season_from: number | null;
+    season_to: number | null;
     created_at: string;
     deleted_at: string | null;
     cover_media_id: number | null;
@@ -120,14 +123,14 @@ function conditionExpression(
       if (operator === 'isEmpty') return eb('item.rating', 'is', null);
       return eb('item.rating', operator === 'gte' ? '>=' : '<=', value as number);
     case 'number': {
-      const measured = measureExpression(source.measure);
-      if (operator === 'isEmpty') return sql<SqlBool>`${measured} IS NULL`;
+      const { low, high } = measureBounds(source.measure);
+      if (operator === 'isEmpty') return sql<SqlBool>`${low} IS NULL`;
       // Hours are whole in the filter and minutes in the item: "at most 11" takes 10:30.
       const limit = source.measure === 'hoursPlayed' ? (value as number) * 60 : (value as number);
       // NULL never compares, so items without the number are left out, as with the rating.
       return operator === 'gte'
-        ? sql<SqlBool>`${measured} >= ${limit}`
-        : sql<SqlBool>`${measured} <= ${limit}`;
+        ? sql<SqlBool>`${high} >= ${limit}`
+        : sql<SqlBool>`${low} <= ${limit}`;
     }
     case 'collection': {
       // As with roles, "in A AND in B" means the item is in both.
@@ -152,20 +155,37 @@ function inCollection(eb: ItemExpressions, collectionId: number): Expression<Sql
  * trash. Both are NULL when no item has it. Hours come in minutes, as stored.
  */
 export function buildMeasureRangeQuery(kind: ItemKind, measure: NumberMeasure): CompiledQuery {
-  const measured = measureExpression(measure);
+  const { low, high } = measureBounds(measure);
   return builder
     .selectFrom('item')
-    .select([
-      sql<number | null>`MIN(${measured})`.as('min'),
-      sql<number | null>`MAX(${measured})`.as('max'),
-    ])
+    .select([sql<number | null>`MIN(${low})`.as('min'), sql<number | null>`MAX(${high})`.as('max')])
     .where('item.kind', '=', kind)
     .where('item.deleted_at', 'is', null)
     .compile();
 }
 
-/** The number each measure filters by, NULL when the item does not have it. */
-function measureExpression(measure: NumberMeasure): Expression<number | null> {
+/**
+ * What "at least" (`high`) and "at most" (`low`) compare for each measure, NULL when the item
+ * does not have it. Most measures are one number; a range of seasons compares its last season
+ * with "at least" and its first with "at most", so both together find the ranges that overlap.
+ */
+function measureBounds(measure: NumberMeasure): {
+  low: Expression<number | null>;
+  high: Expression<number | null>;
+} {
+  if (measure === 'season') {
+    // One season is stored without an end (see the item table).
+    return {
+      low: sql.ref('item.season_from'),
+      high: sql`COALESCE(item.season_to, item.season_from)`,
+    };
+  }
+  const measured = measureExpression(measure);
+  return { low: measured, high: measured };
+}
+
+/** The number each single-number measure filters by, NULL when the item does not have it. */
+function measureExpression(measure: Exclude<NumberMeasure, 'season'>): Expression<number | null> {
   switch (measure) {
     case 'releaseYear':
       // The earliest release, as the sort by release date. Dates start with their 4-digit year.

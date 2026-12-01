@@ -8,7 +8,7 @@ Este documento reúne **qué se quiere construir, qué está hecho y todo lo aco
 - La arquitectura, el desarrollo y las pruebas se explican en [ARCHITECTURE.es.md](ARCHITECTURE.es.md), [DEVELOPMENT.es.md](DEVELOPMENT.es.md) y [TESTING.es.md](TESTING.es.md).
 - La forma de trabajar con Claude Code está en [CLAUDE.md](../CLAUDE.md).
 
-**Última actualización:** 2026-12-01, con la v2.0-A, la migración 0007 (apartado 3.15).
+**Última actualización:** 2026-12-01, con la v2.0-B1a, el anime en la app sin sus canciones (apartado 3.15).
 
 ---
 
@@ -51,7 +51,7 @@ Aplicación de escritorio **local, sin servidor y sin conexión obligatoria** pa
 | v1.2 Catálogos y formularios   | Errores por campo en el formulario, fusionar valores duplicados, copiar catálogos de otro perfil, versión 1.2.0                                       | ✅ Hecha (v1.2.0)                   |
 | v1.3 Tus datos                 | Copias programadas, exportar e importar (JSON y CSV), estadísticas, versión 1.3.0                                                                     | ✅ Hecha (v1.3.0)                   |
 | v1.4 Moverse por la biblioteca | Desplegable con buscador en los filtros avanzados, barra de herramientas fija, filtros nuevos, estadísticas que llevan a la biblioteca, versión 1.4.0 | ✅ Hecha (v1.4.1)                   |
-| v2.0 Anime                     | El anime como cuarto tipo: migración que rehace `item`, el anime en toda la app y en los datos, versión 2.0.0                                         | 🚧 En curso (v2.0-A hecha)          |
+| v2.0 Anime                     | El anime como cuarto tipo: migración que rehace `item`, el anime en toda la app y en los datos, versión 2.0.0                                         | 🚧 En curso (v2.0-A y B1a hechas)   |
 
 Cada fase se divide en entregas pequeñas (F5-A, F5-B…), cada una con su rama y su PR. Desde la v1.0, las entregas se nombran por versión (v1.1-A, v1.1-B…).
 
@@ -725,7 +725,17 @@ El detalle técnico está en el [ADR 0010](adr/0010-distribution.md).
     - La base de datos impone la forma normalizada del rango: `season_to` vacío o mayor que `season_from`, así que «de 2 a 2» solo puede guardarse como «2».
     - Las canciones van en `item_song` (`type` `opening` o `ending`, título y orden) e `item_song_performer` (intérpretes con orden). La aplicación, no la base de datos, comprueba que el intérprete sea del catálogo «Personas» y que solo el anime tenga canciones, como ya hace con los papeles de `item_entry`.
     - El esquema está resumido en el ADR 0002.
-- **v2.0-B1: el anime en la app** (`feat/anime-kind`). Tipo, papeles, listas iniciales y su marca, formulario, ficha, biblioteca, filtros (formato de emisión, temporada e intérpretes), papelera, colecciones, «Catálogos» (también la fusión y el borrado con las canciones), tarjeta de modo, traducciones y E2E. Uno o dos chats.
+- **v2.0-B1: el anime en la app.** Tipo, papeles, listas iniciales y su marca, formulario, ficha, biblioteca, filtros (formato de emisión, temporada e intérpretes), papelera, colecciones, «Catálogos» (también la fusión y el borrado con las canciones), tarjeta de modo, traducciones y E2E. **Dividida el 2026-12-01 en dos entregas**, porque las canciones son la parte más grande y distinta:
+  - **v2.0-B1a: el anime sin sus canciones** (`feat/anime-kind`). ✅ Hecha. Detalle acordado al implementarla (2026-12-01):
+    - **Nombres en inglés de los géneros:** Action, Adventure, Comedy, Drama, Fantasy, Science fiction, Romance, Horror, Mystery, Thriller (Suspense), Psychological, Supernatural, Slice of life, Historical, War, Crime (Policiaca), Sports, Music, **Fighting** (Peleas), Mecha, Isekai, Magical girls (alias Mahō shōjo y Mahou shoujo), Board games and gambling, Ecchi, Hentai, Yaoi (alias BL y Boys' Love) y Yuri (alias GL y Girls' Love). Las demografías se llaman igual en los dos idiomas; Kodomo tiene el alias «Infantil» en español y «Children's» en inglés. La marca de carga es `default_anime_catalogs_seeded`.
+    - **Textos en inglés:** Release format (TV series, Movie, OVA, ONA, Special), Season, Air dates, Air year, Air date, Voice actors, Animation studios, Source work, Original creators, Demographics, Anime genres y Source works.
+    - **Sin comparaciones «videojuego o lo demás»:** `labels.ts` elige el grupo de textos con una tabla por tipo (`game`, `screen` o `anime`, que en español va en masculino y dice «emisión»), y lo mismo hacen la ordenación de la barra de herramientas, el catálogo inicial de «Catálogos», los papeles de la ficha (`sheetRoles`) y los textos del CSV. Los usos por tipo de `catalog-service` salen de `ITEM_KINDS`. «Reparto» se llama «Actores de voz» en el anime. Al ordenar una colección, la fecha se llama «Fecha de lanzamiento, estreno o emisión». Una prueba recorre los cuatro tipos y falla si falta una traducción.
+    - **Formulario:** en «Ficha», el formato de emisión, «Temporadas» con «De» y «A», y «Episodios»; después, los papeles en el orden del plan. Los errores nuevos son `item.season_from_missing`, `item.season_range_reversed`, `item.invalid_season`, `item.invalid_release_format`, `item.release_format_only_for_anime` y `item.season_range_only_for_anime`. `item.counts_only_for_series` se sustituye por `item.seasons_count_only_for_series` y `item.episodes_only_for_series_and_anime`.
+    - **Filtro «Temporada»:** «Desde» compara la última temporada de la entrada y «Hasta», la primera, así que los dos juntos encuentran los rangos que se solapan. El rango de la biblioteca va de la primera temporada más baja a la última más alta. El formato de emisión se filtra con casillas y «Sin indicar» en los simples, y con «es», «no es» y «sin indicar» en los avanzados.
+    - **Adelantado de la B2:** la columna del CSV se llama ya «Episodios», y la importación sigue aceptando «Capítulos» (los CSV de la 1.x), con un campo nuevo de nombres anteriores en `csv-columns.ts`. Así el CSV no contradice a la app.
+    - **Lo que espera a la B2:** el JSON y el CSV aún no llevan el formato de emisión ni las temporadas del anime, el CSV del anime no tiene sus columnas propias, y las estadísticas tratan el anime con los textos de películas y series.
+    - **Tarjeta de modo:** un ojo grande con brillos. Con la ventana por defecto caben las cinco tarjetas; con la mínima, «Colecciones» baja de fila.
+  - **v2.0-B1b: openings y endings** (`feat/anime-songs`). Las canciones en el servicio, el formulario (dos listas ordenables con título e intérpretes de «Personas») y la ficha («Opening 1: …»), el filtro «Intérpretes», y la fusión, el borrado y el recuento de usos de «Personas» con las canciones. Un chat.
 - **v2.0-B2: el anime en tus datos** (`feat/anime-data`). JSON versión 2, plantilla CSV y sus nombres alternativos, estadísticas y copiar catálogos. Actualiza los ADR 0004, 0012 y 0013 y la documentación en los dos idiomas (README y ARCHITECTURE). Un chat.
 - **v2.0-C: versión 2.0.0** (`chore/release-2.0.0`), como la v1.4-E, con la prueba de humo local. El `CHANGELOG.md` avisa de que las copias y los JSON de la 2.0 no se abren en la 1.4.
 

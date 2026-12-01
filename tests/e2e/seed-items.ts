@@ -17,6 +17,11 @@ export interface SeedItem {
   readonly minutesPlayed?: number;
   /** Series only. */
   readonly seasons?: number;
+  /** Anime only: 'tv', 'movie', 'ova', 'ona' or 'special'. */
+  readonly releaseFormat?: string;
+  /** Anime only: the seasons it covers; `seasonTo` greater than `seasonFrom`, or none. */
+  readonly seasonFrom?: number;
+  readonly seasonTo?: number;
   readonly status?: string;
   readonly favorite?: boolean;
   readonly replay?: boolean;
@@ -90,10 +95,11 @@ export function seedItems(dataDir: string, items: readonly SeedItem[]): void {
   const db = openLibrary(dataDir);
   const insert = db.prepare(
     `INSERT INTO item (uuid, kind, title, title_norm, placeholder_no, rating, started_on,
-       finished_on, minutes_played, status, is_favorite, is_replay, owns_physical, owns_digital,
-       created_at, updated_at)
+       finished_on, minutes_played, release_format, season_from, season_to, status, is_favorite,
+       is_replay, owns_physical, owns_digital, created_at, updated_at)
      VALUES (@uuid, @kind, @title, @titleNorm, @placeholder, @rating, @startedOn, @finishedOn,
-       @minutesPlayed, @status, @favorite, @replay, @physical, @digital, @createdAt, @createdAt)`,
+       @minutesPlayed, @releaseFormat, @seasonFrom, @seasonTo, @status, @favorite, @replay,
+       @physical, @digital, @createdAt, @createdAt)`,
   );
   const entryId = (entry: SeedEntry): number => {
     const found = db
@@ -126,6 +132,9 @@ export function seedItems(dataDir: string, items: readonly SeedItem[]): void {
         startedOn: item.startedOn ?? null,
         finishedOn: item.finishedOn ?? null,
         minutesPlayed: item.minutesPlayed ?? null,
+        releaseFormat: item.releaseFormat ?? null,
+        seasonFrom: item.seasonFrom ?? null,
+        seasonTo: item.seasonTo ?? null,
         status: item.status ?? null,
         favorite: item.favorite ? 1 : 0,
         replay: item.replay ? 1 : 0,

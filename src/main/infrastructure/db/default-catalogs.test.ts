@@ -14,6 +14,8 @@ describe('default catalogs', () => {
         lists.screen_genre.map((e) => e.name),
         lists.region,
         lists.country,
+        lists.anime_genre,
+        lists.anime_demographic,
       ];
       for (const names of all) {
         expect(new Set(names).size).toBe(names.length);
@@ -37,6 +39,12 @@ describe('default catalogs', () => {
       for (const name of Object.keys(lists.country_aliases)) {
         expect(lists.country).toContain(name);
       }
+      for (const name of Object.keys(lists.anime_genre_aliases)) {
+        expect(lists.anime_genre).toContain(name);
+      }
+      for (const name of Object.keys(lists.anime_demographic_aliases)) {
+        expect(lists.anime_demographic).toContain(name);
+      }
     }
   });
 
@@ -48,6 +56,8 @@ describe('default catalogs', () => {
         [lists.screen_genre.map((e) => e.name), lists.screen_genre_aliases],
         [lists.region, {}],
         [lists.country, lists.country_aliases],
+        [lists.anime_genre, lists.anime_genre_aliases],
+        [lists.anime_demographic, lists.anime_demographic_aliases],
       ];
       for (const [names, aliases] of catalogs) {
         const entries = names.map((name, id) => ({
@@ -67,6 +77,8 @@ describe('default catalogs', () => {
       lists.game_genre_aliases,
       lists.screen_genre_aliases,
       lists.country_aliases,
+      lists.anime_genre_aliases,
+      lists.anime_demographic_aliases,
     ]),
   ];
 

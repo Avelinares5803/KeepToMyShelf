@@ -197,6 +197,7 @@ function planItems(
     game: new Set(existing.placeholders.game),
     movie: new Set(existing.placeholders.movie),
     series: new Set(existing.placeholders.series),
+    anime: new Set(existing.placeholders.anime),
   };
   const kept = checked.map(({ item, draft }) => {
     const number = item.placeholderNumber;
@@ -204,7 +205,7 @@ function planItems(
     used[item.kind].add(number);
     return number;
   });
-  const nextFree: Record<ItemKind, number> = { game: 1, movie: 1, series: 1 };
+  const nextFree: Record<ItemKind, number> = { game: 1, movie: 1, series: 1, anime: 1 };
   const items = checked.map(({ item, draft }, index): PlannedItem => {
     let placeholderNumber = kept[index] ?? null;
     if (draft.title === null && placeholderNumber === null) {
@@ -268,6 +269,10 @@ export function toItemDraft(item: ExportedItem): ItemDraft {
     minutesPlayed: item.minutesPlayed,
     seasonsCount: item.seasonsCount,
     episodesCount: item.episodesCount,
+    // The export does not carry the fields of the anime yet (version 2.0-B2).
+    releaseFormat: null,
+    seasonFrom: null,
+    seasonTo: null,
     relations: Object.fromEntries(
       Object.entries(item.relations).map(([role, names]) => [role, (names ?? []).map(named)]),
     ),

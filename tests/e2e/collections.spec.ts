@@ -144,7 +144,7 @@ test('shows the items of every kind, by kind, searched and sorted, and opens the
   await expect(shownKinds()).toHaveText(['Película', 'Serie', 'Videojuego']);
 
   const sort = page.getByLabel('Ordenar por', { exact: true });
-  await sort.selectOption({ label: 'Fecha de lanzamiento o estreno' });
+  await sort.selectOption({ label: 'Fecha de lanzamiento, estreno o emisión' });
   await expect(shownTitles()).toHaveText(['Dark', 'Sonic', 'Alien']);
 
   const show = page.getByLabel('Mostrar', { exact: true });

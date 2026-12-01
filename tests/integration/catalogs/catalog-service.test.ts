@@ -92,6 +92,34 @@ describe('CatalogService', () => {
       expect(names('game_genre')).not.toContain('Terror');
     });
 
+    it('include the anime genres and demographics, also for profiles that got the rest before', () => {
+      expect(names('anime_genre')).toHaveLength(DEFAULT_CATALOGS.es.anime_genre.length);
+      expect(names('anime_demographic')).toHaveLength(DEFAULT_CATALOGS.es.anime_demographic.length);
+      expect(
+        fx.catalogs.list(token, 'anime_demographic').find((e) => e.name === 'Shōnen')?.aliases,
+      ).toEqual(['Shounen']);
+      expect(names('source_work')).toEqual([]);
+
+      // A profile from version 1.x: the other lists are not loaded again.
+      const horror = fx.catalogs.list(token, 'game_genre').find((e) => e.name === 'Terror');
+      fx.catalogs.delete(token, horror!.id);
+      db().exec(
+        "DELETE FROM catalog_entry WHERE catalog IN ('anime_genre', 'anime_demographic'); DELETE FROM library_meta WHERE key = 'default_anime_catalogs_seeded';",
+      );
+
+      token = fx.sessions.open(profileId).token;
+
+      expect(names('anime_genre')).toContain('Chicas mágicas');
+      expect(names('anime_demographic')).toContain('Seinen');
+      expect(names('game_genre')).not.toContain('Terror');
+
+      // Loaded once: deleted values do not come back.
+      const isekai = fx.catalogs.list(token, 'anime_genre').find((e) => e.name === 'Isekai');
+      fx.catalogs.delete(token, isekai!.id);
+      token = fx.sessions.open(profileId).token;
+      expect(names('anime_genre')).not.toContain('Isekai');
+    });
+
     it('are loaded on opening for profiles created before catalogs existed', () => {
       db().exec('DELETE FROM catalog_entry; DELETE FROM library_meta;');
       fx.settings.setForProfile(profileId, { key: 'language', value: 'en' });
@@ -159,17 +187,20 @@ describe('CatalogService', () => {
       const zelda = createItem('game', 'Zelda');
       const mario = createItem('game', 'Mario');
       const movie = createItem('movie', 'Super Mario Bros. La película');
+      const anime = createItem('anime', 'Pokémon');
       link(zelda, nintendo, 'developer');
       link(zelda, nintendo, 'publisher');
       link(mario, nintendo, 'developer');
       link(movie, nintendo, 'producer');
+      link(anime, nintendo, 'producer');
       fx.items.moveToTrash(token, mario);
 
       expect(fx.catalogs.list(token, 'company')[0]?.usage).toEqual({
-        total: 3,
+        total: 4,
         game: 2,
         movie: 1,
         series: 0,
+        anime: 1,
       });
     });
 
@@ -324,7 +355,7 @@ describe('CatalogService', () => {
       expect(result).toMatchObject({
         id: kept.id,
         name: 'Square Enix',
-        usage: { total: 3, game: 2, movie: 1, series: 0 },
+        usage: { total: 3, game: 2, movie: 1, series: 0, anime: 0 },
       });
       expect(names('company')).toEqual(['Square Enix']);
       expect(links(game)).toEqual([

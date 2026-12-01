@@ -415,6 +415,57 @@ describe('ItemService.list', () => {
       expect(seasons('isEmpty', null)).toEqual(['Sin nada', 'Solo capítulos']);
     });
 
+    describe('anime', () => {
+      const anime = (title: string, overrides: Partial<ItemDraft> = {}) =>
+        fx.items.create(token, 'anime', { ...EMPTY_ITEM_DRAFT, title, ...overrides });
+      const animeTitles = (filter: FilterNode) =>
+        fx.items.list(token, 'anime', { filter }).map((item) => item.title);
+      const season = (operator: 'gte' | 'lte' | 'isEmpty', value: number | null): FilterNode => ({
+        type: 'condition',
+        field: 'season',
+        operator,
+        value,
+      });
+
+      it('filters by release format like the status, keeping those without one when excluding', () => {
+        anime('Serie', { releaseFormat: 'tv' });
+        anime('OVA', { releaseFormat: 'ova' });
+        anime('Sin formato');
+
+        expect(animeTitles(is('releaseFormat', 'tv'))).toEqual(['Serie']);
+        expect(animeTitles(isNot('releaseFormat', 'tv'))).toEqual(['OVA', 'Sin formato']);
+        expect(animeTitles(isEmpty('releaseFormat'))).toEqual(['Sin formato']);
+        expect(() => animeTitles(is('releaseFormat', 'manga'))).toThrow(ValidationError);
+        expect(() => filtered(is('releaseFormat', 'tv'))).toThrow(ValidationError);
+      });
+
+      it('finds the entries whose range of seasons overlaps the one asked for', () => {
+        anime('Temporada 1', { seasonFrom: 1 });
+        anime('Temporadas 1 a 3', { seasonFrom: 1, seasonTo: 3 });
+        anime('Temporada 2', { seasonFrom: 2 });
+        anime('Temporadas 3 a 4', { seasonFrom: 3, seasonTo: 4 });
+        anime('Sin temporada');
+        const between = (from: number, to: number) =>
+          animeTitles(and(season('gte', from), season('lte', to)));
+
+        // "From 2 to 2": everything that includes season 2.
+        expect(between(2, 2)).toEqual(['Temporada 2', 'Temporadas 1 a 3']);
+        expect(between(4, 9)).toEqual(['Temporadas 3 a 4']);
+        expect(animeTitles(season('gte', 3))).toEqual(['Temporadas 1 a 3', 'Temporadas 3 a 4']);
+        expect(animeTitles(season('lte', 1))).toEqual(['Temporada 1', 'Temporadas 1 a 3']);
+        expect(animeTitles(season('isEmpty', null))).toEqual(['Sin temporada']);
+        expect(() => animeTitles(season('gte', 0))).toThrow(ValidationError);
+      });
+
+      it('offers the range of seasons of the library, from the first to the last', () => {
+        anime('Temporada 2', { seasonFrom: 2 });
+        anime('Temporadas 3 a 5', { seasonFrom: 3, seasonTo: 5 });
+        anime('Sin temporada');
+
+        expect(fx.items.filterValues(token, 'anime').ranges.season).toEqual({ min: 2, max: 5 });
+      });
+    });
+
     it('rejects numbers out of range and fields of another kind', () => {
       expect(() => filtered(number('releaseYear', 'gte', 0))).toThrow(ValidationError);
       expect(() => filtered(number('releaseYear', 'gte', 1999.5))).toThrow(ValidationError);

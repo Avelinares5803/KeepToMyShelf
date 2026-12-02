@@ -49,6 +49,8 @@ interface LibrarySchema {
   item_release: { item_id: number; date: string };
   media_file: { id: number; sha256: string; width: number | null; height: number | null };
   collection_item: { collection_id: number; item_id: number; added_at: string };
+  item_song: { id: number; item_id: number };
+  item_song_performer: { song_id: number; entry_id: number };
 }
 
 type ItemExpressions = ExpressionBuilder<LibrarySchema, 'item'>;
@@ -136,6 +138,19 @@ function conditionExpression(
       // As with roles, "in A AND in B" means the item is in both.
       const member = inCollection(eb, value as number);
       return operator === 'is' ? member : eb.not(member);
+    }
+    case 'performer': {
+      // As with roles: "performer is A AND performer is B" means both sing in the item,
+      // in the same song or in different ones.
+      const sings = eb.exists(
+        eb
+          .selectFrom('item_song')
+          .innerJoin('item_song_performer', 'item_song_performer.song_id', 'item_song.id')
+          .select('item_song.item_id')
+          .whereRef('item_song.item_id', '=', 'item.id')
+          .where('item_song_performer.entry_id', '=', value as number),
+      );
+      return operator === 'is' ? sings : eb.not(sings);
     }
   }
 }

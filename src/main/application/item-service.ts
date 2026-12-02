@@ -11,6 +11,7 @@ import {
   type ItemStatus,
   type ReleaseFormat,
 } from '../../core/items/item-draft';
+import type { SongType } from '../../core/items/item-songs';
 import { lowestFreeNumber } from '../../core/naming/lowest-free-number';
 import { normalizeForSearch } from '../../core/text/normalize';
 import type { ItemKind } from '../../shared/content';
@@ -21,6 +22,7 @@ import type {
   ItemFilterValue,
   ItemFilterValues,
   ItemRelease,
+  ItemSong,
   ItemSummary,
 } from '../../shared/items';
 import type { SqliteDatabase } from '../infrastructure/db/connection';
@@ -148,22 +150,33 @@ export class ItemService {
       id: number;
       name: string;
     }[];
+    const sung = `SELECT DISTINCT entry.id, entry.name, entry.name_key
+      FROM item_song_performer performer
+      JOIN item_song song ON song.id = performer.song_id
+      JOIN item ON item.id = song.item_id
+      JOIN catalog_entry entry ON entry.id = performer.entry_id
+      WHERE item.kind = ? AND item.deleted_at IS NULL`;
+    const performerRows = db.prepare(`${sung} ${order}`).all(kind) as EntryName[];
     const aliasRows = db
       .prepare(
         `SELECT alias.entry_id, alias.name FROM catalog_entry_alias alias
-         WHERE alias.entry_id IN (SELECT id FROM (${used}))
+         WHERE alias.entry_id IN (SELECT id FROM (${used}) UNION SELECT id FROM (${sung}))
          ORDER BY alias.id`,
       )
-      .all(kind) as { entry_id: number; name: string }[];
+      .all(kind, kind) as { entry_id: number; name: string }[];
 
     const aliases = new Map<number, string[]>();
     for (const { entry_id, name } of aliasRows) {
       aliases.set(entry_id, [...(aliases.get(entry_id) ?? []), name]);
     }
+    const withAliases = ({ id, name }: EntryName): ItemFilterValue => ({
+      id,
+      name,
+      aliases: aliases.get(id) ?? [],
+    });
     const roles: Partial<Record<ItemRole, ItemFilterValue[]>> = {};
-    for (const { role, id, name } of rows) {
-      (roles[role] ??= []).push({ id, name, aliases: aliases.get(id) ?? [] });
-    }
+    for (const row of rows) (roles[row.role] ??= []).push(withAliases(row));
+    const performers = performerRows.map(withAliases);
 
     const ranges: Partial<Record<NumberMeasure, ItemFilterRange>> = {};
     for (const field of filterFieldsFor(kind)) {
@@ -194,7 +207,7 @@ export class ItemService {
         )
         .all(kind) as EntryName[]
     ).map(({ id, name }) => ({ id, name, aliases: [] }));
-    return { roles, ranges, collections };
+    return { roles, ranges, collections, performers };
   }
 
   /** Items in the trash, most recently deleted first; all kinds when `kind` is null. */
@@ -408,6 +421,38 @@ export class ItemService {
     }));
   }
 
+  private readSongs(db: SqliteDatabase, id: number): ItemDetails['songs'] {
+    const rows = db
+      .prepare(
+        `SELECT song.id AS song_id, song.type, song.title, e.id, e.name
+         FROM item_song song
+         LEFT JOIN item_song_performer p ON p.song_id = song.id
+         LEFT JOIN catalog_entry e ON e.id = p.entry_id
+         WHERE song.item_id = ?
+         ORDER BY song.sort_order, song.id, p.sort_order, natural_key(e.name_key), e.name`,
+      )
+      .all(id) as {
+      song_id: number;
+      type: SongType;
+      title: string;
+      id: number | null;
+      name: string | null;
+    }[];
+    const songs = new Map<number, { type: SongType; title: string; performers: EntryName[] }>();
+    for (const row of rows) {
+      let song = songs.get(row.song_id);
+      if (song === undefined) {
+        songs.set(row.song_id, (song = { type: row.type, title: row.title, performers: [] }));
+      }
+      if (row.id !== null) song.performers.push({ id: row.id, name: row.name! });
+    }
+    const lists: Record<SongType, ItemSong[]> = { opening: [], ending: [] };
+    for (const { type, title, performers } of songs.values()) {
+      lists[type].push({ title, performers });
+    }
+    return lists;
+  }
+
   private read(db: SqliteDatabase, id: number): ItemDetails {
     const row = db
       .prepare(
@@ -442,6 +487,7 @@ export class ItemService {
       seasonTo: row.season_to,
       relations: this.readRelations(db, id),
       releases: this.readReleases(db, id),
+      songs: this.readSongs(db, id),
       createdAt: row.created_at,
       updatedAt: row.updated_at,
     };

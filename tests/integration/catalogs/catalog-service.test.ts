@@ -579,6 +579,76 @@ describe('CatalogService', () => {
     });
   });
 
+  describe('performers of songs', () => {
+    const existing = (id: number) => ({ kind: 'existing' as const, id });
+    /** An anime with one opening per list of performers. */
+    const animeWithSongs = (title: string, ...openings: number[][]) =>
+      fx.items.create(token, 'anime', {
+        ...EMPTY_ITEM_DRAFT,
+        title,
+        songs: {
+          opening: openings.map((ids, index) => ({
+            title: `Opening ${index + 1}`,
+            performers: ids.map(existing),
+          })),
+          ending: [],
+        },
+      }).id;
+    const performers = (itemId: number) =>
+      fx.items.get(token, itemId).songs.opening.map((song) => song.performers.map((p) => p.name));
+    const usage = (id: number) => fx.catalogs.list(token, 'person').find((e) => e.id === id)?.usage;
+
+    it('count as uses of the person in anime, once per item, including the trash', () => {
+      const lisa = add('person', 'LiSA').id;
+      const first = animeWithSongs('Uno', [lisa], [lisa]);
+      const trashed = animeWithSongs('Dos', [lisa]);
+      fx.items.moveToTrash(token, trashed);
+      // Performer and director of the same item: still one item.
+      link(first, lisa, 'director');
+
+      expect(usage(lisa)).toEqual({ total: 2, game: 0, movie: 0, series: 0, anime: 2 });
+    });
+
+    it('lose the deleted person, keeping the song and the other performers', () => {
+      const lisa = add('person', 'LiSA').id;
+      const aimer = add('person', 'Aimer').id;
+      const anime = animeWithSongs('Uno', [lisa, aimer]);
+
+      fx.catalogs.delete(token, lisa);
+      expect(fx.items.get(token, anime).songs.opening).toEqual([
+        { title: 'Opening 1', performers: [{ id: aimer, name: 'Aimer' }] },
+      ]);
+    });
+
+    it('are never deleted as unused', () => {
+      const lisa = add('person', 'LiSA').id;
+      add('person', 'Nadie');
+      animeWithSongs('Uno', [lisa]);
+
+      expect(fx.catalogs.deleteUnused(token, 'person')).toBe(1);
+      expect(names('person')).toEqual(['LiSA']);
+    });
+
+    it('pass to the kept person on merging, once per song, in the position of the kept one', () => {
+      const kept = add('person', 'LiSA').id;
+      const merged = add('person', 'Lisa').id;
+      const other = add('person', 'Aimer').id;
+      const both = animeWithSongs('Las dos', [merged, other, kept]);
+      const onlyMerged = animeWithSongs('Solo la otra', [other, merged]);
+
+      fx.catalogs.merge(token, merged, kept);
+      expect(performers(both)).toEqual([['Aimer', 'LiSA']]);
+      expect(performers(onlyMerged)).toEqual([['Aimer', 'LiSA']]);
+      expect(usage(kept)).toMatchObject({ total: 2, anime: 2 });
+      expect(
+        db()
+          .prepare('SELECT COUNT(*) FROM item_song_performer WHERE entry_id = ?')
+          .pluck()
+          .get(merged),
+      ).toBe(0);
+    });
+  });
+
   it('keeps catalogs separate per profile', () => {
     add('tag', 'Solo de Ana');
     const bea = fx.profiles.create({ name: 'Bea', language: 'es' }).profile.id;

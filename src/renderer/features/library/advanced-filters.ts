@@ -159,6 +159,9 @@ export function withoutMissingAdvancedValues(
     if (source?.type === 'collection') {
       return !values.collections.some(({ id }) => id === condition.value);
     }
+    if (source?.type === 'performer') {
+      return !values.performers.some(({ id }) => id === condition.value);
+    }
     return false;
   };
   const visit = (group: AdvancedGroup): AdvancedGroup => {
@@ -179,12 +182,14 @@ export function withoutMissingAdvancedValues(
 }
 
 /**
- * The fields to offer, in the form's order; catalog fields and collections only if the
- * library's items have them. Numbers are always offered, like the rating: "no year" means
- * something in any library.
+ * The fields to offer, in the form's order; catalog fields (the performers of the songs after
+ * the composers) and collections only if the library's items have them. Numbers are always
+ * offered, like the rating: "no year" means something in any library.
  */
 export function fieldsToOffer(kind: ItemKind, values: ItemFilterValues | null): string[] {
   const hasValues = (role: ItemRole) => (values?.roles[role]?.length ?? 0) > 0;
+  const hasPerformers =
+    filterFieldFor(kind, 'performer') !== null && (values?.performers.length ?? 0) > 0;
   const numbers = NUMBER_MEASURES.filter((measure) => filterFieldFor(kind, measure) !== null);
   return [
     'favorite',
@@ -194,7 +199,10 @@ export function fieldsToOffer(kind: ItemKind, values: ItemFilterValues | null): 
     'format',
     ...(filterFieldFor(kind, 'releaseFormat') === null ? [] : ['releaseFormat']),
     ...numbers,
-    ...rolesForKind(kind).filter(hasValues),
+    ...rolesForKind(kind).flatMap((role) => [
+      ...(hasValues(role) ? [role] : []),
+      ...(role === 'composer' && hasPerformers ? ['performer'] : []),
+    ]),
     ...((values?.collections.length ?? 0) > 0 ? ['collection'] : []),
   ];
 }
@@ -207,6 +215,7 @@ export function parseValue(source: FilterSource, text: string): FilterCondition[
     case 'rating':
     case 'number':
     case 'collection':
+    case 'performer':
       return Number(text);
     case 'flag':
       return text === 'true';

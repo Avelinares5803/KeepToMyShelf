@@ -8,7 +8,7 @@ Este documento reúne **qué se quiere construir, qué está hecho y todo lo aco
 - La arquitectura, el desarrollo y las pruebas se explican en [ARCHITECTURE.es.md](ARCHITECTURE.es.md), [DEVELOPMENT.es.md](DEVELOPMENT.es.md) y [TESTING.es.md](TESTING.es.md).
 - La forma de trabajar con Claude Code está en [CLAUDE.md](../CLAUDE.md).
 
-**Última actualización:** 2026-12-01, con la v2.0-B1a, el anime en la app sin sus canciones (apartado 3.15).
+**Última actualización:** 2026-12-02, con la v2.0-B1b, los openings y endings del anime (apartado 3.15).
 
 ---
 
@@ -51,7 +51,7 @@ Aplicación de escritorio **local, sin servidor y sin conexión obligatoria** pa
 | v1.2 Catálogos y formularios   | Errores por campo en el formulario, fusionar valores duplicados, copiar catálogos de otro perfil, versión 1.2.0                                       | ✅ Hecha (v1.2.0)                   |
 | v1.3 Tus datos                 | Copias programadas, exportar e importar (JSON y CSV), estadísticas, versión 1.3.0                                                                     | ✅ Hecha (v1.3.0)                   |
 | v1.4 Moverse por la biblioteca | Desplegable con buscador en los filtros avanzados, barra de herramientas fija, filtros nuevos, estadísticas que llevan a la biblioteca, versión 1.4.0 | ✅ Hecha (v1.4.1)                   |
-| v2.0 Anime                     | El anime como cuarto tipo: migración que rehace `item`, el anime en toda la app y en los datos, versión 2.0.0                                         | 🚧 En curso (v2.0-A y B1a hechas)   |
+| v2.0 Anime                     | El anime como cuarto tipo: migración que rehace `item`, el anime en toda la app y en los datos, versión 2.0.0                                         | 🚧 En curso (v2.0-A y B1 hechas)    |
 
 Cada fase se divide en entregas pequeñas (F5-A, F5-B…), cada una con su rama y su PR. Desde la v1.0, las entregas se nombran por versión (v1.1-A, v1.1-B…).
 
@@ -735,7 +735,13 @@ El detalle técnico está en el [ADR 0010](adr/0010-distribution.md).
     - **Adelantado de la B2:** la columna del CSV se llama ya «Episodios», y la importación sigue aceptando «Capítulos» (los CSV de la 1.x), con un campo nuevo de nombres anteriores en `csv-columns.ts`. Así el CSV no contradice a la app.
     - **Lo que espera a la B2:** el JSON y el CSV aún no llevan el formato de emisión ni las temporadas del anime, el CSV del anime no tiene sus columnas propias, y las estadísticas tratan el anime con los textos de películas y series.
     - **Tarjeta de modo:** un ojo grande con brillos. Con la ventana por defecto caben las cinco tarjetas; con la mínima, «Colecciones» baja de fila.
-  - **v2.0-B1b: openings y endings** (`feat/anime-songs`). Las canciones en el servicio, el formulario (dos listas ordenables con título e intérpretes de «Personas») y la ficha («Opening 1: …»), el filtro «Intérpretes», y la fusión, el borrado y el recuento de usos de «Personas» con las canciones. Un chat.
+  - **v2.0-B1b: openings y endings** (`feat/anime-songs`). Las canciones en el servicio, el formulario (dos listas ordenables con título e intérpretes de «Personas») y la ficha («Opening 1: …»), el filtro «Intérpretes», y la fusión, el borrado y el recuento de usos de «Personas» con las canciones. Un chat. ✅ Hecha. Detalle acordado al implementarla (2026-12-02):
+    - **Borrador:** `songs: { opening, ending }`, cada canción con título e intérpretes (referencias, como los papeles), en `core/items/item-songs.ts`. Errores nuevos: `item.songs_only_for_anime`, `item.song_title_missing`, `item.song_title_invalid_characters`, `item.song_title_too_long`, `item.too_many_songs` (200 por lista) e `item.too_many_performers` (100 por canción). Los intérpretes repetidos en una canción se guardan una vez.
+    - **Formulario:** tras «Compositores», «Openings» y «Endings», cada canción con «Título», «Intérpretes» (ordenables con ← →), ↑/↓ y «Quitar». Una fila sin título ni intérpretes se ignora al guardar; con intérpretes y sin título, da «Indica el título de la canción» en esa fila.
+    - **Ficha:** «Opening 1: Gurenge — LiSA»; sin intérpretes, solo «Opening 1: Gurenge».
+    - **Filtro «Intérpretes»:** un tipo de origen propio (`performer`), porque no es un papel de `item_entry`. Va tras «Compositores» en los filtros simples y en los avanzados, con «es» y «no es». Ofrece las personas que cantan en animes fuera de la papelera.
+    - **Catálogos:** una canción cuenta como uso de la persona en el anime (una vez por elemento); fusionar pasa los intérpretes al valor conservado, eliminar quita al intérprete y conserva la canción, y «Eliminar valores sin uso» no borra a quien canta. Anotado en el [ADR 0004](adr/0004-catalogs.md).
+    - **Lo que espera a la B2:** el JSON y el CSV no llevan las canciones todavía (la importación las deja vacías).
 - **v2.0-B2: el anime en tus datos** (`feat/anime-data`). JSON versión 2, plantilla CSV y sus nombres alternativos, estadísticas y copiar catálogos. Actualiza los ADR 0004, 0012 y 0013 y la documentación en los dos idiomas (README y ARCHITECTURE). Un chat.
 - **v2.0-C: versión 2.0.0** (`chore/release-2.0.0`), como la v1.4-E, con la prueba de humo local. El `CHANGELOG.md` avisa de que las copias y los JSON de la 2.0 no se abren en la 1.4.
 

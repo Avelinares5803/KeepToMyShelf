@@ -126,6 +126,110 @@ test('creates an anime with its own fields, roles and wording', async () => {
   }
 });
 
+const song = (name: string) => page.getByRole('group', { name, exact: true });
+const songItems = (label: string) => detailRow(label).getByRole('listitem');
+
+test('adds openings and endings with their performers, in the order chosen', async () => {
+  seedItems(dataDir, [
+    {
+      kind: 'anime',
+      title: 'Otro',
+      entries: [{ role: 'director', catalog: 'person', name: 'LiSA' }],
+    },
+  ]);
+  await button('Anime').click();
+  await expect(heading('Anime (1)')).toBeVisible();
+  await button('Añadir').click();
+  await page.getByLabel('Título', { exact: true }).first().fill('Kimetsu no Yaiba');
+
+  // The performers are people: LiSA already exists, Aimer is created.
+  await button('Añadir opening').click();
+  await song('Opening 1').getByLabel('Título', { exact: true }).fill('Homura');
+  await song('Opening 1').getByRole('combobox', { name: 'Intérpretes', exact: true }).fill('lisa');
+  await option('LiSA').click();
+  await button('Añadir opening').click();
+  await song('Opening 2').getByLabel('Título', { exact: true }).fill('Gurenge');
+  await song('Opening 2').getByRole('combobox', { name: 'Intérpretes', exact: true }).fill('Aimer');
+  await option('Crear «Aimer»').click();
+  await button('Subir el Opening 2').click();
+  await expect(song('Opening 1').getByLabel('Título', { exact: true })).toHaveValue('Gurenge');
+  await expect(button('Subir el Opening 1')).toBeDisabled();
+  await expect(button('Bajar el Opening 2')).toBeDisabled();
+  // An empty row is ignored.
+  await button('Añadir ending').click();
+  await button('Añadir ending').click();
+  await song('Ending 1').getByLabel('Título', { exact: true }).fill('From the Edge');
+
+  await button('Guardar').click();
+  await expect(heading('Kimetsu no Yaiba')).toBeVisible();
+  await expect(songItems('Openings')).toHaveText([
+    'Opening 1: Gurenge — Aimer',
+    'Opening 2: Homura — LiSA',
+  ]);
+  await expect(songItems('Endings')).toHaveText(['Ending 1: From the Edge']);
+
+  // A song with performers needs its title.
+  await button('Editar').click();
+  await expect(song('Ending 2')).toHaveCount(0);
+  await song('Opening 2').getByLabel('Título', { exact: true }).fill('');
+  await button('Guardar').click();
+  const missing = song('Opening 2').getByLabel('Título', { exact: true });
+  await expect(missing).toHaveAccessibleDescription('Indica el título de la canción.');
+  await expect(missing).toBeFocused();
+  await missing.fill('Homura');
+  await song('Opening 2').getByRole('button', { name: 'Quitar el Opening 2', exact: true }).click();
+  await button('Guardar').click();
+  await expect(songItems('Openings')).toHaveText(['Opening 1: Gurenge — Aimer']);
+
+  await button('English').click();
+  await expect(songItems('Openings')).toHaveText(['Opening 1: Gurenge — Aimer']);
+  await expect(songItems('Endings')).toHaveText(['Ending 1: From the Edge']);
+});
+
+test('filters anime by performer and counts the songs as uses of the person', async () => {
+  seedItems(dataDir, [
+    {
+      kind: 'anime',
+      title: 'Con LiSA',
+      songs: [
+        { type: 'opening', title: 'Gurenge', performers: ['LiSA'] },
+        { type: 'ending', title: 'From the Edge', performers: ['FictionJunction', 'LiSA'] },
+      ],
+    },
+    {
+      kind: 'anime',
+      title: 'Con Aimer',
+      songs: [{ type: 'ending', title: 'Zankyosanka', performers: ['Aimer'] }],
+    },
+    { kind: 'anime', title: 'Sin canciones' },
+  ]);
+  await button('Anime').click();
+  await expect(heading('Anime (3)')).toBeVisible();
+  await button('Filtros').click();
+  await section('Intérpretes').click();
+  await box('LiSA').check();
+  await expect(titles()).toHaveText(['Con LiSA']);
+  await box('Aimer').check();
+  await expect(titles()).toHaveText(['Con Aimer', 'Con LiSA']);
+  await button('Quitar filtros').first().click();
+
+  await button('Filtros avanzados').click();
+  await button('Añadir condición').click();
+  await page.getByLabel('Campo', { exact: true }).selectOption({ label: 'Intérpretes' });
+  await page.getByLabel('Operador', { exact: true }).selectOption({ label: 'no es' });
+  await page.getByLabel('Valor', { exact: true }).click();
+  await page.getByRole('option', { name: 'LiSA', exact: true }).click();
+  await expect(titles()).toHaveText(['Con Aimer', 'Sin canciones']);
+
+  await button('Catálogos').click();
+  await page
+    .getByRole('navigation', { name: 'Catálogos' })
+    .getByRole('button', { name: 'Personas', exact: true })
+    .click();
+  const lisa = page.locator('.catalog-list > li').filter({ hasText: /^LiSA/ });
+  await expect(lisa).toContainText('1 elemento');
+});
+
 const studio = (name: string): SeedEntry => ({ role: 'studio', catalog: 'company', name });
 
 test('filters anime by release format, season and studio', async () => {

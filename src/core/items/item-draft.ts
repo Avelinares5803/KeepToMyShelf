@@ -13,6 +13,7 @@ import {
   type ItemRelationsDraft,
   type ReleaseDraft,
 } from './item-relations';
+import { checkSongs, NO_SONGS, type ItemSongsDraft } from './item-songs';
 import { isValidRating } from './rating';
 
 export const ITEM_STATUSES = ['not_started', 'in_progress', 'completed', 'abandoned'] as const;
@@ -61,6 +62,8 @@ export interface ItemDraft {
   /** Catalog values per role (platforms, genres, people...). */
   readonly relations: ItemRelationsDraft;
   readonly releases: readonly ReleaseDraft[];
+  /** Anime only: its openings and endings. */
+  readonly songs: ItemSongsDraft;
 }
 
 /** A validated draft ready to be stored. A null title means "use a placeholder title". */
@@ -91,6 +94,7 @@ export const EMPTY_ITEM_DRAFT: ItemDraft = {
   seasonTo: null,
   relations: {},
   releases: [],
+  songs: NO_SONGS,
 };
 
 interface TitleErrorCodes {
@@ -220,7 +224,7 @@ export type ItemDraftCheck =
  * Fields: `title`, `alternateTitles.<index>`, `alternateTitles`, `description`, `notes`,
  * `rating`, `startedOn`, `finishedOn` (also when it is before the start), `minutesPlayed`,
  * `seasonsCount`, `episodesCount`, `releaseFormat`, `seasonFrom`, `seasonTo`, `relations`,
- * `releases` and `releases.<index>`.
+ * `releases`, `releases.<index>` and those of the songs (see `checkSongs`).
  * The errors come in the order `validateItemDraft` has always reported them.
  */
 export function checkItemDraft(kind: ItemKind, draft: ItemDraft): ItemDraftCheck {
@@ -275,6 +279,7 @@ export function checkItemDraft(kind: ItemKind, draft: ItemDraft): ItemDraftCheck
   const releases = draft.releases.map((release, index) =>
     errors.check(`releases.${index}`, () => validateRelease(release)),
   );
+  const songs = checkSongs(kind, draft.songs, errors);
 
   const validReleases = releases.filter((release) => release !== undefined);
   // A check returns undefined only when it recorded an error, so these go together.
@@ -284,6 +289,7 @@ export function checkItemDraft(kind: ItemKind, draft: ItemDraft): ItemDraftCheck
     description === undefined ||
     notes === undefined ||
     relations === undefined ||
+    songs === undefined ||
     validReleases.length !== releases.length
   ) {
     return { ok: false, errors: errors.errors };
@@ -299,6 +305,7 @@ export function checkItemDraft(kind: ItemKind, draft: ItemDraft): ItemDraftCheck
       notes,
       relations,
       releases: validReleases,
+      songs,
     },
   };
 }

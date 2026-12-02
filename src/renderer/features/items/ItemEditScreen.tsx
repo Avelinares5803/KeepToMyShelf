@@ -46,10 +46,12 @@ import {
   releasesLabel,
   replayLabel,
   roleLabel,
+  sheetFields,
   sheetRoles,
   statusLabel,
 } from './labels';
 import { ReleaseDatesInput } from './ReleaseDatesInput';
+import { SongsInput } from './SongsInput';
 import { StarRatingInput } from './StarRating';
 import { UsageDateInput, type DateErrors } from './UsageDateInput';
 import { useItemTitle } from './use-item-title';
@@ -86,6 +88,9 @@ async function loadCatalogs(token: string, kind: ItemKind): Promise<IpcResult<Ca
     const catalog = catalogForRole(kind, role);
     if (catalog !== null && !catalogs.includes(catalog)) catalogs.push(catalog);
   }
+  // The performers of the songs are people.
+  const hasSongs = sheetFields(kind).some((field) => field.type === 'songs');
+  if (hasSongs && !catalogs.includes('person')) catalogs.push('person');
   const lists: CatalogLists = {};
   for (const catalog of catalogs) {
     const result = await window.api.catalogs.list({ token, catalog });
@@ -609,9 +614,21 @@ function ItemForm({
               </div>
             </>
           )}
-          {sheetRoles(kind).map((role) => (
-            <div key={role}>{picker(role)}</div>
-          ))}
+          {sheetFields(kind).map((field) =>
+            field.type === 'role' ? (
+              <div key={field.role}>{picker(field.role)}</div>
+            ) : (
+              <SongsInput
+                key={field.songType}
+                type={field.songType}
+                people={catalogs.person ?? []}
+                kind={kind}
+                value={form.songs[field.songType]}
+                onChange={(songs) => set({ songs: { ...form.songs, [field.songType]: songs } })}
+                titleErrorFor={(index) => errorFor(`songs.${field.songType}.${index}.title`)}
+              />
+            ),
+          )}
           <ReleaseDatesInput
             legend={releasesLabel(t, kind)}
             regions={catalogs.region ?? []}

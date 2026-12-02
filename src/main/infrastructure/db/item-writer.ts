@@ -10,6 +10,7 @@ import { toStoredUsageDate } from '../../../core/dates/usage-period';
 import { NotFoundError, ValidationError } from '../../../core/errors';
 import type { ValidItemDraft } from '../../../core/items/item-draft';
 import type { EntryRef } from '../../../core/items/item-relations';
+import { SONG_TYPES } from '../../../core/items/item-songs';
 import { normalizeForSearch } from '../../../core/text/normalize';
 import type { ItemKind } from '../../../shared/content';
 import type Database from 'better-sqlite3';
@@ -30,7 +31,8 @@ function prepared(db: SqliteDatabase, sql: string): Statement {
 
 /**
  * Writes every attribute of an item except its title: the item's row, its alternate titles,
- * its series (and anime) details, its catalog values and its release dates. `timestamp` becomes its
+ * its series (and anime) details, its catalog values, its release dates and its songs.
+ * `timestamp` becomes its
  * modification date. Shared by the item form and the import, so both store items alike.
  */
 export function writeItemAttributes(
@@ -111,6 +113,26 @@ export function writeItemAttributes(
       index,
     ),
   );
+
+  // Deleting a song deletes its performers with it (ON DELETE CASCADE).
+  prepared(db, 'DELETE FROM item_song WHERE item_id = ?').run(id);
+  const insertSong = prepared(
+    db,
+    'INSERT INTO item_song (item_id, type, title, sort_order) VALUES (?, ?, ?, ?)',
+  );
+  const insertPerformer = prepared(
+    db,
+    'INSERT OR IGNORE INTO item_song_performer (song_id, entry_id, sort_order) VALUES (?, ?, ?)',
+  );
+  for (const type of SONG_TYPES) {
+    valid.songs[type].forEach(({ title, performers }, index) => {
+      const songId = Number(insertSong.run(id, type, title, index).lastInsertRowid);
+      // Performers are people: resolveEntry rejects a value of another catalog.
+      performers.forEach((ref, order) =>
+        insertPerformer.run(songId, resolveEntry(db, 'person', kind, ref), order),
+      );
+    });
+  }
 }
 
 /**

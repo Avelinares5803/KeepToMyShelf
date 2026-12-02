@@ -20,12 +20,19 @@ import type {
   ReleaseDraft,
 } from '../../../core/items/item-relations';
 import {
+  NO_SONGS,
+  SONG_TYPES,
+  type ItemSongsDraft,
+  type SongDraft,
+  type SongType,
+} from '../../../core/items/item-songs';
+import {
   toOwnershipFlags,
   toOwnershipFormat,
   type OwnershipFormat,
 } from '../../../core/items/ownership';
 import type { ItemKind } from '../../../shared/content';
-import type { EntryName, ItemDetails } from '../../../shared/items';
+import type { EntryName, ItemDetails, ItemSong } from '../../../shared/items';
 import type { EntryChoice } from './entry-picker';
 
 /** Date inputs as typed: every part optional, or "unknown". */
@@ -58,7 +65,17 @@ export interface ItemFormState {
   readonly seasonTo: string;
   readonly relations: RelationFields;
   readonly releases: readonly ReleaseFields[];
+  /** Anime only: the rows of its openings and endings. */
+  readonly songs: Readonly<Record<SongType, readonly SongFields[]>>;
 }
+
+/** A song row as typed: its title and its performers, with their names. */
+export interface SongFields {
+  readonly title: string;
+  readonly performers: readonly EntryChoice[];
+}
+
+export const EMPTY_SONG_FIELDS: SongFields = { title: '', performers: [] };
 
 /** The values chosen for each role, with their names so the form can show them. */
 export type RelationFields = Readonly<Partial<Record<ItemRole, readonly EntryChoice[]>>>;
@@ -107,6 +124,11 @@ function toReleaseFields({ region, date }: ItemDetails['releases'][number]): Rel
   };
 }
 
+const toSongFields = ({ title, performers }: ItemSong): SongFields => ({
+  title,
+  performers: performers.map(existing),
+});
+
 export function toFormState(item: ItemDetails | null): ItemFormState {
   const duration = item?.minutesPlayed == null ? null : toHoursAndMinutes(item.minutesPlayed);
   return {
@@ -130,6 +152,10 @@ export function toFormState(item: ItemDetails | null): ItemFormState {
     seasonTo: text(item?.seasonTo),
     relations: item ? toRelationFields(item.relations) : {},
     releases: item?.releases.map(toReleaseFields) ?? [],
+    songs: {
+      opening: item?.songs.opening.map(toSongFields) ?? [],
+      ending: item?.songs.ending.map(toSongFields) ?? [],
+    },
   };
 }
 
@@ -215,6 +241,29 @@ function toReleasesDraft(
   return { releases, rowIndexes };
 }
 
+/** For each type of song, the index of the form row each song of the draft comes from. */
+type SongRowIndexes = Readonly<Record<SongType, readonly number[]>>;
+
+/**
+ * Rows left completely empty (no title and no performers) are ignored; any other row is a
+ * song, and the draft's check asks for its title.
+ */
+function toSongsDraft(songs: ItemFormState['songs']): {
+  songs: ItemSongsDraft;
+  rowIndexes: SongRowIndexes;
+} {
+  const draft: Record<SongType, SongDraft[]> = { opening: [], ending: [] };
+  const rowIndexes: Record<SongType, number[]> = { opening: [], ending: [] };
+  for (const type of SONG_TYPES) {
+    songs[type].forEach((row, index) => {
+      if (row.title.trim() === '' && row.performers.length === 0) return;
+      draft[type].push({ title: row.title, performers: row.performers.map(toRef) });
+      rowIndexes[type].push(index);
+    });
+  }
+  return { songs: draft, rowIndexes };
+}
+
 /** Total minutes, or null when blank or not valid (the error goes to `hours` or `minutes`). */
 function parseDuration(hours: string, minutes: string, errors: FieldErrorCollector): number | null {
   const h = parseNumber(hours);
@@ -232,8 +281,12 @@ function parseDuration(hours: string, minutes: string, errors: FieldErrorCollect
  * The form field that shows an error of the draft (see `checkItemDraft`), or null when no
  * single field of the form shows it (too many alternate titles, a catalog value...).
  */
-function formFieldFor(error: FieldError, rowIndexes: readonly number[]): string | null {
-  const [field = '', index] = error.field.split('.');
+function formFieldFor(
+  error: FieldError,
+  rowIndexes: readonly number[],
+  songRows: SongRowIndexes,
+): string | null {
+  const [field = '', index, ...rest] = error.field.split('.');
   switch (field) {
     case 'title':
     case 'description':
@@ -260,6 +313,14 @@ function formFieldFor(error: FieldError, rowIndexes: readonly number[]): string 
         ? `releases.${row}.${datePart(error.code)}`
         : null;
     }
+    case 'songs': {
+      // `songs.<type>.<index>.title`: the title box of the row the song comes from.
+      const type = index as SongType | undefined;
+      const [songIndex, part] = rest;
+      if (type === undefined || songIndex === undefined || part !== 'title') return null;
+      const row = songRows[type]?.[Number(songIndex)];
+      return row === undefined ? null : `songs.${type}.${row}.title`;
+    }
     default:
       return null;
   }
@@ -272,8 +333,8 @@ export interface ItemFormCheck {
   /**
    * Errors shown next to a field. Fields: `title`, `alternateTitles.<index>`, `description`,
    * `notes`, `startedOn.<part>`, `finishedOn.<part>` (part: day, month or year), `hours`,
-   * `minutes`, `seasons`, `episodes`, `releaseFormat`, `seasonFrom`, `seasonTo` and
-   * `releases.<row>.<part>`.
+   * `minutes`, `seasons`, `episodes`, `releaseFormat`, `seasonFrom`, `seasonTo`,
+   * `releases.<row>.<part>` and `songs.<type>.<row>.title`.
    */
   readonly fieldErrors: readonly FieldError[];
   /** Errors that no single field shows. */
@@ -288,6 +349,10 @@ export interface ItemFormCheck {
 export function checkItemForm(kind: ItemKind, form: ItemFormState): ItemFormCheck {
   const errors = new FieldErrorCollector();
   const { releases, rowIndexes } = toReleasesDraft(form.releases, errors);
+  const songs =
+    kind === 'anime'
+      ? toSongsDraft(form.songs)
+      : { songs: NO_SONGS, rowIndexes: { opening: [], ending: [] } };
   // Fields that could not be read are left blank, so the draft's own checks skip them.
   const draft: ItemDraft = {
     title: form.title,
@@ -309,13 +374,14 @@ export function checkItemForm(kind: ItemKind, form: ItemFormState): ItemFormChec
     seasonTo: kind === 'anime' ? parseNumber(form.seasonTo) : null,
     relations: toRelationsDraft(form.relations),
     releases,
+    songs: songs.songs,
   };
 
   const otherErrors: FieldError[] = [];
   const checked = checkItemDraft(kind, draft);
   if (!checked.ok) {
     for (const error of checked.errors) {
-      const field = formFieldFor(error, rowIndexes);
+      const field = formFieldFor(error, rowIndexes, songs.rowIndexes);
       if (field === null) otherErrors.push(error);
       else errors.add(field, error.code, error.message);
     }

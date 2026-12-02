@@ -25,7 +25,8 @@ const lastChild = (group: AdvancedGroup): AdvancedNode => group.children.at(-1)!
 const valuesOf = (
   roles: ItemFilterValues['roles'],
   collections: ItemFilterValues['collections'] = [],
-): ItemFilterValues => ({ roles, ranges: {}, collections });
+  performers: ItemFilterValues['performers'] = [],
+): ItemFilterValues => ({ roles, ranges: {}, collections, performers });
 
 /** Adds a filled-in row to the group. */
 function withRow(
@@ -265,6 +266,23 @@ describe('withoutMissingAdvancedValues', () => {
     });
   });
 
+  it('takes out rows with people who no longer perform any song of the library', () => {
+    const added = addCondition(addCondition(NO_ADVANCED_FILTERS, 0), 0);
+    const [first, second] = added.children.map(({ id }) => id) as [number, number];
+    let root = setField(added, first, 'anime', 'performer');
+    root = setValue(root, first, 6);
+    root = setField(root, second, 'anime', 'performer');
+    root = setValue(setOperator(root, second, 'isNot'), second, 7);
+
+    const kept = withoutMissingAdvancedValues('anime', root, valuesOf({}, [], [value(7)]));
+    expect(toAdvancedTree('anime', kept)).toEqual({
+      type: 'group',
+      op: 'and',
+      children: [{ type: 'condition', field: 'performer', operator: 'isNot', value: 7 }],
+    });
+    expect(validateFilter('anime', toAdvancedTree('anime', kept)!)).not.toBeNull();
+  });
+
   it('keeps number rows, even when no item has the number', () => {
     const root = withRow(NO_ADVANCED_FILTERS, 0, 'releaseYear', 1995);
     expect(withoutMissingAdvancedValues('game', root, valuesOf({}))).toBe(root);
@@ -299,6 +317,28 @@ describe('fieldsToOffer', () => {
       'collection',
     ]);
     expect(fieldsToOffer('movie', valuesOf({}))).toEqual(ITEM_FIELDS);
+  });
+
+  it('offers the performers of the songs after the composers, only in anime and with values', () => {
+    const person = [{ id: 1, name: 'LiSA', aliases: [] }];
+    expect(
+      fieldsToOffer('anime', valuesOf({ composer: person, origin_country: person }, [], person)),
+    ).toEqual([
+      'favorite',
+      'replay',
+      'status',
+      'rating',
+      'format',
+      'releaseFormat',
+      'releaseYear',
+      'finishedYear',
+      'season',
+      'composer',
+      'performer',
+      'origin_country',
+    ]);
+    expect(fieldsToOffer('anime', valuesOf({}))).not.toContain('performer');
+    expect(fieldsToOffer('series', valuesOf({}, [], person))).not.toContain('performer');
   });
 
   it('offers each kind its own numbers', () => {
@@ -341,6 +381,7 @@ describe('parseValue', () => {
     expect(parseValue(source('format'), 'digital')).toBe('digital');
     expect(parseValue(source('releaseYear'), '1995')).toBe(1995);
     expect(parseValue(source('collection'), '4')).toBe(4);
+    expect(parseValue(filterFieldFor('anime', 'performer')!.source, '6')).toBe(6);
   });
 
   it('reads the empty choice as no value', () => {

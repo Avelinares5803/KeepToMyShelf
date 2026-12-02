@@ -464,6 +464,53 @@ describe('ItemService.list', () => {
 
         expect(fx.items.filterValues(token, 'anime').ranges.season).toEqual({ min: 2, max: 5 });
       });
+
+      describe('performers', () => {
+        const sungBy = (...people: number[]) => ({
+          songs: {
+            opening: [{ title: 'Opening', performers: related(people.slice(0, 1)) }],
+            ending: [{ title: 'Ending', performers: related(people.slice(1)) }],
+          },
+        });
+
+        it('finds the anime where a person performs any song', () => {
+          const lisa = entry('person', 'LiSA');
+          const aimer = entry('person', 'Aimer');
+          anime('Las dos', sungBy(lisa, aimer));
+          anime('Solo LiSA', sungBy(lisa));
+          anime('Sin canciones');
+          // A person in another role does not perform.
+          anime('LiSA dirige', { relations: { director: related([lisa]) } });
+
+          expect(animeTitles(is('performer', lisa))).toEqual(['Las dos', 'Solo LiSA']);
+          expect(animeTitles(and(is('performer', lisa), is('performer', aimer)))).toEqual([
+            'Las dos',
+          ]);
+          expect(animeTitles(isNot('performer', aimer))).toEqual([
+            'LiSA dirige',
+            'Sin canciones',
+            'Solo LiSA',
+          ]);
+          expect(() => filtered(is('performer', lisa))).toThrow(ValidationError);
+        });
+
+        it('offers the people who perform songs outside the trash, with their other names', () => {
+          const lisa = fx.catalogs.create(token, 'person', {
+            name: 'LiSA',
+            aliases: ['Risa Oribe'],
+            scope: null,
+          }).id;
+          const aimer = entry('person', 'Aimer');
+          const trashed = anime('En la papelera', sungBy(aimer));
+          fx.items.moveToTrash(token, trashed.id);
+          anime('Con LiSA', sungBy(lisa));
+
+          expect(fx.items.filterValues(token, 'anime').performers).toEqual([
+            { id: lisa, name: 'LiSA', aliases: ['Risa Oribe'] },
+          ]);
+          expect(fx.items.filterValues(token, 'series').performers).toEqual([]);
+        });
+      });
     });
 
     it('rejects numbers out of range and fields of another kind', () => {

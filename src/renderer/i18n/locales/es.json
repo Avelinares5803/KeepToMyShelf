@@ -317,6 +317,27 @@
       "row": "Fecha {{number}}",
       "region": "Región",
       "remove": "Quitar la fecha {{number}}"
+    },
+    "songs": {
+      "opening": "Openings",
+      "ending": "Endings",
+      "row": {
+        "opening": "Opening {{number}}",
+        "ending": "Ending {{number}}"
+      },
+      "add": {
+        "opening": "Añadir opening",
+        "ending": "Añadir ending"
+      },
+      "title": "Título",
+      "performers": "Intérpretes",
+      "moveEarlier": "Subir el {{name}}",
+      "moveLater": "Bajar el {{name}}",
+      "remove": "Quitar el {{name}}",
+      "shown": {
+        "title": "{{name}}: {{title}}",
+        "withPerformers": "{{name}}: {{title}} — {{performers}}"
+      }
     }
   },
   "unsaved": {
@@ -926,6 +947,12 @@
       "invalid_season": "La temporada debe ser un número entero de 1 o más.",
       "season_from_missing": "Indica la temporada inicial.",
       "season_range_reversed": "La temporada final no puede ser anterior a la inicial.",
+      "songs_only_for_anime": "Solo el anime tiene openings y endings.",
+      "song_title_missing": "Indica el título de la canción.",
+      "song_title_invalid_characters": "El título de la canción tiene caracteres no válidos.",
+      "song_title_too_long": "El título de la canción no puede tener más de 300 caracteres.",
+      "too_many_songs": "No se pueden añadir más de 200 canciones a una lista.",
+      "too_many_performers": "No se pueden añadir más de 100 intérpretes a una canción.",
       "invalid_count": "Debe ser un número entero de 0 o más.",
       "not_found": "Ese elemento ya no existe.",
       "no_cover": "Ese elemento ya no tiene portada.",

@@ -4,11 +4,12 @@ import es from '../../renderer/i18n/locales/es.json';
 import { ITEM_KINDS, type ItemKind } from '../../shared/content';
 import type { ExportedItem } from '../../shared/exports';
 import type { Language } from '../../shared/settings';
-import { ITEM_STATUSES } from '../items/item-draft';
+import { ITEM_STATUSES, RELEASE_FORMATS } from '../items/item-draft';
 import { rolesForKind } from '../catalogs/catalogs';
 import {
   csvColumns,
   FORMAT_LABELS,
+  RELEASE_FORMAT_LABELS,
   statusLabel,
   UNKNOWN_DATE_LABEL,
   type CsvContext,
@@ -38,8 +39,12 @@ const EMPTY: ExportedItem = {
   minutesPlayed: null,
   seasonsCount: null,
   episodesCount: null,
+  releaseFormat: null,
+  seasonFrom: null,
+  seasonTo: null,
   relations: {},
   releases: [],
+  songs: { opening: [], ending: [] },
   createdAt: '2026-11-25T12:00:00.000Z',
   updatedAt: '2026-11-25T12:00:00.000Z',
   deletedAt: null,
@@ -77,6 +82,49 @@ describe('csvColumns', () => {
     expect(ids('movie')).not.toContain('hoursPlayed');
     expect(ids('movie')).not.toContain('seasons');
     expect(ids('series')).toEqual(expect.arrayContaining(['seasons', 'episodes', 'actor']));
+    expect(ids('anime')).toEqual([
+      'title',
+      'alternateTitles',
+      'status',
+      'isReplay',
+      'isFavorite',
+      'rating',
+      'format',
+      'startedOn',
+      'finishedOn',
+      'releaseFormat',
+      'seasonFrom',
+      'seasonTo',
+      'episodes',
+      'releases',
+      'franchise',
+      'genre',
+      'demographic',
+      'source_work',
+      'original_creator',
+      'studio',
+      'producer',
+      'director',
+      'actor',
+      'composer',
+      'openings',
+      'endings',
+      'origin_country',
+      'tag',
+      'description',
+      'notes',
+      'collections',
+      'addedOn',
+    ]);
+  });
+
+  it.each(ITEM_KINDS)('accepts no other name that another column already has (%s)', (kind) => {
+    for (const language of LANGUAGES) {
+      const names = csvColumns(kind).flatMap(({ label, otherLabels = [] }) => [
+        ...new Set([label, ...otherLabels].map((each) => each[language])),
+      ]);
+      expect(new Set(names).size).toBe(names.length);
+    }
   });
 
   it.each(ITEM_KINDS)('never repeats a label (%s)', (kind) => {
@@ -110,9 +158,15 @@ describe('csvColumns', () => {
         addedOn: items.fields.addedOn,
       };
       if (kind === 'game') expected['hoursPlayed'] = items.fields.hoursPlayed;
-      if (kind === 'series') {
-        expected['seasons'] = items.fields.seasons;
-        expected['episodes'] = items.fields.episodes;
+      if (kind === 'series') expected['seasons'] = items.fields.seasons;
+      if (kind === 'series' || kind === 'anime') expected['episodes'] = items.fields.episodes;
+      if (kind === 'anime') {
+        expected['releaseFormat'] = items.fields.releaseFormat;
+        // Only the CSV names the two ends of the range apart; the form says "From" and "To".
+        expected['seasonFrom'] = { es: 'Temporada inicial', en: 'First season' }[language];
+        expected['seasonTo'] = { es: 'Temporada final', en: 'Last season' }[language];
+        expected['openings'] = items.songs.opening;
+        expected['endings'] = items.songs.ending;
       }
       for (const role of rolesForKind(kind)) {
         expected[role] =
@@ -125,6 +179,9 @@ describe('csvColumns', () => {
     }
     for (const format of ['physical', 'digital', 'both'] as const) {
       expect(FORMAT_LABELS[format][language]).toBe(items.format[format]);
+    }
+    for (const format of RELEASE_FORMATS) {
+      expect(RELEASE_FORMAT_LABELS[format][language]).toBe(items.releaseFormat[format]);
     }
     expect(UNKNOWN_DATE_LABEL[language]).toBe(items.dates.unknown);
   });
@@ -184,6 +241,26 @@ describe('csvColumns', () => {
     expect(cells({ seasonsCount: 0, episodesCount: 24 }, 'series')).toMatchObject({
       seasons: '0',
       episodes: '24',
+    });
+    const anime: Partial<ExportedItem> = {
+      releaseFormat: 'ova',
+      seasonFrom: 2,
+      episodesCount: 12,
+      songs: {
+        opening: [
+          { title: 'Gurenge', performers: ['LiSA'] },
+          { title: 'Homura', performers: ['LiSA', 'Aimer'] },
+        ],
+        ending: [{ title: 'From the Edge', performers: [] }],
+      },
+    };
+    expect(cells(anime, 'anime', { ...CONTEXT, language: 'en' })).toMatchObject({
+      releaseFormat: 'OVA',
+      seasonFrom: '2',
+      seasonTo: '',
+      episodes: '12',
+      openings: 'Gurenge — LiSA | Homura — LiSA, Aimer',
+      endings: 'From the Edge',
     });
   });
 

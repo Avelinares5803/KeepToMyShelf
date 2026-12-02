@@ -33,8 +33,10 @@ export function readLibraryStats(db: SqliteDatabase, kind: ItemKind | null): Lib
     )
     .get({ kind }) as TotalsRow;
 
+  // Each kind has its own catalog of genres, except movies and series, which share one.
   const showsGames = kind === null || kind === 'game';
-  const showsScreen = kind !== 'game';
+  const showsScreen = kind === null || kind === 'movie' || kind === 'series';
+  const showsAnime = kind === null || kind === 'anime';
   return {
     total: totals.total,
     byKind: countByKind(db, kind),
@@ -53,6 +55,7 @@ export function readLibraryStats(db: SqliteDatabase, kind: ItemKind | null): Lib
     finishedWithoutDate: countFinishedWithoutDate(db, kind),
     gameGenres: showsGames ? countValues(db, 'game', 'genre', 'game_genre') : null,
     screenGenres: showsScreen ? countValues(db, kind, 'genre', 'screen_genre') : null,
+    animeGenres: showsAnime ? countValues(db, 'anime', 'genre', 'anime_genre') : null,
     platforms: showsGames ? countValues(db, 'game', 'owned_on', 'platform') : null,
   };
 }
@@ -132,7 +135,7 @@ function countValues(
   db: SqliteDatabase,
   kind: ItemKind | null,
   role: 'genre' | 'owned_on',
-  catalog: 'game_genre' | 'screen_genre' | 'platform',
+  catalog: 'game_genre' | 'screen_genre' | 'anime_genre' | 'platform',
 ): CountedValue[] {
   return db
     .prepare(

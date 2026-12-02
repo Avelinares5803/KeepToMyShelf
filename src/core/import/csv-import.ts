@@ -13,16 +13,25 @@ import { collectionNameKey, normalizeCollectionName } from '../collections/colle
 import { createPartialDate, parseIsoPartialDate, toIsoPartialDate } from '../dates/partial-date';
 import { UNKNOWN_USAGE_DATE, toStoredUsageDate } from '../dates/usage-period';
 import { ValidationError } from '../errors';
-import { splitList, unguardFormula } from '../export/csv';
+import { splitList, splitSongs, unguardFormula, type CsvSong } from '../export/csv';
 import {
   BOOLEAN_LABELS,
   csvColumns,
   FORMAT_LABELS,
+  RELEASE_FORMAT_LABELS,
+  SEASONS_COUNT_LABEL,
+  SONG_COLUMNS,
   statusLabel,
   UNKNOWN_DATE_LABEL,
   type Label,
 } from '../export/csv-columns';
-import { checkItemDraft, ITEM_STATUSES, type ItemStatus } from '../items/item-draft';
+import {
+  checkItemDraft,
+  ITEM_STATUSES,
+  type ItemStatus,
+  type ReleaseFormat,
+} from '../items/item-draft';
+import { SONG_TYPES, type SongType } from '../items/item-songs';
 import { toOwnershipFlags, type OwnershipFormat } from '../items/ownership';
 import { starsToRating } from '../items/rating';
 import { normalizeForSearch } from '../text/normalize';
@@ -54,11 +63,13 @@ const keysOf = (...labels: Label[]) => labels.flatMap(({ es, en }) => [key(es), 
 /** The column ids of a kind, by the key of their label in each language. */
 function columnsByHeader(kind: ItemKind): Map<string, string> {
   const columns = new Map<string, string>();
-  for (const { id, label, formerLabels = [] } of csvColumns(kind)) {
-    for (const header of keysOf(label, ...formerLabels)) columns.set(header, id);
+  for (const { id, label, otherLabels = [] } of csvColumns(kind)) {
+    for (const header of keysOf(label, ...otherLabels)) columns.set(header, id);
   }
   return columns;
 }
+
+const SEASONS_COUNT_KEYS = new Set(keysOf(SEASONS_COUNT_LABEL));
 
 const STATUS_BY_KEY = new Map<string, ItemStatus>(
   ITEM_STATUSES.flatMap((status) =>
@@ -71,6 +82,12 @@ const STATUS_BY_KEY = new Map<string, ItemStatus>(
 
 const FORMAT_BY_KEY = new Map<string, OwnershipFormat>(
   (Object.entries(FORMAT_LABELS) as [OwnershipFormat, Label][]).flatMap(([format, label]) =>
+    keysOf(label).map((text) => [text, format] as const),
+  ),
+);
+
+const RELEASE_FORMAT_BY_KEY = new Map<string, ReleaseFormat>(
+  (Object.entries(RELEASE_FORMAT_LABELS) as [ReleaseFormat, Label][]).flatMap(([format, label]) =>
     keysOf(label).map((text) => [text, format] as const),
   ),
 );
@@ -96,6 +113,9 @@ const FIELD_COLUMNS: Readonly<Record<string, string>> = {
   minutesPlayed: 'hoursPlayed',
   seasonsCount: 'seasons',
   episodesCount: 'episodes',
+  releaseFormat: 'releaseFormat',
+  seasonFrom: 'seasonFrom',
+  seasonTo: 'seasonTo',
   description: 'description',
   notes: 'notes',
   releases: 'releases',
@@ -156,6 +176,11 @@ function readHeader(
     const header = raw.trim();
     if (header.length === 0) return null;
     const id = known.get(key(header));
+    if (id === undefined && kind === 'anime' && SEASONS_COUNT_KEYS.has(key(header))) {
+      // A CSV of series imported as anime: its number of seasons is not the anime's range.
+      errors.push(headerError('import.csv_seasons_count_in_anime', header));
+      return null;
+    }
     if (id === undefined) {
       unknown.push(header);
       return null;
@@ -206,8 +231,12 @@ interface RowValues {
   minutesPlayed: number | null;
   seasonsCount: number | null;
   episodesCount: number | null;
+  releaseFormat: ReleaseFormat | null;
+  seasonFrom: number | null;
+  seasonTo: number | null;
   releases: { region: string | null; date: string }[];
   relations: Partial<Record<ItemRole, string[]>>;
+  songs: Record<SongType, CsvSong[]>;
   description: string | null;
   notes: string | null;
   collections: string[];
@@ -235,8 +264,12 @@ function readRow(
     minutesPlayed: null,
     seasonsCount: null,
     episodesCount: null,
+    releaseFormat: null,
+    seasonFrom: null,
+    seasonTo: null,
     releases: [],
     relations: {},
+    songs: { opening: [], ending: [] },
     description: null,
     notes: null,
     collections: [],
@@ -281,8 +314,12 @@ function readRow(
     minutesPlayed: values.minutesPlayed,
     seasonsCount: values.seasonsCount,
     episodesCount: values.episodesCount,
+    releaseFormat: values.releaseFormat,
+    seasonFrom: values.seasonFrom,
+    seasonTo: values.seasonTo,
     relations: values.relations,
     releases: values.releases,
+    songs: values.songs,
     createdAt: values.createdAt ?? now.toISOString(),
     updatedAt: now.toISOString(),
     deletedAt: null,
@@ -293,7 +330,7 @@ function readRow(
   const check = checkItemDraft(kind, toItemDraft(item));
   if (!check.ok) {
     for (const { field, code } of check.errors) {
-      const id = FIELD_COLUMNS[field.split('.')[0]!];
+      const id = columnOfField(field);
       if (id === undefined) {
         errors.push({ row, column: null, code });
         continue;
@@ -308,6 +345,19 @@ function readRow(
     ok: true,
     row: { row, item: { ...item, title: check.value.title }, collections: values.collections },
   };
+}
+
+/**
+ * The column of a field that `checkItemDraft` reports, or undefined if none has it. Songs report
+ * `songs.<type>…`: each list has its column.
+ */
+function columnOfField(field: string): string | undefined {
+  const [first, second] = field.split('.');
+  if (first === 'songs') {
+    const type = SONG_TYPES.find((candidate) => candidate === second);
+    return type === undefined ? undefined : SONG_COLUMNS[type];
+  }
+  return FIELD_COLUMNS[first!];
 }
 
 /** Puts in `values` what the cell of column `id` says, or throws why it cannot. */
@@ -353,6 +403,23 @@ function readCell(kind: ItemKind, id: string, cell: string, values: RowValues): 
       return;
     case 'episodes':
       values.episodesCount = empty ? null : readWholeNumber(text);
+      return;
+    case 'releaseFormat':
+      values.releaseFormat = empty
+        ? null
+        : lookUp(RELEASE_FORMAT_BY_KEY, text, 'import.csv_invalid_release_format');
+      return;
+    case 'seasonFrom':
+      values.seasonFrom = empty ? null : readWholeNumber(text);
+      return;
+    case 'seasonTo':
+      values.seasonTo = empty ? null : readWholeNumber(text);
+      return;
+    case SONG_COLUMNS.opening:
+      values.songs.opening = splitSongs(cell);
+      return;
+    case SONG_COLUMNS.ending:
+      values.songs.ending = splitSongs(cell);
       return;
     case 'releases':
       values.releases = splitList(cell).map(readRelease);

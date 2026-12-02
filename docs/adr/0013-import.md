@@ -1,6 +1,6 @@
 # ADR 0013: Importar la biblioteca
 
-- **Estado:** aceptada; implementada en la v1.3-C (JSON) y ampliada en la v1.3-D (CSV).
+- **Estado:** aceptada; implementada en la v1.3-C (JSON) y ampliada en la v1.3-D (CSV) y en la v2.0-B2 (anime).
 - **Fecha:** 2026-11-26
 
 ## Contexto
@@ -21,11 +21,11 @@ La v1.3-B exporta la biblioteca a un JSON fiel (ver el [ADR 0012](0012-export.md
 - **Número de «Sin nombre»:** se conserva si está libre en ese tipo; si no, recibe el libre más bajo. Primero se reservan los que se conservan, para que uno reasignado no ocupe el de otro.
 - **Nombre de colección ocupado** (sin distinguir mayúsculas ni tildes, como en la app): se le añade el sufijo libre más bajo, «(1)», «(2)»…, acortando el nombre si hace falta para que quepa en 100 caracteres.
 - **Ámbito de un género:** si un género del perfil limitado a películas lo usa una serie importada (o al revés), pasa a «Películas y series», como al fusionar. Es el único cambio sobre datos existentes, y la confirmación lo avisa. Si el género es nuevo, entra ya sin límite.
-- **Un valor que un elemento usa pero el archivo no lista** (editado a mano) se crea sin alias.
+- **Un valor que un elemento usa pero el archivo no lista** (editado a mano) se crea sin alias. También los intérpretes de las canciones, como personas.
 
 ### Validación
 
-- **El archivo:** `format` y `formatVersion` primero (una versión más nueva da `import.too_new`, no «archivo no válido»), y después la forma completa con zod (`application/library-import-file.ts`). Se acepta un BOM inicial. Límite de 100 MB, porque se lee entero (10 000 elementos ocupan unos pocos MB).
+- **El archivo:** `format` y `formatVersion` primero (una versión más nueva da `import.too_new`, no «archivo no válido»), y después la forma completa con zod (`application/library-import-file.ts`). Hay un esquema por versión: la 1 no tiene los campos del anime, que se completan vacíos; la 2 los exige en todos los elementos. Se acepta un BOM inicial. Límite de 100 MB, porque se lee entero (10 000 elementos ocupan unos pocos MB).
 - **Cada elemento que se va a añadir** pasa por `checkItemDraft`, las mismas reglas que el formulario. **Todo o nada:** el primero que no las cumple impide la importación, y la interfaz dice su posición, su título y el motivo. Los elementos que se omiten no se comprueban.
 - **Un archivo que se contradice** (un UUID repetido, un nombre de valor o de colección no válido, un ámbito fuera de los géneros de películas y series) es `import.invalid_file`.
 
@@ -44,7 +44,9 @@ La v1.3-B exporta la biblioteca a un JSON fiel (ver el [ADR 0012](0012-export.md
 Un CSV con las columnas de la exportación ([ADR 0012](0012-export.md#csv)) añade elementos de un tipo, que el usuario elige antes de abrir el archivo. Cada fila se convierte en un elemento de exportación, con UUID nuevo, y se añade con `planLibraryImport`: los valores de catálogo, los géneros, los números de «Sin nombre» y la escritura siguen las reglas de arriba.
 
 - **Lectura** (`core/import/csv-parse.ts`): RFC 4180, con o sin BOM. El separador es el que aparece en la cabecera, que no contiene `;` ni `,`; si no aparece ninguno, el archivo tiene una sola columna. Un archivo que no es UTF-8 válido se lee como Windows-1252, porque así guarda Excel el «CSV» en español. Una comilla sin cerrar es `import.csv_unclosed_quote`.
-- **Cabeceras:** en los dos idiomas, en cualquier orden y sin distinguir mayúsculas ni tildes. Solo «Título» es obligatoria; las demás pueden faltar. Una cabecera desconocida o repetida es un error. Si todas son de otro tipo, se dice cuál (`import.csv_kind_*`).
+- **Cabeceras:** en los dos idiomas, en cualquier orden y sin distinguir mayúsculas ni tildes, con sus otros nombres ([ADR 0012](0012-export.md#csv)). Solo «Título» es obligatoria; las demás pueden faltar. Una cabecera desconocida o repetida es un error. Si todas son de otro tipo, se dice cuál (`import.csv_kind_*`).
+- **De series a anime (v2.0-B2):** un CSV de películas o de series se importa como anime, que es la forma de pasar al anime lo guardado como serie. La columna «Temporadas» de las series (una cantidad, no un rango) da su propio error, `import.csv_seasons_count_in_anime`, que pide quitarla o renombrarla.
+- **Anime:** el formato de emisión se reconoce en los dos idiomas, y las temporadas, como números enteros; «de 2 a 2» se guarda como «2». Los errores de una canción se muestran en su columna, «Openings» o «Endings».
 - **Valores** (`core/import/csv-import.ts`): los fijos (estado con los dos géneros, Sí/No y formato) se reconocen en los dos idiomas, sin mayúsculas ni tildes. La valoración, con coma o con punto. Las horas, como `HH:MM`, `HH:MM:00` (Excel puede añadirlo) u horas enteras. Las fechas, solo ISO, o «Indeterminada»/«Unknown». A cada celda se le quita el apóstrofo que puso la exportación contra las fórmulas.
 - **«Añadido el»** da la fecha de alta, a las 00:00 en hora local; vacía, la de la importación. La fecha de modificación es la de la importación.
 - **Colecciones:** se buscan por nombre como en la app (sin mayúsculas ni tildes); las que no existen se crean.

@@ -43,6 +43,24 @@ const FULL_GAME: ItemDraft = {
   ],
 };
 
+const FULL_ANIME: ItemDraft = {
+  ...EMPTY_ITEM_DRAFT,
+  title: 'Kimetsu no Yaiba',
+  releaseFormat: 'tv',
+  seasonFrom: 2,
+  seasonTo: 3,
+  episodesCount: 18,
+  relations: { demographic: [named('Shōnen')], studio: [named('ufotable')] },
+  songs: {
+    opening: [
+      { title: 'Zankyō Sanka', performers: [named('Aimer')] },
+      // Not in alphabetical order: the chosen one is kept.
+      { title: 'Kizuna no Kiseki', performers: [named('milet'), named('MAN WITH A MISSION')] },
+    ],
+    ending: [{ title: 'Asa ga Kuru', performers: [] }],
+  },
+};
+
 describe('ExportService', () => {
   let fx: ProfileFixture;
   let profileId: string;
@@ -93,7 +111,7 @@ describe('ExportService', () => {
 
       expect(file).toMatchObject({
         format: 'keeptomyshelf-library',
-        formatVersion: 1,
+        formatVersion: 2,
         appVersion: FIXTURE_APP_VERSION,
         profile: { name: 'Ana' },
       });
@@ -119,14 +137,40 @@ describe('ExportService', () => {
         minutesPlayed: 2730,
         seasonsCount: null,
         episodesCount: null,
+        releaseFormat: null,
+        seasonFrom: null,
+        seasonTo: null,
         relations: { genre: ['Zen', 'Acuarela'], tag: ['Arte'] },
         releases: [
           { region: 'Nipón', date: '2006-04-20' },
           { region: null, date: '2007' },
         ],
+        songs: { opening: [], ending: [] },
         createdAt,
         updatedAt,
         deletedAt: null,
+      });
+    });
+
+    it('writes the fields and the songs of an anime, the performers in their order', async () => {
+      add('anime', FULL_ANIME);
+
+      const [item] = (await exportJson()).items;
+
+      expect(item).toMatchObject({
+        kind: 'anime',
+        releaseFormat: 'tv',
+        seasonFrom: 2,
+        seasonTo: 3,
+        episodesCount: 18,
+        relations: { demographic: ['Shōnen'], studio: ['ufotable'] },
+        songs: {
+          opening: [
+            { title: 'Zankyō Sanka', performers: ['Aimer'] },
+            { title: 'Kizuna no Kiseki', performers: ['milet', 'MAN WITH A MISSION'] },
+          ],
+          ending: [{ title: 'Asa ga Kuru', performers: [] }],
+        },
       });
     });
 
@@ -280,6 +324,25 @@ describe('ExportService', () => {
         Rating: '3.5',
         Seasons: '6',
         Status: 'Abandoned',
+      });
+    });
+
+    it('writes the columns of anime', async () => {
+      add('anime', FULL_ANIME);
+
+      const rows = await exportRows({ format: 'csv', kind: 'anime', separator: ';' });
+
+      expect(rows[0]).toMatchObject({
+        Título: 'Kimetsu no Yaiba',
+        Revisionado: 'No',
+        'Formato de emisión': 'Serie de TV',
+        'Temporada inicial': '2',
+        'Temporada final': '3',
+        Episodios: '18',
+        Demografías: 'Shōnen',
+        'Estudios de animación': 'ufotable',
+        Openings: 'Zankyō Sanka — Aimer | Kizuna no Kiseki — milet, MAN WITH A MISSION',
+        Endings: 'Asa ga Kuru',
       });
     });
 

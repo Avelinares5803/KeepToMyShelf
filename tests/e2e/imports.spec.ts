@@ -42,8 +42,12 @@ function game(title: string, overrides: Partial<ExportedItem> = {}): ExportedIte
     minutesPlayed: null,
     seasonsCount: null,
     episodesCount: null,
+    releaseFormat: null,
+    seasonFrom: null,
+    seasonTo: null,
     relations: {},
     releases: [],
+    songs: { opening: [], ending: [] },
     createdAt: MOMENT,
     updatedAt: MOMENT,
     deletedAt: null,
@@ -55,8 +59,8 @@ function game(title: string, overrides: Partial<ExportedItem> = {}): ExportedIte
 function writeExport(name: string, items: ExportedItem[]): string {
   const file: LibraryExportFile = {
     format: 'keeptomyshelf-library',
-    formatVersion: 1,
-    appVersion: '1.2.0',
+    formatVersion: 2,
+    appVersion: '2.0.0',
     exportedAt: MOMENT,
     profile: { name: 'Bea' },
     catalogs: [{ catalog: 'tag', name: 'Importada', aliases: [], scope: null }],
@@ -259,6 +263,41 @@ test('lists the errors of a CSV file by row and column, and imports nothing', as
     'Cabeceras: Son las de un CSV de videojuegos. Elige «Videojuegos» y vuelve a intentarlo.',
   ]);
   expect(automaticBackups()).toEqual([]);
+});
+
+test('imports a CSV file of anime with its songs, but not the seasons of a series', async () => {
+  const csvKind = section().getByLabel('Elementos del CSV');
+  await csvKind.selectOption('Anime');
+
+  // A CSV of series keeps its number of seasons: the anime has a range instead.
+  await chooseOpenPath(writeCsv('series.csv', ['Título;Temporadas', 'Lain;1']));
+  await csvButton().click();
+  await expect(section().getByRole('alert')).toContainText(
+    'Es la cantidad de temporadas de una serie. En el anime, las temporadas van en «Temporada inicial» y «Temporada final»',
+  );
+
+  await chooseOpenPath(
+    writeCsv('anime.csv', [
+      'Título;Formato de emisión;Temporada inicial;Temporada final;Openings;Endings',
+      'Kimetsu no Yaiba;Serie de TV;2;3;Gurenge — LiSA | Homura — LiSA, Aimer;Asa ga Kuru',
+    ]),
+  );
+  await csvButton().click();
+  await expect(confirmDialog()).toContainText('Elementos del CSVAnime');
+  await confirmDialog().getByRole('button', { name: 'Importar', exact: true }).click();
+  await expect(section().getByRole('status')).toContainText('Importado: «anime.csv».');
+
+  await settings().getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await page
+    .getByRole('navigation', { name: 'Ruta de navegación' })
+    .getByRole('button', { name: 'Ana', exact: true })
+    .click();
+  await button('Anime').click();
+  await itemCard('Kimetsu no Yaiba').click();
+  await expect(page.getByText('Temporadas 2 a 3', { exact: true })).toBeVisible();
+  await expect(page.getByText('Opening 1: Gurenge — LiSA', { exact: true })).toBeVisible();
+  await expect(page.getByText('Opening 2: Homura — LiSA, Aimer', { exact: true })).toBeVisible();
+  await expect(page.getByText('Ending 1: Asa ga Kuru', { exact: true })).toBeVisible();
 });
 
 test('says when a file is not a library export', async () => {

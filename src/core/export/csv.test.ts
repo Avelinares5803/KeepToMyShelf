@@ -1,6 +1,53 @@
 import { describe, expect, it } from 'vitest';
 import { parseCsv } from '../../../tests/support/csv';
-import { formatDecimal, guardFormula, joinList, splitList, toCsv, unguardFormula } from './csv';
+import {
+  formatDecimal,
+  guardFormula,
+  joinList,
+  joinSongs,
+  splitList,
+  splitSongs,
+  toCsv,
+  unguardFormula,
+} from './csv';
+
+describe('joinSongs and splitSongs', () => {
+  it('write the songs as the detail view shows them', () => {
+    expect(
+      joinSongs([
+        { title: 'Gurenge', performers: ['LiSA'] },
+        { title: 'Homura', performers: ['LiSA', 'Aimer'] },
+        { title: 'Solo', performers: [] },
+      ]),
+    ).toBe('Gurenge — LiSA | Homura — LiSA, Aimer | Solo');
+    expect(joinSongs([])).toBe('');
+  });
+
+  it.each([
+    [[{ title: 'Gurenge', performers: ['LiSA'] }]],
+    [[{ title: 'a | b — c, d \\ e', performers: ['Tyler, the Creator', 'x — y', 'p|q', '\\'] }]],
+    [
+      [
+        { title: 'Uno', performers: [] },
+        { title: 'Dos', performers: ['A', 'B'] },
+      ],
+    ],
+    [[]],
+  ])('give back the songs of joinSongs(%j)', (songs) => {
+    expect(splitSongs(joinSongs(songs))).toEqual(songs);
+  });
+
+  it('read a cell typed by hand', () => {
+    expect(splitSongs('  Gurenge —LiSA ,  | | Hi, there —  A,,B | — Solo  ')).toEqual([
+      { title: 'Gurenge', performers: ['LiSA'] },
+      // A "," in the title and a "\" before any other character are part of the text.
+      { title: 'Hi, there', performers: ['A', 'B'] },
+      // Kept, for the rules of the item to say that it has no title.
+      { title: '', performers: ['Solo'] },
+    ]);
+    expect(splitSongs('C:\\Temp — A — B')).toEqual([{ title: 'C:\\Temp', performers: ['A — B'] }]);
+  });
+});
 
 describe('toCsv', () => {
   it('starts with the byte order mark and ends every row with CRLF', () => {

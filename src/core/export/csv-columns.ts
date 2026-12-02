@@ -4,10 +4,11 @@ import type { Language } from '../../shared/settings';
 import { rolesForKind, type ItemRole } from '../catalogs/catalogs';
 import { UNKNOWN_USAGE_DATE, toStoredUsageDate } from '../dates/usage-period';
 import { formatDuration } from '../items/duration';
-import type { ItemStatus } from '../items/item-draft';
+import type { ItemStatus, ReleaseFormat } from '../items/item-draft';
+import { SONG_TYPES, type SongType } from '../items/item-songs';
 import { toOwnershipFormat, type OwnershipFormat } from '../items/ownership';
 import { ratingToStars } from '../items/rating';
-import { formatDecimal, joinList, type CsvSeparator } from './csv';
+import { formatDecimal, joinList, joinSongs, type CsvSeparator } from './csv';
 
 /** A text in each language of the app. */
 export type Label = Readonly<Record<Language, string>>;
@@ -78,10 +79,34 @@ export const FORMAT_LABELS: Readonly<Record<OwnershipFormat, Label>> = {
   both: label('Ambos', 'Both'),
 };
 
+export const RELEASE_FORMAT_LABELS: Readonly<Record<ReleaseFormat, Label>> = {
+  tv: label('Serie de TV', 'TV series'),
+  movie: label('Película', 'Movie'),
+  ova: label('OVA', 'OVA'),
+  ona: label('ONA', 'ONA'),
+  special: label('Especial', 'Special'),
+};
+
+export const SONG_LABELS: Readonly<Record<SongType, Label>> = {
+  opening: label('Openings', 'Openings'),
+  ending: label('Endings', 'Endings'),
+};
+
 export const BOOLEAN_LABELS = { yes: label('Sí', 'Yes'), no: label('No', 'No') } as const;
 
 /** Of a date known to have happened, but not when. */
 export const UNKNOWN_DATE_LABEL = label('Indeterminada', 'Unknown');
+
+/** How many seasons a series has; the anime has a range instead. */
+export const SEASONS_COUNT_LABEL = label('Temporadas', 'Seasons');
+
+const PREMIERE_DATES_LABEL = label('Fechas de estreno', 'Premiere dates');
+
+/** The column of each list of songs. */
+export const SONG_COLUMNS: Readonly<Record<SongType, string>> = {
+  opening: 'openings',
+  ending: 'endings',
+};
 
 export interface CsvContext {
   readonly language: Language;
@@ -94,8 +119,11 @@ export interface CsvColumn {
   /** Names the column in code; the file shows its label. */
   readonly id: string;
   readonly label: Label;
-  /** Names it had in earlier versions, which the import still accepts. */
-  readonly formerLabels?: readonly Label[];
+  /**
+   * Other names the import accepts: those of earlier versions, and those of the same column in
+   * the files of other kinds (a CSV of series can be imported as anime).
+   */
+  readonly otherLabels?: readonly Label[];
   readonly value: (item: ExportedItem, context: CsvContext) => string;
 }
 
@@ -142,6 +170,7 @@ export function csvColumns(kind: ItemKind): CsvColumn[] {
         series: label('Revisionada', 'Rewatched'),
         anime: label('Revisionado', 'Rewatched'),
       }),
+      ...(kind === 'anime' && { otherLabels: [label('Revisionada', 'Rewatched')] }),
       value: (item, context) => yesNo(item.isReplay, context),
     },
     {
@@ -182,29 +211,51 @@ export function csvColumns(kind: ItemKind): CsvColumn[] {
     });
   }
   if (kind === 'series') {
+    columns.push({
+      id: 'seasons',
+      label: SEASONS_COUNT_LABEL,
+      value: (item) => count(item.seasonsCount),
+    });
+  }
+  if (kind === 'anime') {
     columns.push(
       {
-        id: 'seasons',
-        label: label('Temporadas', 'Seasons'),
-        value: (item) => count(item.seasonsCount),
+        id: 'releaseFormat',
+        label: label('Formato de emisión', 'Release format'),
+        value: (item, { language }) =>
+          item.releaseFormat === null ? '' : RELEASE_FORMAT_LABELS[item.releaseFormat][language],
+      },
+      // Two columns, not "2-3": a spreadsheet would take that for a date.
+      {
+        id: 'seasonFrom',
+        label: label('Temporada inicial', 'First season'),
+        value: (item) => count(item.seasonFrom),
       },
       {
-        id: 'episodes',
-        label: label('Episodios', 'Episodes'),
-        // Version 1.x called them "Capítulos".
-        formerLabels: [label('Capítulos', 'Episodes')],
-        value: (item) => count(item.episodesCount),
+        id: 'seasonTo',
+        label: label('Temporada final', 'Last season'),
+        value: (item) => count(item.seasonTo),
       },
     );
+  }
+  if (kind === 'series' || kind === 'anime') {
+    columns.push({
+      id: 'episodes',
+      label: label('Episodios', 'Episodes'),
+      // Version 1.x called them "Capítulos".
+      otherLabels: [label('Capítulos', 'Episodes')],
+      value: (item) => count(item.episodesCount),
+    });
   }
   columns.push({
     id: 'releases',
     label: byKind(kind, {
       game: label('Fechas de lanzamiento', 'Release dates'),
-      movie: label('Fechas de estreno', 'Premiere dates'),
-      series: label('Fechas de estreno', 'Premiere dates'),
+      movie: PREMIERE_DATES_LABEL,
+      series: PREMIERE_DATES_LABEL,
       anime: label('Fechas de emisión', 'Air dates'),
     }),
+    ...(kind === 'anime' && { otherLabels: [PREMIERE_DATES_LABEL] }),
     // A date has no ": ", so the last one always ends the region.
     value: (item) =>
       joinList(
@@ -215,8 +266,19 @@ export function csvColumns(kind: ItemKind): CsvColumn[] {
     columns.push({
       id: role,
       label: roleLabel(kind, role),
+      ...(kind === 'anime' && role === 'actor' && { otherLabels: [ROLE_LABELS.actor] }),
       value: (item) => joinList(item.relations[role] ?? []),
     });
+    // The songs go after the composers, as in the form and the detail view.
+    if (kind === 'anime' && role === 'composer') {
+      for (const type of SONG_TYPES) {
+        columns.push({
+          id: SONG_COLUMNS[type],
+          label: SONG_LABELS[type],
+          value: (item) => joinSongs(item.songs[type]),
+        });
+      }
+    }
   }
   columns.push(
     {

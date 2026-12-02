@@ -55,6 +55,80 @@ export function splitList(cell: string): string[] {
   return values.map((value) => value.trim()).filter((value) => value.length > 0);
 }
 
+/** A song as a cell writes it: its title and the names of who performs it. */
+export interface CsvSong {
+  readonly title: string;
+  readonly performers: readonly string[];
+}
+
+/** Separates the title of a song from its performers, as the detail view shows them. */
+const SONG_DASH = '—';
+const PERFORMER_SEPARATOR = ',';
+const SONG_ESCAPES = new Set(['\\', '|', SONG_DASH, PERFORMER_SEPARATOR]);
+
+/**
+ * Several songs in one cell, as the detail view shows them: "Gurenge — LiSA | Homura — LiSA,
+ * Aimer". A song without performers is only its title. A "|", "\" or "—" inside a value gets a
+ * "\" before, and so does a "," inside a performer's name.
+ */
+export function joinSongs(songs: readonly CsvSong[]): string {
+  const escape = (value: string, pattern: RegExp) => value.replace(pattern, '\\$&');
+  return songs
+    .map(({ title, performers }) => {
+      const escapedTitle = escape(title, /[\\|—]/g);
+      if (performers.length === 0) return escapedTitle;
+      const names = performers.map((name) => escape(name, /[\\|—,]/g));
+      return `${escapedTitle} ${SONG_DASH} ${names.join(`${PERFORMER_SEPARATOR} `)}`;
+    })
+    .join(' | ');
+}
+
+/**
+ * Undoes `joinSongs`. The first "—" without a "\" before ends the title, and each "," without
+ * one ends a performer; any other "—" or "," is part of the text. Values are trimmed, blank
+ * performers dropped, and so are songs with nothing at all ("A | | B"). A song with performers
+ * but no title is kept, for the rules of the item to report it.
+ */
+export function splitSongs(cell: string): CsvSong[] {
+  const songs: CsvSong[] = [];
+  let title = '';
+  let performers: string[] | null = null;
+  let current = '';
+  const endSong = () => {
+    if (performers === null) title = current;
+    else performers.push(current);
+    const names = (performers ?? []).map((name) => name.trim()).filter((name) => name.length > 0);
+    if (title.trim().length > 0 || names.length > 0) {
+      songs.push({ title: title.trim(), performers: names });
+    }
+    title = '';
+    performers = null;
+    current = '';
+  };
+  for (let index = 0; index < cell.length; index++) {
+    const character = cell[index]!;
+    const next = cell[index + 1];
+    // Only the escapes joinSongs writes: any other "\" is part of the value.
+    if (character === '\\' && next !== undefined && SONG_ESCAPES.has(next)) {
+      current += next;
+      index++;
+    } else if (character === '|') {
+      endSong();
+    } else if (character === SONG_DASH && performers === null) {
+      title = current;
+      performers = [];
+      current = '';
+    } else if (character === PERFORMER_SEPARATOR && performers !== null) {
+      performers.push(current);
+      current = '';
+    } else {
+      current += character;
+    }
+  }
+  endSong();
+  return songs;
+}
+
 /** 9 half stars are "4,5" with ";" and "4.5" with ",", as the regions that use each one. */
 export function formatDecimal(value: number, separator: CsvSeparator): string {
   return separator === ';' ? String(value).replace('.', ',') : String(value);

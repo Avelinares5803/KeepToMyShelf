@@ -587,6 +587,7 @@ function ItemForm({
                   ))}
                 </select>
               </div>
+              {/* Each on its own line: "Episodes" next to the box of seasons looked misaligned. */}
               <div className="inline-field">
                 <fieldset className="fieldset">
                   <legend>{t('items.fields.seasonRange')}</legend>
@@ -605,6 +606,8 @@ function ItemForm({
                     />
                   </div>
                 </fieldset>
+              </div>
+              <div className="inline-field">
                 <NumberField
                   label={t('items.fields.episodes')}
                   value={form.episodes}

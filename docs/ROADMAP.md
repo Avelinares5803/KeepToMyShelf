@@ -742,6 +742,7 @@ El detalle técnico está en el [ADR 0010](adr/0010-distribution.md).
     - **Filtro «Intérpretes»:** un tipo de origen propio (`performer`), porque no es un papel de `item_entry`. Va tras «Compositores» en los filtros simples y en los avanzados, con «es» y «no es». Ofrece las personas que cantan en animes fuera de la papelera.
     - **Catálogos:** una canción cuenta como uso de la persona en el anime (una vez por elemento); fusionar pasa los intérpretes al valor conservado, eliminar quita al intérprete y conserva la canción, y «Eliminar valores sin uso» no borra a quien canta. Anotado en el [ADR 0004](adr/0004-catalogs.md).
     - **Lo que espera a la B2:** el JSON y el CSV no llevan las canciones todavía (la importación las deja vacías).
+    - **Después, en `fix/anime-episodes-layout`:** «Episodios» del anime va debajo del recuadro «Temporadas», en su propia línea; a su lado quedaba alineado con el borde del recuadro y no con sus campos.
 - **v2.0-B2: el anime en tus datos** (`feat/anime-data`). JSON versión 2, plantilla CSV y sus nombres alternativos, estadísticas y copiar catálogos. Actualiza los ADR 0004, 0012 y 0013 y la documentación en los dos idiomas (README y ARCHITECTURE). Un chat.
 - **v2.0-C: versión 2.0.0** (`chore/release-2.0.0`), como la v1.4-E, con la prueba de humo local. El `CHANGELOG.md` avisa de que las copias y los JSON de la 2.0 no se abren en la 1.4.
 

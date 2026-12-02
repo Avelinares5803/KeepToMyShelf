@@ -1,8 +1,8 @@
 {
   "name": "keeptomyshelf",
   "productName": "KeepToMyShelf",
-  "version": "1.4.1",
-  "description": "Desktop app to organize your video games, movies and TV series.",
+  "version": "2.0.0",
+  "description": "Desktop app to organize your video games, movies, TV series and anime.",
   "author": "Avelinares5803",
   "license": "MIT",
   "private": true,

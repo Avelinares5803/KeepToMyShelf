@@ -6,6 +6,44 @@ Todos los cambios importantes de KeepToMyShelf, en español y en inglés. El for
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-02
+
+### Español
+
+#### Antes de actualizar
+
+- **Las copias de seguridad y los archivos JSON de la 2.0 no se pueden abrir en la 1.4**, que avisa de que son de una versión más nueva. La 2.0 sí abre las copias y los JSON de las versiones 1.x.
+- Cada perfil se actualiza la primera vez que se abre con la 2.0, después de guardar una copia automática de su base de datos.
+
+#### Añadido
+
+- **Anime**, un cuarto tipo con su propia biblioteca y su tarjeta en la pantalla de modos. Además de lo que tienen las series, tiene formato de emisión (serie de TV, película, OVA, ONA o especial), las temporadas que abarca cada entrada («Temporada 2» o «Temporadas 2 a 3»), openings y endings con sus intérpretes, estudios de animación, obra original y sus autores, y actores de voz.
+- **Tres catálogos nuevos:** géneros de anime y demografías, con sus listas iniciales (que se añaden también a los perfiles que ya existen), y obras originales.
+- **Filtros del anime:** «Formato de emisión», «Temporada» e «Intérpretes».
+- **El anime en tus datos:** se exporta y se importa en JSON y en CSV, con su propia plantilla, y tiene su apartado en las estadísticas. Un CSV de películas o de series sin la columna «Temporadas» se puede importar como anime, para pasar al anime lo que estaba guardado como serie.
+
+#### Cambiado
+
+- «Capítulos» pasa a llamarse **«Episodios»** en las series. Los CSV de versiones anteriores, con la columna «Capítulos», se siguen importando.
+
+### English
+
+#### Before updating
+
+- **Backups and JSON files from 2.0 cannot be opened in 1.4**, which reports that they come from a newer version. Version 2.0 does open backups and JSON files from the 1.x versions.
+- Each profile is updated the first time it is opened with 2.0, after an automatic copy of its database is saved.
+
+#### Added
+
+- **Anime**, a fourth kind with its own library and its card on the mode screen. Besides what series have, it has a release format (TV series, movie, OVA, ONA or special), the seasons each entry covers ("Season 2" or "Seasons 2 to 3"), openings and endings with their performers, animation studios, source work and its creators, and voice actors.
+- **Three new catalogs:** anime genres and demographics, with their default lists (which are also added to existing profiles), and source works.
+- **Anime filters:** "Release format", "Season" and "Performers".
+- **Anime in your data:** it is exported and imported in JSON and CSV, with its own template, and has its section in the statistics. A CSV file of movies or series without the "Seasons" column can be imported as anime, to move to anime what was saved as a series.
+
+#### Changed
+
+- In Spanish, «Capítulos» (episodes) is now called **«Episodios»** in series, as in English. CSV files from earlier versions, with the «Capítulos» column, can still be imported.
+
 ## [1.4.1] - 2026-11-30
 
 ### Español
@@ -194,7 +232,8 @@ First published version.
 - The window **opens as it was closed** (size, position, maximized or full screen). **Full screen** with F11 or a button.
 - **Installer** for Windows 10 and 11, per user and with no administrator rights, and a **portable version** in a `.zip` that keeps its data next to the `.exe`.
 
-[Unreleased]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v1.4.1...v2.0.0
 [1.4.1]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v1.2.0...v1.3.0

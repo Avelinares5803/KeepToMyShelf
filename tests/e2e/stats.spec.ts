@@ -23,6 +23,7 @@ const figure = (sectionName: string, label: string) =>
 
 const genre = (name: string): SeedEntry => ({ role: 'genre', catalog: 'game_genre', name });
 const screenGenre = (name: string): SeedEntry => ({ role: 'genre', catalog: 'screen_genre', name });
+const animeGenre = (name: string): SeedEntry => ({ role: 'genre', catalog: 'anime_genre', name });
 const owned = (name: string): SeedEntry => ({ role: 'owned_on', catalog: 'platform', name });
 
 test.beforeEach(async () => {
@@ -81,32 +82,49 @@ test('sums up the library, by kind, without the trash', async () => {
       replay: true,
       entries: [screenGenre('Terror uno')],
     },
+    {
+      kind: 'anime',
+      title: 'Lain',
+      status: 'abandoned',
+      replay: true,
+      entries: [animeGenre('Mecha uno')],
+    },
   ]);
 
   await button('Estadísticas').click();
   await expect(page.getByLabel('Mostrar')).toHaveValue('all');
-  await expect(figure('Resumen', 'Total')).toHaveText('4');
+  await expect(figure('Resumen', 'Total')).toHaveText('5');
   await expect(figure('Resumen', 'Videojuegos')).toHaveText('3');
   await expect(figure('Resumen', 'Películas')).toHaveText('1');
-  await expect(figure('Resumen', 'Rejugados o revisionados')).toHaveText('1');
+  await expect(figure('Resumen', 'Anime')).toHaveText('1');
+  await expect(figure('Resumen', 'Rejugados o revisionados')).toHaveText('2');
   await expect(figure('Resumen', 'Físico')).toHaveText('1');
   await expect(bars('Estados')).toHaveText([
     'Por empezar: 0 (0 %)',
     'En curso: 0 (0 %)',
-    'Terminados: 3 (75 %)',
-    'Abandonados: 1 (25 %)',
+    'Terminados: 3 (60 %)',
+    'Abandonados: 2 (40 %)',
     'Sin estado: 0 (0 %)',
   ]);
   await expect(section('Valoraciones')).toContainText('Media: 4,3 de 5 estrellas');
-  await expect(bars('Valoraciones').first()).toHaveText('5 estrellas: 1 (25 %)');
-  await expect(bars('Valoraciones').last()).toHaveText('Sin valorar: 2 (50 %)');
+  await expect(bars('Valoraciones').first()).toHaveText('5 estrellas: 1 (20 %)');
+  await expect(bars('Valoraciones').last()).toHaveText('Sin valorar: 3 (60 %)');
   await expect(figure('Horas jugadas', 'Tiempo total')).toHaveText('02:00');
   await expect(figure('Horas jugadas', 'Media por juego')).toHaveText('01:00');
   await expect(bars('Terminados por año')).toHaveText(['2021: 2']);
   await expect(section('Terminados por año')).toContainText('Terminados sin fecha de fin: 1');
   await expect(bars('Géneros de videojuegos')).toHaveText(['Aventura uno: 2', 'Acción uno: 1']);
   await expect(bars('Géneros de películas y series')).toHaveText(['Terror uno: 1']);
+  await expect(bars('Géneros de anime')).toHaveText(['Mecha uno: 1']);
   await expect(bars('Mis plataformas')).toHaveText(['Consola uno: 2']);
+
+  // Anime: its own genres, and its wording in the masculine.
+  await page.getByLabel('Mostrar').selectOption('anime');
+  await expect(figure('Resumen', 'Revisionados')).toHaveText('1');
+  await expect(bars('Estados').nth(3)).toHaveText('Abandonado: 1 (100 %)');
+  await expect(bars('Géneros')).toHaveText(['Mecha uno: 1']);
+  await expect(section('Géneros de películas y series')).toHaveCount(0);
+  await expect(section('Horas jugadas')).toHaveCount(0);
 
   // One kind: its own wording, and only its sections.
   await page.getByLabel('Mostrar').selectOption('movie');
@@ -132,7 +150,7 @@ test('sums up the library, by kind, without the trash', async () => {
   // The kind chosen is kept until the profile is closed.
   await expect(page.getByLabel('Mostrar')).toHaveValue('movie');
   await page.getByLabel('Mostrar').selectOption('all');
-  await expect(figure('Resumen', 'Total')).toHaveText('3');
+  await expect(figure('Resumen', 'Total')).toHaveText('4');
   await expect(bars('Géneros de videojuegos')).toHaveText(['Aventura uno: 1']);
   await expect(bars('Mis plataformas')).toHaveText(['Consola uno: 1']);
   await expect(figure('Horas jugadas', 'Tiempo total')).toHaveText('01:30');

@@ -39,6 +39,37 @@ const FULL_GAME: ItemDraft = {
   ],
 };
 
+const FULL_ANIME: ItemDraft = {
+  ...EMPTY_ITEM_DRAFT,
+  title: 'Kimetsu no Yaiba',
+  isReplay: true,
+  releaseFormat: 'tv',
+  seasonFrom: 2,
+  seasonTo: 3,
+  episodesCount: 18,
+  relations: {
+    genre: [named('Acción')],
+    demographic: [named('Shōnen')],
+    source_work: [named('Kimetsu no Yaiba')],
+    actor: [named('Natsuki Hanae')],
+  },
+  songs: {
+    opening: [
+      // A performer who only sings, and one who is also in the cast.
+      { title: 'Zankyō Sanka', performers: [named('Aimer'), named('Natsuki Hanae')] },
+      { title: 'Kizuna no Kiseki', performers: [named('milet')] },
+    ],
+    ending: [{ title: 'Asa ga Kuru', performers: [] }],
+  },
+};
+
+/** A copy of `object` without some of its keys, as an older or broken file would have it. */
+function without<T extends object>(object: T, keys: readonly (keyof T)[]): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(object).filter(([key]) => !keys.includes(key as keyof T)),
+  ) as Partial<T>;
+}
+
 // Each import first writes an automatic backup (a ZIP), which took a slow Windows CI runner over
 // the usual 5 s in a test that takes a fraction of a second locally (CI of #94).
 describe('ImportService', { timeout: 30_000 }, () => {
@@ -105,6 +136,7 @@ describe('ImportService', { timeout: 30_000 }, () => {
     add('game', FULL_GAME);
     add('game', {});
     add('series', { title: 'Lost', seasonsCount: 6, episodesCount: 121 });
+    add('anime', FULL_ANIME);
     const okami = fx.items.list(source, 'game').find(({ title }) => title === 'Okami')!.id;
     const trashed = add('movie', { title: 'Alien', relations: { genre: [named('Terror')] } });
     fx.catalogs.create(source, 'tag', { name: 'Sin usar', aliases: ['B', 'A'], scope: null });
@@ -131,7 +163,7 @@ describe('ImportService', { timeout: 30_000 }, () => {
     expect(again.catalogs).toEqual(file.catalogs);
     expect(again.collections).toEqual(file.collections);
     expect(counts).toEqual({
-      items: 4,
+      items: 5,
       itemsInTrash: 1,
       existingItems: 0,
       catalogValues: count('catalog_entry') - valuesBefore,
@@ -304,9 +336,48 @@ describe('ImportService', { timeout: 30_000 }, () => {
   it('refuses a file of a newer version as such', async () => {
     const { file } = await exportOpen(source);
     const error = await errorOf(() =>
-      fx.imports.preview(source, writeJson({ ...file, formatVersion: 2, items: 'nuevo' })),
+      fx.imports.preview(source, writeJson({ ...file, formatVersion: 3, items: 'nuevo' })),
     );
     expect(error.code).toBe('import.too_new');
+  });
+
+  it('still imports a file of version 1, which had no anime', async () => {
+    add('series', { title: 'Lost', seasonsCount: 6, episodesCount: 121 });
+    const { file } = await exportSourceAndSwitch();
+    // As version 1.x wrote it: without the fields of anime.
+    const items = file.items.map((item) =>
+      without(item, ['releaseFormat', 'seasonFrom', 'seasonTo', 'songs']),
+    );
+
+    const counts = await importFile(writeJson({ ...file, formatVersion: 1, items }));
+
+    expect(counts.items).toBe(1);
+    expect((await exportOpen(token, 'otra.json')).file.items).toEqual(file.items);
+  });
+
+  it('refuses a file of version 2 without the fields of anime', async () => {
+    add('series', { title: 'Lost' });
+    const { file } = await exportOpen(source);
+    const items = file.items.map((item) => without(item, ['songs']));
+    const error = await errorOf(() => fx.imports.preview(source, writeJson({ ...file, items })));
+    expect(error.code).toBe('import.invalid_file');
+  });
+
+  it('refuses songs on an item that is not an anime', async () => {
+    add('series', { title: 'Lost' });
+    const { file } = await exportSourceAndSwitch();
+    const [lost] = file.items;
+    const songs = { opening: [{ title: 'Tema', performers: [] }], ending: [] };
+
+    const check = await fx.imports.preview(
+      token,
+      writeJson({ ...file, items: [{ ...lost, songs }] }),
+    );
+
+    expect(check).toMatchObject({
+      valid: false,
+      item: { position: 1, title: 'Lost', code: 'item.songs_only_for_anime' },
+    });
   });
 
   it('refuses a file that is too large or cannot be read', async () => {
@@ -444,6 +515,23 @@ describe('ImportService', { timeout: 30_000 }, () => {
       const again = readFileSync(await exportCsv(token, 'game', 'otra.csv'), 'utf8');
       expect(again).toBe(readFileSync(path, 'utf8'));
       expect(fx.items.list(token, 'movie')).toEqual([]);
+    });
+
+    it('brings anime with its songs: exporting both gives the same', async () => {
+      add('anime', FULL_ANIME);
+      add('anime', { title: 'Lain', releaseFormat: 'ova', seasonFrom: 1 });
+      const path = await exportCsv(source, 'anime', 'anime.csv');
+      openBea();
+
+      const preview = validCsv(await fx.imports.previewCsv(token, 'anime', path));
+      await fx.imports.confirm(token, preview.importId, () => {});
+
+      const again = readFileSync(await exportCsv(token, 'anime', 'otra.csv'), 'utf8');
+      expect(again).toBe(readFileSync(path, 'utf8'));
+      // Who only sings is a person of the catalog like the others.
+      expect(fx.catalogs.list(token, 'person').map(({ name }) => name)).toEqual(
+        expect.arrayContaining(['Aimer', 'milet', 'Natsuki Hanae']),
+      );
     });
 
     it('leaves out the rows whose title exists, unless chosen otherwise', async () => {

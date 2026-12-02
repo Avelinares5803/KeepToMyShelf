@@ -52,6 +52,8 @@ describe('copying catalogs from another profile', () => {
     add('company', 'HIPO');
     add('person', 'Yuji Naka');
     add('screen_genre', 'Miniserie', [], 'series');
+    add('source_work', 'Kimetsu no Yaiba', ['Demon Slayer']);
+    add('anime_genre', 'Iyashikei');
     const item = fx.items.create(token, 'game', { ...EMPTY_ITEM_DRAFT, title: 'Sonic' });
     fx.sessions
       .require(token)
@@ -103,6 +105,19 @@ describe('copying catalogs from another profile', () => {
     expect(names('company')).toEqual(
       expect.arrayContaining(['Hipó', 'HIPO', 'Sega', 'Sega Corporation']),
     );
+  });
+
+  it('copies the catalogs of anime, whose default values both profiles already have', () => {
+    const demographics = names('anime_demographic');
+    const genres = names('anime_genre').length;
+
+    expect(
+      fx.catalogs.copyFrom(token, sourceId, ['source_work', 'anime_genre', 'anime_demographic']),
+    ).toEqual({ copied: 2, existing: genres + demographics.length });
+
+    expect(find('source_work', 'Kimetsu no Yaiba')).toMatchObject({ aliases: ['Demon Slayer'] });
+    expect(names('anime_genre')).toContain('Iyashikei');
+    expect(names('anime_demographic')).toEqual(demographics);
   });
 
   it('copies a catalog named twice only once', () => {

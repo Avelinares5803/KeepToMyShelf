@@ -27,7 +27,7 @@ import { parseStoredUsageDate } from '../dates/usage-period';
 import { AppError, ValidationError } from '../errors';
 import { checkItemDraft, type ItemDraft, type ValidItemDraft } from '../items/item-draft';
 import type { EntryRef } from '../items/item-relations';
-import { NO_SONGS } from '../items/item-songs';
+import { SONG_TYPES } from '../items/item-songs';
 
 /** What the profile already has, as far as an import is concerned. */
 export interface ExistingLibrary {
@@ -270,10 +270,9 @@ export function toItemDraft(item: ExportedItem): ItemDraft {
     minutesPlayed: item.minutesPlayed,
     seasonsCount: item.seasonsCount,
     episodesCount: item.episodesCount,
-    // The export does not carry the fields nor the songs of the anime yet (version 2.0-B2).
-    releaseFormat: null,
-    seasonFrom: null,
-    seasonTo: null,
+    releaseFormat: item.releaseFormat,
+    seasonFrom: item.seasonFrom,
+    seasonTo: item.seasonTo,
     relations: Object.fromEntries(
       Object.entries(item.relations).map(([role, names]) => [role, (names ?? []).map(named)]),
     ),
@@ -281,7 +280,16 @@ export function toItemDraft(item: ExportedItem): ItemDraft {
       region: region === null ? null : named(region),
       date: parseIsoPartialDate(date),
     })),
-    songs: NO_SONGS,
+    songs: {
+      opening: item.songs.opening.map(({ title, performers }) => ({
+        title,
+        performers: performers.map(named),
+      })),
+      ending: item.songs.ending.map(({ title, performers }) => ({
+        title,
+        performers: performers.map(named),
+      })),
+    },
   };
 }
 
@@ -294,6 +302,12 @@ function forEachEntryRef(item: PlannedItem, visit: (catalog: Catalog, name: stri
   }
   for (const { region } of item.draft.releases) {
     if (region?.kind === 'new') visit('region', region.name);
+  }
+  // Performers are people, the only catalog values used outside a role.
+  for (const type of SONG_TYPES) {
+    for (const { performers } of item.draft.songs[type]) {
+      for (const ref of performers) if (ref.kind === 'new') visit('person', ref.name);
+    }
   }
 }
 

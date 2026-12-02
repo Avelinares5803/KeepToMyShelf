@@ -4,13 +4,17 @@
  */
 import type { Catalog, GenreScope, ItemRole } from '../core/catalogs/catalogs';
 import type { CsvSeparator } from '../core/export/csv';
-import type { ItemStatus } from '../core/items/item-draft';
+import type { ItemStatus, ReleaseFormat } from '../core/items/item-draft';
+import type { SongType } from '../core/items/item-songs';
 import type { ItemKind } from './content';
 
 /** Identifies the JSON file of a KeepToMyShelf library. */
 export const LIBRARY_EXPORT_FORMAT = 'keeptomyshelf-library';
-/** Raised only when an older app could no longer read a newer file. */
-export const LIBRARY_EXPORT_FORMAT_VERSION = 1;
+/**
+ * Raised only when an older app could no longer read a newer file. Version 2 (app 2.0) added
+ * anime, with its release format, seasons and songs; files of version 1 are still read.
+ */
+export const LIBRARY_EXPORT_FORMAT_VERSION = 2;
 
 export type ExportTarget =
   | { readonly format: 'json' }
@@ -45,13 +49,26 @@ export interface ExportedItem {
   readonly minutesPlayed: number | null;
   readonly seasonsCount: number | null;
   readonly episodesCount: number | null;
+  /** Anime only. */
+  readonly releaseFormat: ReleaseFormat | null;
+  /** Anime only: the seasons the entry covers; a single season has `seasonTo` null. */
+  readonly seasonFrom: number | null;
+  readonly seasonTo: number | null;
   /** Names of catalog values, in the chosen order; roles without values are left out. */
   readonly relations: Readonly<Partial<Record<ItemRole, readonly string[]>>>;
   readonly releases: readonly { readonly region: string | null; readonly date: string }[];
+  /** Anime only: its openings and endings, each list in its order. */
+  readonly songs: Readonly<Record<SongType, readonly ExportedSong[]>>;
   readonly createdAt: string;
   readonly updatedAt: string;
   /** When it was moved to the trash; null when it is in the library. */
   readonly deletedAt: string | null;
+}
+
+/** A song of an anime; its performers are named values of the "People" catalog. */
+export interface ExportedSong {
+  readonly title: string;
+  readonly performers: readonly string[];
 }
 
 export interface ExportedCollection {

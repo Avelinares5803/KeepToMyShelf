@@ -83,8 +83,15 @@ export function StatsScreen({
   );
 }
 
-/** "game", "screen" (movies and series share their wording) or "all". */
-type Wording = 'game' | 'screen' | 'all';
+/** The texts of each kind: movies and series share theirs ("screen"); anime is masculine. */
+type Wording = 'game' | 'screen' | 'anime' | 'all';
+
+const WORDING: Readonly<Record<ItemKind, Wording>> = {
+  game: 'game',
+  movie: 'screen',
+  series: 'screen',
+  anime: 'anime',
+};
 
 /** Opens the library with what a row counts; null when nothing can be pressed. */
 type OpenTarget = ((target: StatsTarget) => void) | null;
@@ -100,7 +107,7 @@ function StatsSections({
 }) {
   const { t, i18n } = useTranslation();
   const formatStars = useStarsText();
-  const wording: Wording = kind === null ? 'all' : kind === 'game' ? 'game' : 'screen';
+  const wording: Wording = kind === null ? 'all' : WORDING[kind];
   const number = (value: number) => value.toLocaleString(i18n.language);
   const statusLabel = (status: (typeof ITEM_STATUSES)[number]) =>
     wording === 'all' ? t(`stats.status.${status}`) : t(`items.status.${wording}.${status}`);
@@ -242,6 +249,14 @@ function StatsSections({
         <ValuesSection
           title={kind === null ? t('stats.sections.screenGenres') : t('stats.sections.genres')}
           values={stats.screenGenres}
+          role="genre"
+          open={open}
+        />
+      )}
+      {stats.animeGenres !== null && (
+        <ValuesSection
+          title={kind === null ? t('stats.sections.animeGenres') : t('stats.sections.genres')}
+          values={stats.animeGenres}
           role="genre"
           open={open}
         />

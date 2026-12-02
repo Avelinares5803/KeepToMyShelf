@@ -377,7 +377,8 @@
       "finished": "Terminados por año",
       "genres": "Géneros",
       "gameGenres": "Géneros de videojuegos",
-      "screenGenres": "Géneros de películas y series"
+      "screenGenres": "Géneros de películas y series",
+      "animeGenres": "Géneros de anime"
     },
     "summary": {
       "total": "Total",
@@ -385,6 +386,7 @@
       "replays": {
         "game": "Rejugados",
         "screen": "Revisionadas",
+        "anime": "Revisionados",
         "all": "Rejugados o revisionados"
       }
     },
@@ -1040,6 +1042,8 @@
       "csv_invalid_release": "Escribe «Región: fecha» o solo la fecha, como AAAA, AAAA-MM o AAAA-MM-DD.",
       "csv_invalid_hours": "Escribe las horas como HH:MM, por ejemplo 45:30.",
       "csv_invalid_number": "Escribe un número entero.",
+      "csv_invalid_release_format": "Usa «Serie de TV», «Película», «OVA», «ONA» o «Especial», o déjalo vacío.",
+      "csv_seasons_count_in_anime": "Es la cantidad de temporadas de una serie. En el anime, las temporadas van en «Temporada inicial» y «Temporada final»: quita esta columna o cámbiale el nombre.",
       "csv_invalid_added_on": "Escribe el día como AAAA-MM-DD."
     },
     "background": {

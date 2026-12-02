@@ -43,6 +43,7 @@ export interface LibraryStats {
   /** Every value used, the most used first. */
   readonly gameGenres: readonly CountedValue[] | null;
   readonly screenGenres: readonly CountedValue[] | null;
+  readonly animeGenres: readonly CountedValue[] | null;
   /** "My platforms" of the games. */
   readonly platforms: readonly CountedValue[] | null;
 }

@@ -32,8 +32,12 @@ const EMPTY: ExportedItem = {
   minutesPlayed: null,
   seasonsCount: null,
   episodesCount: null,
+  releaseFormat: null,
+  seasonFrom: null,
+  seasonTo: null,
   relations: {},
   releases: [],
+  songs: { opening: [], ending: [] },
   createdAt: new Date(2025, 4, 6).toISOString(),
   updatedAt: NOW.toISOString(),
   deletedAt: null,
@@ -134,6 +138,111 @@ describe('readCsvItems', () => {
     expect(
       rowsOf('movie', exportCsv('movie', [{ item: movie }], 'en', ','))[0]!.item,
     ).toMatchObject(movie);
+  });
+
+  it.each([
+    ['es', ';'],
+    ['en', ','],
+  ] as const)('reads back every value of an anime (%s, "%s")', (language, separator) => {
+    const anime: Partial<ExportedItem> = {
+      title: 'Kimetsu no Yaiba',
+      isReplay: true,
+      releaseFormat: 'tv',
+      seasonFrom: 2,
+      seasonTo: 3,
+      episodesCount: 18,
+      relations: {
+        genre: ['Acción'],
+        demographic: ['Shōnen'],
+        source_work: ['Kimetsu no Yaiba'],
+        original_creator: ['Koyoharu Gotōge'],
+        studio: ['ufotable'],
+        actor: ['Natsuki Hanae'],
+      },
+      releases: [{ region: 'Japón', date: '2021-12-05' }],
+      songs: {
+        opening: [
+          { title: 'Zankyō Sanka', performers: ['Aimer'] },
+          { title: 'Kizuna no Kiseki', performers: ['MAN WITH A MISSION', 'milet'] },
+        ],
+        ending: [{ title: 'Asa ga Kuru', performers: [] }],
+      },
+    };
+    const [row] = rowsOf('anime', exportCsv('anime', [{ item: anime }], language, separator));
+    expect(row!.item).toEqual({ ...EMPTY, kind: 'anime', ...anime, uuid: expect.any(String) });
+  });
+
+  it('reads songs whose names have the separators of the cell', () => {
+    const songs = {
+      opening: [{ title: 'A | B — C, D \\ E', performers: ['Tyler, the Creator', 'X — Y'] }],
+      ending: [],
+    };
+    const [row] = rowsOf('anime', exportCsv('anime', [{ item: { title: 'T', songs } }]));
+    expect(row!.item.songs).toEqual(songs);
+  });
+
+  it('reads the anime release format in either language, and one season as such', () => {
+    const rows = rowsOf(
+      'anime',
+      sheet(
+        'Título;Formato de emisión;Temporada inicial;Temporada final',
+        'A;serie de tv;2;2',
+        'B;Movie;;',
+        'C;ova;1;',
+      ),
+    );
+    expect(rows.map(({ item }) => [item.releaseFormat, item.seasonFrom, item.seasonTo])).toEqual([
+      ['tv', 2, 2],
+      ['movie', null, null],
+      ['ova', 1, null],
+    ]);
+  });
+
+  it('reports the errors of the anime fields in their columns', () => {
+    const errors = errorsOf(
+      'anime',
+      sheet(
+        'Título;Formato de emisión;Temporada inicial;Temporada final;Openings;Endings',
+        'A;Manga;;;;',
+        'B;;3;2;;',
+        'C;;;4;— LiSA;',
+        'D;;x;;;',
+      ),
+    );
+    expect(errors).toEqual([
+      { row: 2, column: 'Formato de emisión', code: 'import.csv_invalid_release_format' },
+      { row: 3, column: 'Temporada final', code: 'item.season_range_reversed' },
+      { row: 4, column: 'Temporada inicial', code: 'item.season_from_missing' },
+      { row: 4, column: 'Openings', code: 'item.song_title_missing' },
+      { row: 5, column: 'Temporada inicial', code: 'import.csv_invalid_number' },
+    ]);
+  });
+
+  it('imports a CSV of movies or of series (without its seasons) as anime', () => {
+    const movie = exportCsv('movie', [
+      { item: { title: 'Akira', isReplay: true, relations: { actor: ['Mitsuo Iwata'] } } },
+    ]);
+    expect(rowsOf('anime', movie)[0]!.item).toMatchObject({
+      kind: 'anime',
+      isReplay: true,
+      relations: { actor: ['Mitsuo Iwata'] },
+    });
+    const series = sheet('Título;Revisionada;Capítulos;Fechas de estreno', 'Lain;Sí;13;1998-07');
+    expect(rowsOf('anime', series)[0]!.item).toMatchObject({
+      isReplay: true,
+      episodesCount: 13,
+      releases: [{ region: null, date: '1998-07' }],
+    });
+  });
+
+  it('says that the seasons of a series are not those of an anime', () => {
+    const series = exportCsv('series', [{ item: { title: 'Lost', seasonsCount: 6 } }]);
+    expect(errorsOf('anime', series)).toEqual([
+      { row: 1, column: 'Temporadas', code: 'import.csv_seasons_count_in_anime' },
+    ]);
+    expect(errorsOf('series', exportCsv('anime', []))).toEqual([
+      { row: 1, column: null, code: 'import.csv_kind_anime' },
+    ]);
   });
 
   it('still reads the episodes of a CSV from version 1.x, where they were "Capítulos"', () => {

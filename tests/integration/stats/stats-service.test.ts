@@ -38,6 +38,7 @@ describe('StatsService', () => {
       finishedWithoutDate: 0,
       gameGenres: [],
       screenGenres: [],
+      animeGenres: [],
       platforms: [],
     });
   });
@@ -183,11 +184,40 @@ describe('StatsService', () => {
     expect(stats('movie').screenGenres).toEqual([
       { id: idOf('screen_genre', 'Cine género'), name: 'Cine género', count: 1 },
     ]);
-    expect(stats('game')).toMatchObject({ screenGenres: null });
+    expect(stats('game')).toMatchObject({ screenGenres: null, animeGenres: null });
     expect(stats('movie')).toMatchObject({
       gameGenres: null,
       platforms: null,
+      animeGenres: null,
       screenGenres: [{ name: 'Cine género', count: 1 }],
+    });
+  });
+
+  it('counts the genres of anime in their own catalog', () => {
+    add('anime', { relations: { genre: named('Anime género') } });
+    add('anime', { relations: { genre: named('Otro anime género') } });
+    add('movie', { relations: { genre: named('Cine género') } });
+    trash(add('anime', { relations: { genre: named('Papelera anime') } }));
+
+    const idOf = (name: string) =>
+      fx.catalogs.list(token, 'anime_genre').find((each) => each.name === name)!.id;
+    expect(stats('anime')).toMatchObject({
+      total: 2,
+      gameGenres: null,
+      screenGenres: null,
+      platforms: null,
+      played: null,
+      animeGenres: [
+        { id: idOf('Anime género'), name: 'Anime género', count: 1 },
+        { id: idOf('Otro anime género'), name: 'Otro anime género', count: 1 },
+      ],
+    });
+    expect(stats()).toMatchObject({
+      screenGenres: [{ name: 'Cine género', count: 1 }],
+      animeGenres: [
+        { name: 'Anime género', count: 1 },
+        { name: 'Otro anime género', count: 1 },
+      ],
     });
   });
 });

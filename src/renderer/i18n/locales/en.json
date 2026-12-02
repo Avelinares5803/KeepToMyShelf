@@ -377,7 +377,8 @@
       "finished": "Completed by year",
       "genres": "Genres",
       "gameGenres": "Video game genres",
-      "screenGenres": "Movie and series genres"
+      "screenGenres": "Movie and series genres",
+      "animeGenres": "Anime genres"
     },
     "summary": {
       "total": "Total",
@@ -385,6 +386,7 @@
       "replays": {
         "game": "Replayed",
         "screen": "Rewatched",
+        "anime": "Rewatched",
         "all": "Replayed or rewatched"
       }
     },
@@ -1040,6 +1042,8 @@
       "csv_invalid_release": "Write “Region: date” or only the date, as YYYY, YYYY-MM or YYYY-MM-DD.",
       "csv_invalid_hours": "Write the hours as HH:MM, for example 45:30.",
       "csv_invalid_number": "Write a whole number.",
+      "csv_invalid_release_format": "Use “TV series”, “Movie”, “OVA”, “ONA” or “Special”, or leave it empty.",
+      "csv_seasons_count_in_anime": "It is the number of seasons of a series. In anime, the seasons go in “First season” and “Last season”: remove this column or rename it.",
       "csv_invalid_added_on": "Write the day as YYYY-MM-DD."
     },
     "background": {

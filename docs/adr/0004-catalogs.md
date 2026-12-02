@@ -1,6 +1,6 @@
 # ADR 0004: Catálogos y relaciones
 
-- **Estado:** aceptada e implementada (F5-A a F5-E; fusión de valores en la v1.2-B, copia entre perfiles en la v1.2-C e intérpretes de canciones en la v2.0-B1b)
+- **Estado:** aceptada e implementada (F5-A a F5-E; fusión de valores en la v1.2-B, copia entre perfiles en la v1.2-C, intérpretes de canciones en la v2.0-B1b y su exportación en la v2.0-B2)
 - **Fecha:** 2026-10-26 (países de origen añadidos el 2026-10-30; intérpretes, el 2026-12-02)
 
 ## Contexto
@@ -93,7 +93,7 @@ Los openings y endings del anime (`item_song`, migración 0007) tienen intérpre
 - **«Eliminar valores sin uso»:** no borra a quien solo interpreta canciones.
 - **Fusionar:** `UPDATE OR IGNORE item_song_performer` pasa los intérpretes al valor conservado. Si la canción ya lo tenía, se queda una vez, en la posición del conservado, como con los papeles.
 - **Filtro «Intérpretes»** (solo en el anime): un tipo de origen propio, `performer`, en `filter-fields.ts`, porque no es un papel de `item_entry`. Encuentra los animes en los que la persona canta alguna canción.
-- **Exportar e importar** las canciones llega en la v2.0-B2.
+- **Exportar e importar** (v2.0-B2): los intérpretes van por su nombre, como los demás valores ([ADR 0012](0012-export.md)). Al importar, un intérprete que el perfil no tiene se crea como persona, aunque solo cante.
 
 ### Copiar de otro perfil (v1.2-C)
 
@@ -104,10 +104,11 @@ Los openings y endings del anime (`item_song`, migración 0007) tienen intérpre
 - **Se copian** el nombre, los alias y el ámbito, sin relaciones con elementos. Un valor cuyo nombre exacto ya existe se omite y el existente no cambia.
 - **Los nombres parecidos se copian** (mayúsculas, tildes o un alias de otro valor): las sugerencias de duplicados los muestran después.
 - **Todo o nada:** una sola transacción, que recalcula qué es nuevo sin fiarse de la vista previa.
+- **Los doce catálogos**, también los tres del anime (v2.0): la lista sale de `CATALOGS`. Un perfil de la 1.x se abre una vez en la 2.0 (y se migra) antes de poder copiar de él.
 
 Entre perfiles de distinto idioma, las listas iniciales se duplican traducidas («Rol» y «RPG»), y las sugerencias no siempre lo detectan. Por eso ningún catálogo empieza marcado.
 
 ## Consecuencias
 
-- Una única implementación para los nueve catálogos.
+- Una única implementación para todos los catálogos (nueve al principio, doce desde la v2.0).
 - La coherencia entre papel y catálogo (por ejemplo, que `developer` apunte a una empresa) se comprueba en el código, no con claves foráneas.

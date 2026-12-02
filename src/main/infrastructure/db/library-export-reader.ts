@@ -1,11 +1,13 @@
 import type { ItemRole } from '../../../core/catalogs/catalogs';
-import type { ItemStatus } from '../../../core/items/item-draft';
+import type { ItemStatus, ReleaseFormat } from '../../../core/items/item-draft';
+import type { SongType } from '../../../core/items/item-songs';
 import type { ItemKind } from '../../../shared/content';
 import type {
   ExportedCatalogEntry,
   ExportedCollection,
   ExportedItem,
   ExportedLibrary,
+  ExportedSong,
 } from '../../../shared/exports';
 import type { SqliteDatabase } from './connection';
 
@@ -28,6 +30,9 @@ interface ItemRow {
   minutes_played: number | null;
   seasons_count: number | null;
   episodes_count: number | null;
+  release_format: ReleaseFormat | null;
+  season_from: number | null;
+  season_to: number | null;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -91,6 +96,7 @@ function readItems(db: SqliteDatabase): ExportedItem[] {
       )
       .all() as { owner: number; date: string; region: string | null }[],
   );
+  const songs = readSongs(db);
   const rows = db
     .prepare(
       `SELECT item.*, series_details.seasons_count, series_details.episodes_count
@@ -122,13 +128,46 @@ function readItems(db: SqliteDatabase): ExportedItem[] {
       minutesPlayed: row.minutes_played,
       seasonsCount: row.seasons_count,
       episodesCount: row.episodes_count,
+      releaseFormat: row.release_format,
+      seasonFrom: row.season_from,
+      seasonTo: row.season_to,
       relations: byRole,
       releases: (releases.get(row.id) ?? []).map(({ region, date }) => ({ region, date })),
+      songs: songs.get(row.id) ?? { opening: [], ending: [] },
       createdAt: row.created_at,
       updatedAt: row.updated_at,
       deletedAt: row.deleted_at,
     };
   });
+}
+
+/** The openings and endings of each item that has any, each list in its order. */
+function readSongs(db: SqliteDatabase): Map<number, Record<SongType, ExportedSong[]>> {
+  const performers = groupBy(
+    db
+      .prepare(
+        `SELECT p.song_id AS owner, e.name FROM item_song_performer p
+         JOIN catalog_entry e ON e.id = p.entry_id
+         ORDER BY p.sort_order, e.id`,
+      )
+      .all() as { owner: number; name: string }[],
+  );
+  const rows = db
+    .prepare('SELECT id, item_id, type, title FROM item_song ORDER BY sort_order, id')
+    .all() as { id: number; item_id: number; type: SongType; title: string }[];
+  const songs = new Map<number, Record<SongType, ExportedSong[]>>();
+  for (const row of rows) {
+    let lists = songs.get(row.item_id);
+    if (lists === undefined) {
+      lists = { opening: [], ending: [] };
+      songs.set(row.item_id, lists);
+    }
+    lists[row.type].push({
+      title: row.title,
+      performers: (performers.get(row.id) ?? []).map(({ name }) => name),
+    });
+  }
+  return songs;
 }
 
 function readCollections(db: SqliteDatabase): ExportedCollection[] {

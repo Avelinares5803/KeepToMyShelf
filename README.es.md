@@ -2,16 +2,16 @@
 
 [English](README.md) | **Español**
 
-Aplicación de escritorio para organizar tu colección de **videojuegos, películas y series**: portadas, valoraciones, seguimiento, filtros, colecciones y perfiles independientes. Funciona sin conexión: todo se queda en tu equipo, sin cuentas y sin internet.
+Aplicación de escritorio para organizar tu colección de **videojuegos, películas, series y anime**: portadas, valoraciones, seguimiento, filtros, colecciones y perfiles independientes. Funciona sin conexión: todo se queda en tu equipo, sin cuentas y sin internet.
 
 ## Funciones
 
 - **Perfiles:** cada persona tiene su propia biblioteca, sus catálogos, sus colecciones y sus preferencias.
-- **Tres bibliotecas** (videojuegos, películas y series), que se muestran como una estantería de portadas del tamaño que elijas.
-- **Fichas completas:** títulos alternativos, portada, galería de imágenes, documentos PDF (manuales, guías…), descripción, fechas de lanzamiento por región, plataformas, géneros, sagas, empresas, personas y su papel (dirección, reparto…), valoración con medias estrellas, estado, fechas de inicio y fin, horas jugadas, temporadas y capítulos, formato (físico o digital), favorito, etiquetas y notas.
+- **Cuatro bibliotecas** (videojuegos, películas, series y anime), que se muestran como una estantería de portadas del tamaño que elijas.
+- **Fichas completas:** títulos alternativos, portada, galería de imágenes, documentos PDF (manuales, guías…), descripción, fechas de lanzamiento por región, plataformas, géneros, sagas, empresas, personas y su papel (dirección, reparto…), valoración con medias estrellas, estado, fechas de inicio y fin, horas jugadas, temporadas y episodios, formato (físico o digital), favorito, etiquetas y notas. El anime tiene además su formato de emisión (serie de TV, película, OVA…), las temporadas que abarca cada entrada, demografías, obra original, estudios de animación, y openings y endings con sus intérpretes.
 - **Catálogos editables** de plataformas, géneros, empresas, personas, etiquetas… Empiezan con listas en tu idioma y nunca dejan referencias rotas. Se pueden fusionar los valores duplicados y copiar los catálogos de otro perfil.
 - **Búsqueda y filtros:** búsqueda por título (sin distinguir mayúsculas ni tildes), filtros simples, filtros avanzados con Y/O, y ordenación.
-- **Colecciones** que mezclan videojuegos, películas y series.
+- **Colecciones** que mezclan videojuegos, películas, series y anime.
 - **Imágenes gestionadas por la app:** copias optimizadas (WebP), con la opción de conservar el original, miniaturas y sin duplicados.
 - **Español e inglés**, tema claro y oscuro, y fondos con desenfoque y atenuación ajustables.
 - **Copias de seguridad:** guarda un perfil en un `.zip` y restáuralo como perfil nuevo o sobre el perfil abierto. Las copias programadas se guardan solas.
@@ -42,7 +42,7 @@ KeepToMyShelf funciona en **Windows 10 y 11** (64 bits). Descárgala en la pági
 - **Copias de seguridad:** en **Ajustes → Copias de seguridad**, «Crear copia de seguridad…» guarda el perfil abierto en un `.zip`. Guárdala en otro sitio (otro disco, la nube…). Para recuperarla, usa «Restaurar copia de seguridad…» en la pantalla de perfiles (como perfil nuevo) o «Restaurar copia sobre este perfil…» en Ajustes.
 - **Copias programadas:** en **Ajustes → Copias de seguridad**, cada perfil elige nunca, cada día, cada semana (por defecto) o cada mes. La app guarda una en segundo plano al abrir el perfil, si toca y hay cambios, y conserva las 10 últimas de cada perfil. Incluyen las imágenes y los documentos, así que pueden ocupar mucho espacio, y se eliminan con el perfil.
 - **Exportar:** en **Ajustes → Exportar**, se guardan los datos de la biblioteca en un JSON (con la papelera) o los elementos de un tipo en un CSV (sin ella). No incluye imágenes, documentos ni ajustes, así que no sustituye a una copia de seguridad.
-- **Importar:** en **Ajustes → Importar**, «Importar desde JSON…» añade al perfil abierto una biblioteca exportada, de ese perfil o de otro. Antes muestra qué añadirá y pide confirmación. Solo añade lo que falta: los elementos y las colecciones que ya existen no se modifican. «Importar desde CSV…» añade los elementos del tipo elegido desde un CSV con las columnas de la exportación (solo «Título» es obligatoria). Si hay errores, se indican por fila y columna; las filas cuyo título ya existe se muestran, y por defecto se omiten.
+- **Importar:** en **Ajustes → Importar**, «Importar desde JSON…» añade al perfil abierto una biblioteca exportada, de ese perfil o de otro. Antes muestra qué añadirá y pide confirmación. Solo añade lo que falta: los elementos y las colecciones que ya existen no se modifican. «Importar desde CSV…» añade los elementos del tipo elegido desde un CSV con las columnas de la exportación (solo «Título» es obligatoria). Si hay errores, se indican por fila y columna; las filas cuyo título ya existe se muestran, y por defecto se omiten. Un CSV de películas o de series se puede importar como anime (sin la columna «Temporadas» de las series), para pasar al anime lo que estaba guardado como serie. Los archivos exportados con la versión 2.0 no se pueden importar en la 1.x.
 - **Copias automáticas:** la app guarda una antes de eliminar un perfil, de restaurar una copia sobre él y de importar en él (conserva las 10 últimas). También copia cada base de datos antes de actualizar su formato.
 - **Desinstalar nunca borra tus datos.** Si quieres borrarlos también, elimina la carpeta de arriba después de desinstalar.
 

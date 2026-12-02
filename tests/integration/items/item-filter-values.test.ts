@@ -35,6 +35,7 @@ describe('ItemService.filterValues', () => {
       roles: {},
       ranges: {},
       collections: [],
+      performers: [],
     });
   });
 

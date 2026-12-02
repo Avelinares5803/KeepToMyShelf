@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react';
+import { Fragment, useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { rolesForKind, type ItemRole } from '../../../core/catalogs/catalogs';
 import {
@@ -185,17 +185,31 @@ export function SimpleFilters({ kind, filters, values, onChange }: SimpleFilters
 
         {rolesForKind(kind).map((role) => {
           const options = values?.roles[role];
-          if (options === undefined || options.length === 0) return null;
           const marked = filters.roles[role] ?? [];
           return (
-            <Section key={role} label={roleLabel(t, kind, role)} marks={marked.length}>
-              <ValueList
-                label={roleLabel(t, kind, role)}
-                options={options}
-                marked={marked}
-                onChange={(ids) => changeRole(role, ids)}
-              />
-            </Section>
+            <Fragment key={role}>
+              {options !== undefined && options.length > 0 && (
+                <Section label={roleLabel(t, kind, role)} marks={marked.length}>
+                  <ValueList
+                    label={roleLabel(t, kind, role)}
+                    options={options}
+                    marked={marked}
+                    onChange={(ids) => changeRole(role, ids)}
+                  />
+                </Section>
+              )}
+              {/* The performers of the songs go after the composers, as in the form. */}
+              {role === 'composer' && values !== null && values.performers.length > 0 && (
+                <Section label={t('items.songs.performers')} marks={filters.performers.length}>
+                  <ValueList
+                    label={t('items.songs.performers')}
+                    options={values.performers}
+                    marked={filters.performers}
+                    onChange={(ids) => change({ performers: ids })}
+                  />
+                </Section>
+              )}
+            </Fragment>
           );
         })}
 

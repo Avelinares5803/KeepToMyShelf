@@ -1748,6 +1748,31 @@ h1 {
   min-width: 12rem;
 }
 
+/* Openings and endings of an anime */
+.song-row {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.song-row__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.song-row__title {
+  flex: 1;
+  min-width: 12rem;
+}
+
+.song-row__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.4rem;
+}
+
 /* Trash */
 .trash-list {
   display: grid;

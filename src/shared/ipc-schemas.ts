@@ -60,6 +60,11 @@ const relationsSchema = z.partialRecord(
   z.array(entryRefSchema).max(5_000).readonly(),
 );
 const releaseSchema = z.object({ region: entryRefSchema.nullable(), date: partialDateSchema });
+const songSchema = z.object({
+  title: z.string().max(5_000),
+  performers: z.array(entryRefSchema).max(1_000).readonly(),
+});
+const songListSchema = z.array(songSchema).max(1_000).readonly();
 const itemDraftSchema = z.object({
   title: z.string().max(5_000),
   alternateTitles: z.array(z.string().max(5_000)).max(500).readonly(),
@@ -81,6 +86,7 @@ const itemDraftSchema = z.object({
   seasonTo: z.number().nullable(),
   relations: relationsSchema,
   releases: z.array(releaseSchema).max(1_000).readonly(),
+  songs: z.object({ opening: songListSchema, ending: songListSchema }),
 });
 
 // Library queries: zod checks the shape; core/filters checks fields, operators and values

@@ -29,6 +29,14 @@ export interface SeedItem {
   readonly digital?: boolean;
   /** Catalog values, created if they do not exist yet. */
   readonly entries?: readonly SeedEntry[];
+  /** Anime only: openings and endings, with performers created as people if needed. */
+  readonly songs?: readonly SeedSong[];
+}
+
+export interface SeedSong {
+  readonly type: 'opening' | 'ending';
+  readonly title: string;
+  readonly performers?: readonly string[];
 }
 
 export interface SeedEntry {
@@ -162,6 +170,16 @@ export function seedItems(dataDir: string, items: readonly SeedItem[]): void {
           item.releaseDate,
         );
       }
+      (item.songs ?? []).forEach((song, order) => {
+        const songId = db
+          .prepare('INSERT INTO item_song (item_id, type, title, sort_order) VALUES (?, ?, ?, ?)')
+          .run(id, song.type, song.title, order).lastInsertRowid;
+        (song.performers ?? []).forEach((name, position) => {
+          db.prepare(
+            'INSERT INTO item_song_performer (song_id, entry_id, sort_order) VALUES (?, ?, ?)',
+          ).run(songId, entryId({ role: '', catalog: 'person', name }), position);
+        });
+      });
       if (item.seasons !== undefined) {
         db.prepare('INSERT INTO series_details (item_id, seasons_count) VALUES (?, ?)').run(
           id,

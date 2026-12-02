@@ -27,6 +27,7 @@ import { parseStoredUsageDate } from '../dates/usage-period';
 import { AppError, ValidationError } from '../errors';
 import { checkItemDraft, type ItemDraft, type ValidItemDraft } from '../items/item-draft';
 import type { EntryRef } from '../items/item-relations';
+import { NO_SONGS } from '../items/item-songs';
 
 /** What the profile already has, as far as an import is concerned. */
 export interface ExistingLibrary {
@@ -269,7 +270,7 @@ export function toItemDraft(item: ExportedItem): ItemDraft {
     minutesPlayed: item.minutesPlayed,
     seasonsCount: item.seasonsCount,
     episodesCount: item.episodesCount,
-    // The export does not carry the fields of the anime yet (version 2.0-B2).
+    // The export does not carry the fields nor the songs of the anime yet (version 2.0-B2).
     releaseFormat: null,
     seasonFrom: null,
     seasonTo: null,
@@ -280,6 +281,7 @@ export function toItemDraft(item: ExportedItem): ItemDraft {
       region: region === null ? null : named(region),
       date: parseIsoPartialDate(date),
     })),
+    songs: NO_SONGS,
   };
 }
 

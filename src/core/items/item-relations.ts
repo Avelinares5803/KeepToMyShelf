@@ -36,6 +36,15 @@ const sameRef = (a: EntryRef, b: EntryRef) =>
     ? b.kind === 'existing' && a.id === b.id
     : b.kind === 'new' && a.name === b.name;
 
+/** Cleans a list of references and drops the repeated ones, keeping the first. */
+export function uniqueRefs(refs: readonly EntryRef[]): EntryRef[] {
+  const unique: EntryRef[] = [];
+  for (const ref of refs.map(cleanRef)) {
+    if (!unique.some((other) => sameRef(other, ref))) unique.push(ref);
+  }
+  return unique;
+}
+
 /**
  * Validates the relations of an item of `kind`: every role must apply to the kind, and
  * repeated values in a role are dropped, keeping the first one.
@@ -48,10 +57,7 @@ export function validateRelations(kind: ItemKind, raw: ItemRelationsDraft): Item
     if (!allowed.includes(role)) {
       throw new ValidationError('item.role_not_allowed', `"${role}" does not apply to ${kind}`);
     }
-    const unique: EntryRef[] = [];
-    for (const ref of refs.map(cleanRef)) {
-      if (!unique.some((other) => sameRef(other, ref))) unique.push(ref);
-    }
+    const unique = uniqueRefs(refs);
     if (unique.length > RELATION_LIMITS.valuesPerRole) {
       throw new ValidationError('item.too_many_values', `Too many values for "${role}"`);
     }

@@ -179,13 +179,15 @@ function Condition({
         return t('items.rating.label');
       case 'collection':
         return t('collections.title');
+      case 'performer':
+        return t('items.songs.performers');
       default:
         return t(`items.fields.${field}`);
     }
   };
 
   const valueOptions = (
-    from: Exclude<FilterSource, { type: 'number' | 'role' | 'collection' }>,
+    from: Exclude<FilterSource, { type: 'number' | 'role' | 'collection' | 'performer' }>,
   ): ValueOption[] => {
     switch (from.type) {
       case 'choice':
@@ -281,14 +283,16 @@ function Condition({
         />
       )}
 
-      {(source?.type === 'role' || source?.type === 'collection') &&
+      {(source?.type === 'role' || source?.type === 'collection' || source?.type === 'performer') &&
         condition.operator !== 'isEmpty' && (
           <ValueCombobox
             label={t('library.advanced.value')}
             values={
               source.type === 'role'
                 ? (values?.roles[source.role] ?? [])
-                : (values?.collections ?? [])
+                : source.type === 'performer'
+                  ? (values?.performers ?? [])
+                  : (values?.collections ?? [])
             }
             value={typeof condition.value === 'number' ? condition.value : null}
             onChange={(chosen) => onChange(setValue(root, condition.id, chosen))}
@@ -299,6 +303,7 @@ function Condition({
         source.type !== 'number' &&
         source.type !== 'role' &&
         source.type !== 'collection' &&
+        source.type !== 'performer' &&
         condition.operator !== 'isEmpty' && (
           <select
             className="advanced-filters__value"

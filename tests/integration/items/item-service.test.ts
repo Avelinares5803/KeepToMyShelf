@@ -170,6 +170,127 @@ describe('ItemService', () => {
     });
   });
 
+  describe('songs', () => {
+    const person = (name: string) =>
+      fx.catalogs.create(token, 'person', { name, aliases: [], scope: null });
+    const songs = (
+      opening: ItemDraft['songs']['opening'],
+      ending: ItemDraft['songs']['ending'],
+    ) => ({
+      songs: { opening, ending },
+    });
+
+    it('stores the openings and endings of an anime in order, with their performers', () => {
+      const lisa = person('LiSA');
+      const anime = create(
+        'anime',
+        songs(
+          [
+            {
+              title: 'Gurenge',
+              performers: [
+                { kind: 'existing', id: lisa.id },
+                { kind: 'new', name: 'Kayoko Fukui' },
+              ],
+            },
+            { title: 'Homura', performers: [{ kind: 'existing', id: lisa.id }] },
+          ],
+          [{ title: 'From the Edge', performers: [] }],
+        ),
+      );
+
+      const read = fx.items.get(token, anime.id);
+      expect(read).toEqual(anime);
+      expect(read.songs).toEqual({
+        opening: [
+          {
+            title: 'Gurenge',
+            performers: [
+              { id: lisa.id, name: 'LiSA' },
+              { id: expect.any(Number), name: 'Kayoko Fukui' },
+            ],
+          },
+          { title: 'Homura', performers: [{ id: lisa.id, name: 'LiSA' }] },
+        ],
+        ending: [{ title: 'From the Edge', performers: [] }],
+      });
+      // A new performer is a person.
+      expect(fx.catalogs.list(token, 'person').map((entry) => entry.name)).toContain(
+        'Kayoko Fukui',
+      );
+    });
+
+    it('keeps the order of the performers chosen, not their names', () => {
+      const anime = create(
+        'anime',
+        songs(
+          [
+            {
+              title: 'Dúo',
+              performers: [
+                { kind: 'new', name: 'Zeta' },
+                { kind: 'new', name: 'Alfa' },
+              ],
+            },
+          ],
+          [],
+        ),
+      );
+      expect(anime.songs.opening[0]!.performers.map((p) => p.name)).toEqual(['Zeta', 'Alfa']);
+    });
+
+    it('replaces the songs on update, and other items start without songs', () => {
+      const anime = create('anime', songs([{ title: 'Viejo', performers: [] }], []));
+      const updated = fx.items.update(
+        token,
+        anime.id,
+        draft(songs([], [{ title: 'Nuevo', performers: [{ kind: 'new', name: 'Aimer' }] }])),
+      );
+      expect(updated.songs).toEqual({
+        opening: [],
+        ending: [{ title: 'Nuevo', performers: [{ id: expect.any(Number), name: 'Aimer' }] }],
+      });
+      expect(create('movie').songs).toEqual({ opening: [], ending: [] });
+      const db = fx.sessions.require(token).db;
+      expect(db.prepare('SELECT COUNT(*) FROM item_song').pluck().get()).toBe(1);
+    });
+
+    it('rejects a performer who is not a person, and songs in other kinds', () => {
+      const studio = fx.catalogs.create(token, 'company', {
+        name: 'MAPPA',
+        aliases: [],
+        scope: null,
+      });
+      expectCode(
+        () =>
+          create(
+            'anime',
+            songs([{ title: 'Op', performers: [{ kind: 'existing', id: studio.id }] }], []),
+          ),
+        ValidationError,
+        'item.wrong_catalog',
+      );
+      expectCode(
+        () => create('series', songs([{ title: 'Op', performers: [] }], [])),
+        ValidationError,
+        'item.songs_only_for_anime',
+      );
+      expect(fx.items.list(token, 'anime')).toEqual([]);
+      expect(fx.items.list(token, 'series')).toEqual([]);
+    });
+
+    it('accepts the songs through the IPC input schema', () => {
+      const input = {
+        token,
+        kind: 'anime',
+        draft: draft(songs([{ title: 'Op', performers: [{ kind: 'new', name: 'LiSA' }] }], [])),
+      };
+      expect(ipcInputSchemas.createItem.safeParse(input).success).toBe(true);
+      const withoutSongs = { ...input, draft: { ...input.draft, songs: undefined } };
+      expect(ipcInputSchemas.createItem.safeParse(withoutSongs).success).toBe(false);
+    });
+  });
+
   describe('placeholder titles', () => {
     it('numbers untitled items per kind', () => {
       create('game');

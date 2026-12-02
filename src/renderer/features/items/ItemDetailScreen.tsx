@@ -4,6 +4,7 @@ import type { ItemRole } from '../../../core/catalogs/catalogs';
 import { formatPartialDate, localDayOf } from '../../../core/dates/format-date';
 import { describeUsagePeriod, type UsageDate } from '../../../core/dates/usage-period';
 import { formatDuration } from '../../../core/items/duration';
+import type { SongType } from '../../../core/items/item-songs';
 import { toOwnershipFormat } from '../../../core/items/ownership';
 import type { Language } from '../../../shared/settings';
 import type { ItemDetails } from '../../../shared/items';
@@ -26,7 +27,7 @@ import {
   releasesLabel,
   replayLabel,
   roleLabel,
-  sheetRoles,
+  sheetFields,
   statusLabel,
 } from './labels';
 import { StarRating } from './StarRating';
@@ -144,6 +145,32 @@ function ItemDetail({
     return (
       <Row key={role} label={roleLabel(t, kind, role)}>
         {entries.map((entry) => entry.name).join(', ')}
+      </Row>
+    );
+  };
+
+  // "Opening 1: Gurenge — LiSA"; without performers, only the title.
+  const songsRow = (type: SongType) => {
+    const songs = item.songs[type];
+    if (songs.length === 0) return null;
+    return (
+      <Row key={type} label={t(`items.songs.${type}`)}>
+        <ul className="plain-list">
+          {songs.map((song, index) => (
+            <li key={index}>
+              {t(
+                song.performers.length === 0
+                  ? 'items.songs.shown.title'
+                  : 'items.songs.shown.withPerformers',
+                {
+                  name: t(`items.songs.row.${type}`, { number: index + 1 }),
+                  title: song.title,
+                  performers: song.performers.map((performer) => performer.name).join(', '),
+                },
+              )}
+            </li>
+          ))}
+        </ul>
       </Row>
     );
   };
@@ -295,7 +322,9 @@ function ItemDetail({
           {(kind === 'series' || kind === 'anime') && item.episodesCount !== null && (
             <Row label={t('items.fields.episodes')}>{item.episodesCount}</Row>
           )}
-          {sheetRoles(kind).map(relationRow)}
+          {sheetFields(kind).map((field) =>
+            field.type === 'role' ? relationRow(field.role) : songsRow(field.songType),
+          )}
           {item.releases.length > 0 && (
             <Row label={releasesLabel(t, kind)}>
               <ul className="plain-list">

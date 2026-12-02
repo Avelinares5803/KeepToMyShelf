@@ -1,7 +1,7 @@
 # ADR 0004: Catálogos y relaciones
 
-- **Estado:** aceptada e implementada (F5-A a F5-E; fusión de valores en la v1.2-B y copia entre perfiles en la v1.2-C)
-- **Fecha:** 2026-10-26 (países de origen añadidos el 2026-10-30)
+- **Estado:** aceptada e implementada (F5-A a F5-E; fusión de valores en la v1.2-B, copia entre perfiles en la v1.2-C e intérpretes de canciones en la v2.0-B1b)
+- **Fecha:** 2026-10-26 (países de origen añadidos el 2026-10-30; intérpretes, el 2026-12-02)
 
 ## Contexto
 
@@ -49,9 +49,9 @@ Los **países de origen** tienen su propio catálogo, separado de las regiones: 
 ### Reglas de integridad
 
 - **Renombrar** un valor lo cambia en todos los elementos, porque las relaciones apuntan al identificador. Un nombre que ya existe exactamente en el catálogo se rechaza (`catalog.duplicate_name`). Los duplicados se pueden [fusionar](#fusionar-valores-v12-b).
-- **Eliminar** un valor lo quita de sus elementos, sin tocar los elementos. Las fechas de una región eliminada se conservan sin región (`ON DELETE SET NULL`).
+- **Eliminar** un valor lo quita de sus elementos, sin tocar los elementos. Las fechas de una región eliminada se conservan sin región (`ON DELETE SET NULL`), y las canciones de una persona eliminada se conservan sin ese intérprete.
 - El número de usos de cada valor incluye los elementos de la papelera.
-- «Eliminar valores sin uso» respeta las regiones usadas por fechas de lanzamiento.
+- «Eliminar valores sin uso» respeta las regiones usadas por fechas de lanzamiento y las personas que interpretan alguna canción.
 - Sin límites de cantidad. Topes de cordura: 200 caracteres por nombre y 50 alias por valor.
 
 ### Listas iniciales
@@ -82,6 +82,18 @@ Los **países de origen** tienen su propio catálogo, separado de las regiones: 
 - **Ámbito:** si difiere, pasa a `NULL` (ambos), para que ningún elemento quede con un género que no es de su tipo.
 
 Las sugerencias (`findDuplicates`, en `core/catalogs/merge.ts`) se calculan en la interfaz con la lista ya cargada y solo abren la confirmación: nunca se fusiona nada solo. Las listas iniciales no producen ninguna.
+
+### Intérpretes de canciones (v2.0-B1b)
+
+Los openings y endings del anime (`item_song`, migración 0007) tienen intérpretes del catálogo «Personas» en `item_song_performer`, con su orden. Es el primer uso de un valor de catálogo fuera de `item_entry` y de `item_release`, así que lo que recorre los usos de un valor tiene en cuenta esta tabla:
+
+- **Guardar:** los intérpretes se resuelven como cualquier referencia (un valor existente o un nombre nuevo, que se crea como persona). Un valor de otro catálogo se rechaza (`item.wrong_catalog`); la base de datos no lo comprueba, igual que con los papeles.
+- **Usos:** una canción cuenta como uso de la persona en el elemento de la canción (en el anime), una sola vez por elemento aunque cante varias canciones o tenga también un papel.
+- **Eliminar:** `ON DELETE CASCADE` quita al intérprete de la canción, que se conserva.
+- **«Eliminar valores sin uso»:** no borra a quien solo interpreta canciones.
+- **Fusionar:** `UPDATE OR IGNORE item_song_performer` pasa los intérpretes al valor conservado. Si la canción ya lo tenía, se queda una vez, en la posición del conservado, como con los papeles.
+- **Filtro «Intérpretes»** (solo en el anime): un tipo de origen propio, `performer`, en `filter-fields.ts`, porque no es un papel de `item_entry`. Encuentra los animes en los que la persona canta alguna canción.
+- **Exportar e importar** las canciones llega en la v2.0-B2.
 
 ### Copiar de otro perfil (v1.2-C)
 

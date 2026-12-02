@@ -317,6 +317,27 @@
       "row": "Date {{number}}",
       "region": "Region",
       "remove": "Remove date {{number}}"
+    },
+    "songs": {
+      "opening": "Openings",
+      "ending": "Endings",
+      "row": {
+        "opening": "Opening {{number}}",
+        "ending": "Ending {{number}}"
+      },
+      "add": {
+        "opening": "Add opening",
+        "ending": "Add ending"
+      },
+      "title": "Title",
+      "performers": "Performers",
+      "moveEarlier": "Move {{name}} up",
+      "moveLater": "Move {{name}} down",
+      "remove": "Remove {{name}}",
+      "shown": {
+        "title": "{{name}}: {{title}}",
+        "withPerformers": "{{name}}: {{title}} — {{performers}}"
+      }
     }
   },
   "unsaved": {
@@ -926,6 +947,12 @@
       "invalid_season": "The season must be a whole number of 1 or more.",
       "season_from_missing": "Enter the first season.",
       "season_range_reversed": "The last season cannot be before the first one.",
+      "songs_only_for_anime": "Only anime has openings and endings.",
+      "song_title_missing": "Enter the title of the song.",
+      "song_title_invalid_characters": "The title of the song has characters that are not allowed.",
+      "song_title_too_long": "The title of the song cannot be longer than 300 characters.",
+      "too_many_songs": "You cannot add more than 200 songs to one list.",
+      "too_many_performers": "You cannot add more than 100 performers to one song.",
       "invalid_count": "It must be a whole number of 0 or more.",
       "not_found": "That item no longer exists.",
       "no_cover": "That item no longer has a cover.",

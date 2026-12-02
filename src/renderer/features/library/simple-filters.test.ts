@@ -16,7 +16,8 @@ import {
 const valuesOf = (
   roles: ItemFilterValues['roles'],
   collections: ItemFilterValues['collections'] = [],
-): ItemFilterValues => ({ roles, ranges: {}, collections });
+  performers: ItemFilterValues['performers'] = [],
+): ItemFilterValues => ({ roles, ranges: {}, collections, performers });
 const filters = (change: Partial<SimpleFilters>): SimpleFilters => ({
   ...NO_SIMPLE_FILTERS,
   ...change,
@@ -143,6 +144,7 @@ describe('toFilterTree', () => {
       maxRating: 10,
       unrated: true,
       roles: { genre: [1], owned_on: [2] },
+      performers: [],
       ranges: {
         releaseYear: { from: '1990', to: '2000' },
         finishedYear: { from: '2020', to: '2025' },
@@ -159,6 +161,7 @@ describe('toFilterTree', () => {
         releaseFormat: ['tv', 'ova'],
         noReleaseFormat: true,
         roles: { studio: [1], demographic: [2], source_work: [3] },
+        performers: [8, 9],
         ranges: { season: { from: '2', to: '2' } },
       }),
     );
@@ -173,6 +176,7 @@ describe('toFilterTree', () => {
         or(is('studio', 1)),
         or(is('demographic', 2)),
         or(is('source_work', 3)),
+        or(is('performer', 8), is('performer', 9)),
         and(
           { type: 'condition', field: 'season', operator: 'gte', value: 2 },
           { type: 'condition', field: 'season', operator: 'lte', value: 2 },
@@ -219,10 +223,11 @@ describe('countMarks', () => {
         maxRating: 10,
         unrated: true,
         roles: { genre: [1, 2], tag: [3] },
+        performers: [6],
         ranges: { releaseYear: { from: '1990', to: '1999' }, hoursPlayed: { from: 'x', to: '' } },
         collections: [4, 5],
       }),
-    ).toBe(17);
+    ).toBe(18);
   });
 });
 
@@ -249,6 +254,16 @@ describe('withoutMissingValues', () => {
     expect(withoutMissingValues(current, valuesOf({ genre: [genre(1)] }, [collection(5)]))).toEqual(
       filters({ roles: { genre: [1] }, collections: [5] }),
     );
+  });
+
+  it('takes out people who no longer perform any song of the library', () => {
+    const person = (id: number) => ({ id, name: `Persona ${id}`, aliases: [] });
+    const current = filters({ performers: [6, 7] });
+    expect(withoutMissingValues(current, valuesOf({}, [], [person(7)]))).toEqual(
+      filters({ performers: [7] }),
+    );
+    const kept = filters({ performers: [7] });
+    expect(withoutMissingValues(kept, valuesOf({}, [], [person(7)]))).toBe(kept);
   });
 
   it('returns the same object when nothing is missing', () => {

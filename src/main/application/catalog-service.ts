@@ -39,14 +39,17 @@ export interface CatalogEntryInput {
   readonly scope: GenreScope | null;
 }
 
-// Items that use each value, by kind. A value can be used through item_entry (any catalog)
-// or as the region of a release date. Items in the trash are counted too. The kinds are
-// constants of the code, never user input, so they can be written into the SQL.
+// Items that use each value, by kind. A value can be used through item_entry (any catalog),
+// as the region of a release date or as the performer of a song (people). Items in the trash
+// are counted too. The kinds are constants of the code, never user input, so they can be
+// written into the SQL.
 const USAGE_QUERY = `
   WITH usage AS (
     SELECT entry_id, item_id FROM item_entry
     UNION
     SELECT region_id, item_id FROM item_release WHERE region_id IS NOT NULL
+    UNION
+    SELECT p.entry_id, s.item_id FROM item_song_performer p JOIN item_song s ON s.id = p.song_id
   )
   SELECT e.id, e.catalog, e.name, e.scope,
          COUNT(DISTINCT i.id) AS total,
@@ -143,7 +146,8 @@ export class CatalogService {
 
   /**
    * Deletes a value. It disappears from the items that used it (the items are kept); release
-   * dates of a deleted region are kept without a region.
+   * dates of a deleted region are kept without a region, and songs of a deleted person are
+   * kept without that performer.
    */
   delete(token: string, id: number): void {
     const db = this.db(token);
@@ -152,7 +156,7 @@ export class CatalogService {
   }
 
   /**
-   * Merges `sourceId` into `targetId`, of the same catalog: its items, release dates and names
+   * Merges `sourceId` into `targetId`, of the same catalog: its items, release dates, songs and names
    * pass to the kept value, and it disappears. All or nothing.
    */
   merge(token: string, sourceId: number, targetId: number): CatalogEntrySummary {
@@ -174,6 +178,11 @@ export class CatalogService {
       // An item with both values in a role keeps the link, and the position, of the target:
       // the link that cannot move is deleted with the source.
       db.prepare('UPDATE OR IGNORE item_entry SET entry_id = ? WHERE entry_id = ?').run(
+        targetId,
+        sourceId,
+      );
+      // The same for the performers of a song.
+      db.prepare('UPDATE OR IGNORE item_song_performer SET entry_id = ? WHERE entry_id = ?').run(
         targetId,
         sourceId,
       );
@@ -209,7 +218,8 @@ export class CatalogService {
         `DELETE FROM catalog_entry
          WHERE catalog = ?
            AND id NOT IN (SELECT entry_id FROM item_entry)
-           AND id NOT IN (SELECT region_id FROM item_release WHERE region_id IS NOT NULL)`,
+           AND id NOT IN (SELECT region_id FROM item_release WHERE region_id IS NOT NULL)
+           AND id NOT IN (SELECT entry_id FROM item_song_performer)`,
       )
       .run(catalog).changes;
   }

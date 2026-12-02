@@ -58,6 +58,7 @@ const details: ItemDetails = {
     { region: { id: 20, name: 'Japón' }, date: { year: 1995, month: 3, day: 11 } },
     { region: null, date: { year: 1995 } },
   ],
+  songs: { opening: [], ending: [] },
   createdAt: '2026-10-25T10:00:00.000Z',
   updatedAt: '2026-10-25T10:00:00.000Z',
   deletedAt: null,
@@ -294,6 +295,81 @@ describe('item form', () => {
         () => toItemDraft('game', form({ releases: [{ ...EMPTY_RELEASE_FIELDS, month: '3' }] })),
         'date.invalid_year',
       );
+    });
+  });
+
+  describe('songs', () => {
+    const lisa = { kind: 'existing', id: 30, name: 'LiSA' } as const;
+    const anime: ItemDetails = {
+      ...details,
+      kind: 'anime',
+      minutesPlayed: null,
+      relations: {},
+      songs: {
+        opening: [
+          { title: 'Gurenge', performers: [{ id: 30, name: 'LiSA' }] },
+          { title: 'Instrumental', performers: [] },
+        ],
+        ending: [{ title: 'From the Edge', performers: [{ id: 31, name: 'FictionJunction' }] }],
+      },
+    };
+
+    it('round-trips the openings and endings of an anime, in order', () => {
+      const state = toFormState(anime);
+      expect(state.songs.opening).toEqual([
+        { title: 'Gurenge', performers: [lisa] },
+        { title: 'Instrumental', performers: [] },
+      ]);
+      expect(toItemDraft('anime', state).songs).toEqual({
+        opening: [
+          { title: 'Gurenge', performers: [{ kind: 'existing', id: 30 }] },
+          { title: 'Instrumental', performers: [] },
+        ],
+        ending: [{ title: 'From the Edge', performers: [{ kind: 'existing', id: 31 }] }],
+      });
+    });
+
+    it('keeps the songs when only the favorite mark changes', () => {
+      const draft = toItemDraft('anime', { ...toFormState(anime), isFavorite: true });
+      expect(draft.songs.opening).toHaveLength(2);
+      expect(draft.songs.ending).toHaveLength(1);
+    });
+
+    it('ignores empty rows, and asks for the title of a row with performers', () => {
+      const check = checkItemForm(
+        'anime',
+        form({
+          songs: {
+            opening: [
+              { title: '  ', performers: [] },
+              { title: 'Gurenge', performers: [] },
+              { title: ' ', performers: [lisa] },
+            ],
+            ending: [],
+          },
+        }),
+      );
+      expect(check.draft).toBeNull();
+      // The third row is the second song of the draft: the error goes to the row.
+      expect(check.fieldErrors.map(({ field, code }) => ({ field, code }))).toEqual([
+        { field: 'songs.opening.2.title', code: 'item.song_title_missing' },
+      ]);
+
+      const valid = toItemDraft(
+        'anime',
+        form({
+          songs: {
+            opening: [{ title: '', performers: [] }],
+            ending: [{ title: 'Fin', performers: [] }],
+          },
+        }),
+      );
+      expect(valid.songs).toEqual({ opening: [], ending: [{ title: 'Fin', performers: [] }] });
+    });
+
+    it('leaves out the songs of other kinds', () => {
+      const withSongs = form({ songs: { opening: [{ title: 'Op', performers: [] }], ending: [] } });
+      expect(toItemDraft('series', withSongs).songs).toEqual({ opening: [], ending: [] });
     });
   });
 

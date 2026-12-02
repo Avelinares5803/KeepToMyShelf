@@ -60,7 +60,9 @@ export type FilterSource =
   /** A whole number, which may be missing. */
   | { readonly type: 'number'; readonly measure: NumberMeasure }
   /** The collections the item is in. The value is the collection's id. */
-  | { readonly type: 'collection' };
+  | { readonly type: 'collection' }
+  /** The people who perform any of the item's songs. The value is the person's entry id. */
+  | { readonly type: 'performer' };
 
 export interface FilterField {
   readonly id: string;
@@ -76,6 +78,7 @@ const SOURCE_OPERATORS: Record<FilterSource['type'], readonly FilterOperator[]> 
   rating: ['gte', 'lte', 'isEmpty'],
   number: ['gte', 'lte', 'isEmpty'],
   collection: ['is', 'isNot'],
+  performer: ['is', 'isNot'],
 };
 
 const roleField = (role: ItemRole): FilterField => ({
@@ -113,6 +116,8 @@ export const FILTER_FIELDS: readonly FilterField[] = [
   },
   { id: 'season', kinds: ['anime'], source: { type: 'number', measure: 'season' } },
   ...ITEM_ROLES.map(roleField),
+  // Only anime has songs.
+  { id: 'performer', kinds: ['anime'], source: { type: 'performer' } },
   { id: 'collection', kinds: ITEM_KINDS, source: { type: 'collection' } },
 ];
 
@@ -138,6 +143,7 @@ export function isValidFilterValue(
   switch (source.type) {
     case 'role':
     case 'collection':
+    case 'performer':
       return typeof value === 'number' && Number.isInteger(value) && value > 0;
     case 'choice':
       return operator === 'isEmpty'

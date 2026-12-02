@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next';
 import type { ItemRole } from '../../../core/catalogs/catalogs';
 import type { NumberMeasure } from '../../../core/filters/filter-fields';
 import type { ItemStatus } from '../../../core/items/item-draft';
+import type { SongType } from '../../../core/items/item-songs';
 import type { ItemKind } from '../../../shared/content';
 
 /**
@@ -64,23 +65,42 @@ const SCREEN_SHEET: readonly ItemRole[] = [
   'origin_country',
 ];
 
-/** Roles of the "Details" section of each kind, in the order the form and detail view show. */
-const SHEET_ROLES: Readonly<Record<ItemKind, readonly ItemRole[]>> = {
-  game: ['released_on', 'genre', 'publisher', 'developer', 'composer', 'origin_country'],
-  movie: SCREEN_SHEET,
-  series: SCREEN_SHEET,
+/** A field of the "Details" section made of catalog values: a role or a list of songs. */
+export type SheetField =
+  | { readonly type: 'role'; readonly role: ItemRole }
+  | { readonly type: 'songs'; readonly songType: SongType };
+
+const roles = (list: readonly ItemRole[]): SheetField[] =>
+  list.map((role) => ({ type: 'role', role }));
+
+/**
+ * Fields of the "Details" section of each kind made of catalog values, in the order the form
+ * and the detail view show them.
+ */
+const SHEET_FIELDS: Readonly<Record<ItemKind, readonly SheetField[]>> = {
+  game: roles(['released_on', 'genre', 'publisher', 'developer', 'composer', 'origin_country']),
+  movie: roles(SCREEN_SHEET),
+  series: roles(SCREEN_SHEET),
   anime: [
-    'genre',
-    'demographic',
-    'source_work',
-    'original_creator',
-    'studio',
-    'producer',
-    'director',
-    'actor',
-    'composer',
-    'origin_country',
+    ...roles([
+      'genre',
+      'demographic',
+      'source_work',
+      'original_creator',
+      'studio',
+      'producer',
+      'director',
+      'actor',
+      'composer',
+    ]),
+    { type: 'songs', songType: 'opening' },
+    { type: 'songs', songType: 'ending' },
+    ...roles(['origin_country']),
   ],
 };
 
-export const sheetRoles = (kind: ItemKind): readonly ItemRole[] => SHEET_ROLES[kind];
+export const sheetFields = (kind: ItemKind): readonly SheetField[] => SHEET_FIELDS[kind];
+
+/** The roles among the fields of the "Details" section, in their order. */
+export const sheetRoles = (kind: ItemKind): readonly ItemRole[] =>
+  SHEET_FIELDS[kind].flatMap((field) => (field.type === 'role' ? [field.role] : []));

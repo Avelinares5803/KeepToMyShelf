@@ -2,6 +2,7 @@ import type { ItemRole } from '../core/catalogs/catalogs';
 import type { PartialDate } from '../core/dates/partial-date';
 import type { NumberMeasure } from '../core/filters/filter-fields';
 import type { ItemDraft, ItemStatus } from '../core/items/item-draft';
+import type { SongType } from '../core/items/item-songs';
 import type { ItemKind } from './content';
 
 /** What the library grid and the trash need to show an item. */
@@ -52,6 +53,14 @@ export interface ItemFilterValues {
   readonly ranges: Readonly<Partial<Record<NumberMeasure, ItemFilterRange>>>;
   /** The collections that have items of the library, by name; they have no aliases. */
   readonly collections: readonly ItemFilterValue[];
+  /** The people who perform the songs of the library's items, by name. */
+  readonly performers: readonly ItemFilterValue[];
+}
+
+/** An opening or ending as an item shows it, with the current names of its performers. */
+export interface ItemSong {
+  readonly title: string;
+  readonly performers: readonly EntryName[];
 }
 
 export interface ItemRelease {
@@ -63,7 +72,7 @@ export interface ItemRelease {
 /** Everything known about an item, for the detail view and the edit form. */
 export interface ItemDetails extends Omit<
   ItemDraft,
-  'title' | 'description' | 'notes' | 'relations' | 'releases'
+  'title' | 'description' | 'notes' | 'relations' | 'releases' | 'songs'
 > {
   readonly id: number;
   readonly kind: ItemKind;
@@ -74,6 +83,8 @@ export interface ItemDetails extends Omit<
   /** Values of each role in the chosen order; roles without values are left out. */
   readonly relations: Readonly<Partial<Record<ItemRole, readonly EntryName[]>>>;
   readonly releases: readonly ItemRelease[];
+  /** Anime only: its openings and endings, each list in the chosen order. */
+  readonly songs: Readonly<Record<SongType, readonly ItemSong[]>>;
   readonly createdAt: string;
   readonly updatedAt: string;
   readonly deletedAt: string | null;

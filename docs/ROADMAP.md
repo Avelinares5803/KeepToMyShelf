@@ -8,7 +8,7 @@ Este documento reúne **qué se quiere construir, qué está hecho y todo lo aco
 - La arquitectura, el desarrollo y las pruebas se explican en [ARCHITECTURE.es.md](ARCHITECTURE.es.md), [DEVELOPMENT.es.md](DEVELOPMENT.es.md) y [TESTING.es.md](TESTING.es.md).
 - La forma de trabajar con Claude Code está en [CLAUDE.md](../CLAUDE.md).
 
-**Última actualización:** 2026-12-03, con la publicación de la versión 2.0.0 (apartado 3.15).
+**Última actualización:** 2026-12-03, con el plan de la entrega del TFM (apartado 3.16).
 
 ---
 
@@ -52,6 +52,7 @@ Aplicación de escritorio **local, sin servidor y sin conexión obligatoria** pa
 | v1.3 Tus datos                 | Copias programadas, exportar e importar (JSON y CSV), estadísticas, versión 1.3.0                                                                     | ✅ Hecha (v1.3.0)                   |
 | v1.4 Moverse por la biblioteca | Desplegable con buscador en los filtros avanzados, barra de herramientas fija, filtros nuevos, estadísticas que llevan a la biblioteca, versión 1.4.0 | ✅ Hecha (v1.4.1)                   |
 | v2.0 Anime                     | El anime como cuarto tipo: migración que rehace `item`, el anime en toda la app y en los datos, versión 2.0.0                                         | ✅ Hecha (v2.0.0)                   |
+| Entrega del TFM                | README de la entrega, copia de demostración, presentación y vídeo (apartado 3.16)                                                                     | 🚧 En curso (planificada)           |
 
 Cada fase se divide en entregas pequeñas (F5-A, F5-B…), cada una con su rama y su PR. Desde la v1.0, las entregas se nombran por versión (v1.1-A, v1.1-B…).
 
@@ -446,7 +447,7 @@ El detalle técnico está en el [ADR 0010](adr/0010-distribution.md).
   - **La versión pasa a `1.0.0-rc.1`** para probar el workflow.
 - **F12-C: documentación y versión 1.0.0**, en dos entregas (acordado el 2026-11-17):
   - **F12-C1: documentación final.** ✅ Hecha. Acordado:
-    - **Los documentos públicos son bilingües, en archivos separados: el inglés es el principal** (`README.md`, `docs/ARCHITECTURE.md`…) y el español va en `*.es.md` (`README.es.md`, `docs/ARCHITECTURE.es.md`…). Cada uno empieza con el enlace «English | Español». Son: README, `ARCHITECTURE`, `DEVELOPMENT`, `TESTING`, `GIT-WORKFLOW` y `RELEASING`. **Al cambiar uno, se actualizan los dos.**
+    - **Los documentos públicos son bilingües, en archivos separados: el inglés es el principal** (`README.md`, `docs/ARCHITECTURE.md`…) y el español va en `*.es.md` (`README.es.md`, `docs/ARCHITECTURE.es.md`…). Cada uno empieza con el enlace «English | Español». Son: README, `ARCHITECTURE`, `DEVELOPMENT`, `TESTING`, `GIT-WORKFLOW` y `RELEASING`. **Al cambiar uno, se actualizan los dos.** **Excepción desde el 2026-12-03 (apartado 3.16): el README principal es el español** (`README.md`), y el inglés va en `README.en.md`, porque el proyecto se entrega como TFM en español.
     - **Siguen solo en español** el ROADMAP, los ADR, la especificación y `CLAUDE.md`, que son documentos de trabajo. `ARCHITECTURE` resume los ADR para quien lea en inglés. Los documentos en español enlazan a las versiones `*.es.md`.
     - **`CHANGELOG.md`, un solo archivo** con dos bloques por versión, «Español» y «English», en el orden de la plantilla del release, para copiarlos tal cual al borrador. La v1.0.0 resume las funciones por área, sin el historial de cada PR.
     - **El README es para usuarios:** funciones, descarga, SmartScreen, dónde están los datos, copias, actualizar y desinstalar. Lo técnico pasa a `DEVELOPMENT`. **Sin capturas de pantalla**, porque quedarían desfasadas con cada cambio de la interfaz.
@@ -754,6 +755,42 @@ El detalle técnico está en el [ADR 0010](adr/0010-distribution.md).
 - **Anotado para la PR de Dependabot #103** (seis actualizaciones de desarrollo, entre ellas Electron 45.4.1, creada sobre la 1.4.1): su CI falló solo en Windows, por límites de tiempo de 10 s en los `beforeEach` de `copy-catalogs.test.ts` (dos pruebas) y `settings-service.test.ts` (una). Es el mismo bloqueo del runner de Windows que se estudió en `fix/slow-ci-tests`, pero en archivos que no escriben copias en ZIP, así que el patrón no se limita a ellos. Antes del merge, `@dependabot rebase` y la prueba en local con el paquete y la prueba de humo. Si esos archivos vuelven a fallar, se les da un límite propio, como a `restore-service` e `import-service`.
 
 **Riesgos:** la migración rehace tres tablas a la vez (lo cubren la copia previa a migrar y su prueba). Entre la B1 y la B2, `main` tendrá el anime sin su exportación completa; no se publica nada hasta la C. Las E2E que recorren los tipos hay que adaptarlas.
+
+### 3.16 Entrega del TFM (planificada el 2026-12-03)
+
+**Objetivo:** entregar KeepToMyShelf como Trabajo de Fin de Máster. La fecha de entrega aún no se conoce. No cambia el código de la app: es documentación, datos de demostración y material de presentación.
+
+**Requisitos de la entrega y dónde se cumplen:**
+
+| Requisito                                                                               | Dónde                                                                                                                                                                  |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| README: descripción, stack, instalación y ejecución, estructura, funcionalidades, login | `README.md`, con las secciones «Entrega del TFM», «Stack tecnológico», «Instalación y ejecución», «Despliegue», «Acceso y datos de prueba» y «Estructura del proyecto» |
+| Código en un repositorio público de GitHub                                              | El repositorio ya es público, con licencia MIT                                                                                                                         |
+| Despliegue o publicación, con su URL en la documentación                                | GitHub Releases (`/releases/latest`). La app es local y sin servidor por diseño, así que se publica como descarga y no como web; el README lo explica                  |
+| Slides con URL pública, también en el directorio del código                             | Pendiente: el PDF irá en `docs/tfm/` y su enlace, en el README                                                                                                         |
+| Vídeo con la explicación y captura de pantalla, con URL pública                         | Pendiente: lo graba el responsable; su enlace irá en el README                                                                                                         |
+
+**Acordado el 2026-12-03:**
+
+- **El README principal pasa a ser el español** (`README.md`), y el inglés se renombra a `README.en.md`. Es una excepción a la regla de los documentos bilingües del apartado 3.9: los demás (`ARCHITECTURE`, `DEVELOPMENT`…) siguen con el inglés en `X.md` y el español en `X.es.md`.
+- **Sin login:** el README lo dice expresamente, para que la falta de usuario y contraseña no parezca un olvido.
+- **Sección «Desarrollo con IA»** en el README: declara que el proyecto se ha desarrollado con Claude Code, qué hace el responsable y qué hace el asistente, y remite a `CLAUDE.md`.
+- **Copia de seguridad de demostración** en `docs/tfm/`: un perfil de ejemplo en español con elementos de los cuatro tipos, colecciones y datos variados para que se vean los filtros y las estadísticas. Las portadas son imágenes generadas (color y título), no carátulas oficiales, para no subir imágenes con derechos al repositorio público. Se crea con los servicios reales de la app, en una carpeta temporal, con un script que no se sube, y se carga con «Restaurar copia de seguridad…» en la pantalla de perfiles.
+- **Material de trabajo fuera del repositorio**, en `Desktop\Master\TFM\` del responsable: el borrador de la presentación, la guía para grabar el vídeo y una explicación de las herramientas y librerías usadas.
+
+**Entregas, en este orden:**
+
+- **TFM-A: README y este plan** (`docs/tfm-readme`).
+- **TFM-B: copia de demostración** (`chore/tfm-demo-data`). Se comprueba restaurándola en la app real y con capturas; el README pasa a enlazarla.
+- **TFM-C: material de trabajo** (sin rama): borrador de la presentación, guía del vídeo y explicación del stack.
+- **TFM-D: enlaces finales** (`docs/tfm-links`): el PDF de las slides en `docs/tfm/` y los enlaces a las slides y al vídeo en el README.
+
+**Riesgos:**
+
+- **La app solo funciona en Windows.** Si quien corrige usa macOS o Linux, no podrá probarla; el vídeo y la copia de demostración lo compensan en parte. Compilar para Linux cambiaría los workflows y queda fuera.
+- **La app no está firmada:** SmartScreen avisa al instalarla. El README explica cómo continuar.
+- **El uso de IA** se ve en el historial; hay que comprobar que las normas del máster lo permiten y cómo pide declararlo.
+- **Las alertas de Dependabot** (solo de dependencias de desarrollo) se ven en la pestaña de seguridad del repositorio público. Conviene resolverlas o descartarlas con su motivo antes de entregar.
 
 ---
 

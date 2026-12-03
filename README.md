@@ -1,75 +1,179 @@
 # KeepToMyShelf
 
-**English** | [Español](README.es.md)
+**Español** | [English](README.en.md)
 
-A desktop app to organize your collection of **video games, movies, TV series and anime**: covers, ratings, progress, filters, collections and separate profiles. It works offline: everything stays on your computer, with no account and no internet connection.
+Aplicación de escritorio para organizar tu colección de **videojuegos, películas, series y anime**: portadas, valoraciones, seguimiento, filtros, colecciones y perfiles independientes. Funciona sin conexión: todo se queda en tu equipo, sin cuentas y sin internet.
 
-## Features
+Es el proyecto de mi Trabajo de Fin de Máster (TFM): una aplicación completa, publicada y mantenida, con su documentación, sus pruebas automáticas y su integración continua.
 
-- **Profiles:** each person gets their own library, catalogs, collections and preferences.
-- **Four libraries** (video games, movies, TV series and anime) shown as a shelf of covers, at the size you choose.
-- **Detailed records:** alternate titles, cover, image gallery, PDF documents (manuals, guides…), description, release dates by region, platforms, genres, series, companies, people and their roles (director, cast…), rating with half stars, status, start and end dates, hours played, seasons and episodes, format (physical or digital), favorite, tags and notes. Anime also has its release format (TV series, movie, OVA…), the seasons each entry covers, demographics, source work, animation studios, and openings and endings with their performers.
-- **Editable catalogs** of platforms, genres, companies, people, tags… They start with lists in your language and never leave broken references. Duplicate values can be merged, and catalogs copied from another profile.
-- **Search and filters:** search by title (ignoring case and accents), simple filters, advanced AND/OR filters, and sorting.
-- **Collections** that mix games, movies, series and anime.
-- **Images handled for you:** optimized copies (WebP), optionally keeping the original, thumbnails and no duplicates.
-- **Spanish and English**, light and dark theme, and backgrounds with adjustable blur and dimming.
-- **Backups:** save a profile to a `.zip` and restore it as a new profile or over the open one. Scheduled backups are saved on their own.
-- **Export and import:** take the data of the library out to JSON, or each kind to CSV for spreadsheets, and bring into a profile a library exported to JSON or the items of a CSV file.
-- **Trash:** deleted items can be restored.
+## Entrega del TFM
 
-## Download and install
+| Recurso                 | Acceso                                                                                                                               |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Código fuente (público) | [github.com/Avelinares5803/KeepToMyShelf](https://github.com/Avelinares5803/KeepToMyShelf)                                           |
+| Aplicación publicada    | [Última versión en GitHub Releases](https://github.com/Avelinares5803/KeepToMyShelf/releases/latest) (ver [Despliegue](#despliegue)) |
+| Datos de demostración   | Pendiente                                                                                                                            |
+| Presentación (slides)   | Pendiente                                                                                                                            |
+| Vídeo de la explicación | Pendiente                                                                                                                            |
+| Usuario y contraseña    | No hacen falta: la app no tiene login (ver [Acceso y datos de prueba](#acceso-y-datos-de-prueba))                                    |
 
-KeepToMyShelf runs on **Windows 10 and 11** (64-bit). Download it from the [Releases](https://github.com/Avelinares5803/KeepToMyShelf/releases) page. There are two options:
+## Funcionalidades
 
-| File                                   | When to choose it                                                                                                                                                        |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `KeepToMyShelf-Setup-<version>.exe`    | **Recommended.** Installs the app for your user, with no administrator rights, and adds shortcuts.                                                                       |
-| `KeepToMyShelf-Portable-<version>.zip` | No installation. Unzip it anywhere (a USB drive too) and open `KeepToMyShelf\KeepToMyShelf.exe`. Your data stays in the `KeepToMyShelf Data` folder, next to the `.exe`. |
+- **Perfiles:** cada persona tiene su propia biblioteca, sus catálogos, sus colecciones y sus preferencias.
+- **Cuatro bibliotecas** (videojuegos, películas, series y anime), que se muestran como una estantería de portadas del tamaño que elijas.
+- **Fichas completas:** títulos alternativos, portada, galería de imágenes, documentos PDF (manuales, guías…), descripción, fechas de lanzamiento por región, plataformas, géneros, sagas, empresas, personas y su papel (dirección, reparto…), valoración con medias estrellas, estado, fechas de inicio y fin, horas jugadas, temporadas y episodios, formato (físico o digital), favorito, etiquetas y notas. El anime tiene además su formato de emisión (serie de TV, película, OVA…), las temporadas que abarca cada entrada, demografías, obra original, estudios de animación, y openings y endings con sus intérpretes.
+- **Catálogos editables** de plataformas, géneros, empresas, personas, etiquetas… Empiezan con listas en tu idioma y nunca dejan referencias rotas. Se pueden fusionar los valores duplicados y copiar los catálogos de otro perfil.
+- **Búsqueda y filtros:** búsqueda por título (sin distinguir mayúsculas ni tildes), filtros simples, filtros avanzados con Y/O, y ordenación.
+- **Colecciones** que mezclan videojuegos, películas, series y anime.
+- **Estadísticas** de toda la biblioteca o de un tipo: estados, valoraciones, horas jugadas, terminados por año, géneros y plataformas. Al pulsar una fila se abre la biblioteca con esos elementos.
+- **Imágenes gestionadas por la app:** copias optimizadas (WebP), con la opción de conservar el original, miniaturas y sin duplicados.
+- **Español e inglés**, tema claro y oscuro, y fondos con desenfoque y atenuación ajustables.
+- **Copias de seguridad:** guarda un perfil en un `.zip` y restáuralo como perfil nuevo o sobre el perfil abierto. Las copias programadas se guardan solas.
+- **Exportar e importar:** saca los datos de la biblioteca a JSON, o cada tipo a CSV para hojas de cálculo, y trae a un perfil una biblioteca exportada en JSON o los elementos de un CSV.
+- **Papelera:** los elementos eliminados se pueden recuperar.
 
-**"Windows protected your PC":** the app is not digitally signed, so Windows SmartScreen may warn you. Click **More info → Run anyway**.
+## Stack tecnológico
 
-**Check the download (optional):** in PowerShell, `Get-FileHash .\<file>` must give the value listed in the release's `SHA256SUMS.txt`.
+| Área             | Tecnología (versión)                                                                              | Para qué se usa                                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Aplicación       | [Electron](https://www.electronjs.org/) 45                                                        | App de escritorio para Windows con tecnologías web: Chromium para la interfaz y Node.js para el disco                                 |
+| Lenguaje         | [TypeScript](https://www.typescriptlang.org/) 6                                                   | Todo el código, en modo estricto                                                                                                      |
+| Interfaz         | [React](https://react.dev/) 19                                                                    | Pantallas y componentes                                                                                                               |
+| Base de datos    | [SQLite](https://sqlite.org/) con [better-sqlite3](https://github.com/WiseLibs/better-sqlite3) 13 | Una base de datos local por perfil, en un solo archivo, sin servidor                                                                  |
+| Consultas        | [Kysely](https://kysely.dev/) 0.29                                                                | Consultas SQL con tipos, sobre todo para la búsqueda y los filtros combinables                                                        |
+| Validación       | [zod](https://zod.dev/) 4                                                                         | Comprobar los datos que llegan al proceso principal y los archivos que se importan                                                    |
+| Imágenes         | [sharp](https://sharp.pixelplumbing.com/) 0.35                                                    | Convertir a WebP, reducir el tamaño y generar miniaturas                                                                              |
+| Archivos zip     | [yazl](https://github.com/thejoshwolfe/yazl) y [yauzl](https://github.com/thejoshwolfe/yauzl) 3   | Crear y leer las copias de seguridad                                                                                                  |
+| Idiomas          | [i18next](https://www.i18next.com/) 27 y react-i18next 18                                         | Interfaz en español e inglés, con cambio de idioma al momento                                                                         |
+| Listas largas    | [TanStack Virtual](https://tanstack.com/virtual) 3                                                | Dibujar solo las filas visibles de la cuadrícula, para bibliotecas de miles de elementos                                              |
+| Compilación      | [electron-vite](https://electron-vite.org/) 6 y [Vite](https://vite.dev/) 8                       | Compilar las tres partes de la app y recargarla al cambiar el código                                                                  |
+| Pruebas          | [Vitest](https://vitest.dev/) 5 y [Playwright](https://playwright.dev/) 1.65                      | Pruebas unitarias y de integración; pruebas E2E sobre la app real y prueba del instalador                                             |
+| Calidad          | [ESLint](https://eslint.org/) 10, typescript-eslint y [Prettier](https://prettier.io/) 3          | Análisis del código y formato uniforme                                                                                                |
+| Empaquetado      | [electron-builder](https://www.electron.build/) 26                                                | Instalador para Windows (NSIS) y versión portable                                                                                     |
+| CI y publicación | [GitHub Actions](https://github.com/features/actions) y Dependabot                                | Comprobaciones del código en Windows y Linux en cada PR, publicación de versiones (solo para Windows) y actualización de dependencias |
 
-## Your data
+Las versiones exactas están en [package.json](package.json).
 
-| Version   | Where the data is                                     |
-| --------- | ----------------------------------------------------- |
-| Installed | `%APPDATA%\KeepToMyShelf` (paste it in File Explorer) |
-| Portable  | `KeepToMyShelf Data`, next to `KeepToMyShelf.exe`     |
+## Instalación y ejecución
 
-- **The files you add are copied** into that folder. Your originals are never modified, moved or deleted.
-- **Backups:** in **Settings → Backups**, "Create backup…" saves the open profile to a `.zip`. Keep it somewhere else (another disk, the cloud…). To restore it, use "Restore backup…" on the profile screen (as a new profile) or "Restore backup over this profile…" in Settings.
-- **Scheduled backups:** in **Settings → Backups**, each profile chooses never, every day, every week (by default) or every month. The app saves one in the background when you open the profile, if one is due and something has changed, and keeps the last 10 of each profile. They include the images and documents, so they can take up a lot of space, and they are deleted with the profile.
-- **Export:** **Settings → Export** saves the data of the library to a JSON file (with the trash) or the items of one kind to a CSV file (without it). It does not include images, documents or settings, so it does not replace a backup.
-- **Import:** in **Settings → Import**, "Import from JSON…" adds to the open profile a library exported from it or from another profile. It first shows what it will add and asks for confirmation. It only adds what is missing: items and collections that already exist are not changed. "Import from CSV…" adds the items of the chosen kind from a CSV file with the columns of the export (only "Title" is required). Errors are listed by row and column; rows whose title already exists are shown, and left out by default. A CSV file of movies or series can be imported as anime (without the "Seasons" column of series), to move to anime what was saved as a series. Files exported from version 2.0 cannot be imported into version 1.x.
-- **Automatic backups:** the app saves one before deleting a profile, restoring over one or importing into one (it keeps the last 10). It also backs up each database before updating its format.
-- **Uninstalling never deletes your data.** To remove it too, delete the folder above after uninstalling.
+### Para usar la app
 
-## Updating
+KeepToMyShelf funciona en **Windows 10 y 11** (64 bits); no hay versión para macOS ni para Linux. Descárgala en la página de [Releases](https://github.com/Avelinares5803/KeepToMyShelf/releases/latest). Hay dos opciones:
 
-- **Installed:** download and run the installer of the new version. Your data is kept.
-- **Portable:** unzip the new version and move the `KeepToMyShelf Data` folder from the old one into it, next to the new `.exe`.
+| Archivo                                | Cuándo elegirlo                                                                                                                                                                            |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `KeepToMyShelf-Setup-<versión>.exe`    | **Recomendado.** Instala la app para tu usuario, sin permisos de administrador, y crea los accesos directos.                                                                               |
+| `KeepToMyShelf-Portable-<versión>.zip` | Sin instalar. Descomprímela donde quieras (también en una memoria USB) y abre `KeepToMyShelf\KeepToMyShelf.exe`. Tus datos se guardan en la carpeta `KeepToMyShelf Data`, junto al `.exe`. |
 
-A new version may update the format of your data the first time it opens it, after saving a backup copy of each database. **An older version cannot open data that a newer one has updated**, so do not go back to an older version without a backup made with it.
+**«Windows protegió su PC»:** la aplicación no está firmada digitalmente, así que SmartScreen puede avisarte. Pulsa **Más información → Ejecutar de todas formas**.
 
-## Problems
+**Comprobar la descarga (opcional):** en PowerShell, `Get-FileHash .\<archivo>` debe dar el mismo valor que aparece en el `SHA256SUMS.txt` del release.
 
-- **The portable version says it cannot write to its folder:** move it to a folder you can write to, such as Documents or a USB drive (not `Program Files`).
-- **Something else:** open an [issue](https://github.com/Avelinares5803/KeepToMyShelf/issues) describing what you did and what happened.
+### Para ejecutarla desde el código
 
-## Development
+Requisitos: Windows 10 u 11, [Node.js](https://nodejs.org/) 24 o superior y Git. No hace falta compilar nada en C++: las dependencias nativas vienen precompiladas.
 
-KeepToMyShelf is built with Electron, TypeScript, React and SQLite. To work on it:
+```powershell
+git clone https://github.com/Avelinares5803/KeepToMyShelf.git
+cd KeepToMyShelf
+npm ci            # instala las dependencias exactas y descarga Electron
+npm run dev       # abre la app en modo desarrollo, con recarga al cambiar el código
+```
 
-- [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): setup, scripts, conventions and how to build the installer.
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the app is organized.
-- [docs/TESTING.md](docs/TESTING.md): testing strategy.
-- [docs/GIT-WORKFLOW.md](docs/GIT-WORKFLOW.md) and [docs/RELEASING.md](docs/RELEASING.md): branches, pull requests and releases.
-- [CHANGELOG.md](CHANGELOG.md): changes in each version.
+- **Desde el terminal de VS Code**, elimina antes la variable `ELECTRON_RUN_AS_NODE` (`Remove-Item Env:ELECTRON_RUN_AS_NODE`); si no, Electron arranca como Node.js y no abre la ventana.
+- `npm run dev` usa la carpeta de datos real. Para probar sin tocarla: `$env:KTMS_USER_DATA_DIR = "$env:TEMP\ktms-dev"`.
+- Otros comandos: `npm test` (pruebas unitarias y de integración), `npm run test:e2e` (pruebas E2E), `npm run lint`, `npm run typecheck` y `npm run package` (genera el instalador y el zip portable en `release/`).
 
-The project plan ([docs/ROADMAP.md](docs/ROADMAP.md)), the architecture decision records ([docs/adr/](docs/adr/)) and the original specification are written in Spanish.
+La guía completa está en [docs/DEVELOPMENT.es.md](docs/DEVELOPMENT.es.md).
 
-## License
+## Despliegue
+
+KeepToMyShelf es una **aplicación de escritorio local, sin servidor y sin cuentas**, por diseño: los datos de cada persona no salen de su equipo. Por eso no se despliega en una web, sino que **se publica como descarga** en [GitHub Releases](https://github.com/Avelinares5803/KeepToMyShelf/releases/latest).
+
+Cada versión se publica con un proceso automático ([RELEASING.es.md](docs/RELEASING.es.md)): al crear una etiqueta `vX.Y.Z`, un workflow de GitHub Actions pasa todas las pruebas, genera el instalador y el zip portable, **instala y prueba la app generada** (prueba de humo), calcula los `SHA256SUMS.txt` y deja un borrador del release que se revisa y se publica a mano. La versión actual es la **2.0.0**, y los cambios de cada versión están en el [CHANGELOG.md](CHANGELOG.md).
+
+## Acceso y datos de prueba
+
+**La app no tiene login, ni usuarios ni contraseñas.** Al abrirla por primera vez, se crea un perfil con el nombre que quieras; cada perfil es una biblioteca independiente en el mismo equipo.
+
+## Estructura del proyecto
+
+```text
+KeepToMyShelf/
+├── src/
+│   ├── core/              Reglas de negocio puras (fechas, textos, filtros, importación…), sin Electron ni Node.js
+│   ├── shared/            Contrato IPC entre la interfaz y el proceso principal, sus esquemas zod y los tipos comunes
+│   ├── main/              Proceso principal de Electron (Node.js): la única parte que toca el disco
+│   │   ├── application/   Servicios: perfiles, elementos, catálogos, colecciones, multimedia, copias, estadísticas…
+│   │   ├── infrastructure/ SQLite y sus migraciones, archivos, imágenes, copias en zip, rutas de datos
+│   │   └── ipc/           Handlers finos: validan la entrada y llaman a un servicio
+│   ├── preload/           Puente mínimo entre la interfaz y el proceso principal (window.api)
+│   └── renderer/          Interfaz React
+│       ├── features/      Una carpeta por área: biblioteca, fichas, catálogos, colecciones, estadísticas…
+│       ├── components/    Componentes comunes (diálogos, selectores…)
+│       └── i18n/          Traducciones (es.json y en.json)
+├── tests/
+│   ├── unit/              Pruebas unitarias (Vitest)
+│   ├── integration/       Servicios y bases de datos reales en carpetas temporales (Vitest)
+│   ├── e2e/               La app real, manejada como un usuario (Playwright)
+│   └── smoke/             Prueba del instalador y de la versión portable
+├── docs/                  Arquitectura, desarrollo, pruebas, flujo de Git, publicación, hoja de ruta, ADR y especificación
+├── scripts/               Empaquetado portable, icono y prueba de humo
+├── build/                 Icono de la app
+└── .github/               Workflows de CI y de publicación, Dependabot y plantilla del release
+```
+
+La organización en capas, el arranque y la comunicación entre procesos se explican en [docs/ARCHITECTURE.es.md](docs/ARCHITECTURE.es.md).
+
+## Calidad y pruebas
+
+- **Pruebas automáticas:** más de 1.300 pruebas unitarias y de integración y más de 150 pruebas E2E sobre la app real. Cada migración de la base de datos tiene su prueba con datos de la versión anterior.
+- **Integración continua:** cada pull request pasa el formato, el análisis del código, los tipos, las pruebas y la compilación en Windows y en Linux, más las E2E y el empaquetado en Windows. `main` está protegida y solo acepta cambios con todo en verde. Las comprobaciones en Linux vigilan que el código no dependa de Windows sin darse cuenta, pero **la app solo se publica y se prueba en Windows**.
+- La estrategia de pruebas está en [docs/TESTING.es.md](docs/TESTING.es.md).
+
+## Tus datos
+
+| Versión   | Dónde están los datos                                           |
+| --------- | --------------------------------------------------------------- |
+| Instalada | `%APPDATA%\KeepToMyShelf` (pégalo en el Explorador de archivos) |
+| Portable  | `KeepToMyShelf Data`, junto a `KeepToMyShelf.exe`               |
+
+- **Los archivos que añades se copian** a esa carpeta. Tus originales nunca se modifican, se mueven ni se borran.
+- **Copias de seguridad:** en **Ajustes → Copias de seguridad**, «Crear copia de seguridad…» guarda el perfil abierto en un `.zip`. Guárdala en otro sitio (otro disco, la nube…). Para recuperarla, usa «Restaurar copia de seguridad…» en la pantalla de perfiles (como perfil nuevo) o «Restaurar copia sobre este perfil…» en Ajustes.
+- **Copias programadas:** en **Ajustes → Copias de seguridad**, cada perfil elige nunca, cada día, cada semana (por defecto) o cada mes. La app guarda una en segundo plano al abrir el perfil, si toca y hay cambios, y conserva las 10 últimas de cada perfil. Incluyen las imágenes y los documentos, así que pueden ocupar mucho espacio, y se eliminan con el perfil.
+- **Exportar:** en **Ajustes → Exportar**, se guardan los datos de la biblioteca en un JSON (con la papelera) o los elementos de un tipo en un CSV (sin ella). No incluye imágenes, documentos ni ajustes, así que no sustituye a una copia de seguridad.
+- **Importar:** en **Ajustes → Importar**, «Importar desde JSON…» añade al perfil abierto una biblioteca exportada, de ese perfil o de otro. Antes muestra qué añadirá y pide confirmación. Solo añade lo que falta: los elementos y las colecciones que ya existen no se modifican. «Importar desde CSV…» añade los elementos del tipo elegido desde un CSV con las columnas de la exportación (solo «Título» es obligatoria). Si hay errores, se indican por fila y columna; las filas cuyo título ya existe se muestran, y por defecto se omiten. Un CSV de películas o de series se puede importar como anime (sin la columna «Temporadas» de las series), para pasar al anime lo que estaba guardado como serie. Los archivos exportados con la versión 2.0 no se pueden importar en la 1.x.
+- **Copias automáticas:** la app guarda una antes de eliminar un perfil, de restaurar una copia sobre él y de importar en él (conserva las 10 últimas). También copia cada base de datos antes de actualizar su formato.
+- **Desinstalar nunca borra tus datos.** Si quieres borrarlos también, elimina la carpeta de arriba después de desinstalar.
+
+## Actualizar
+
+- **Instalada:** descarga y ejecuta el instalador de la versión nueva. Tus datos se conservan.
+- **Portable:** descomprime la versión nueva y mueve a ella la carpeta `KeepToMyShelf Data` de la antigua, junto al `.exe` nuevo.
+
+Una versión nueva puede actualizar el formato de tus datos la primera vez que los abre, después de guardar una copia de cada base de datos. **Una versión anterior no puede abrir los datos que una más nueva ha actualizado**, así que no vuelvas a una versión anterior sin una copia de seguridad hecha con ella.
+
+## Problemas
+
+- **La versión portable dice que no puede escribir en su carpeta:** muévela a una carpeta en la que puedas escribir, como Documentos o una memoria USB (no `Archivos de programa`).
+- **Cualquier otro problema:** abre una [incidencia](https://github.com/Avelinares5803/KeepToMyShelf/issues) contando qué hiciste y qué pasó.
+
+## Documentación
+
+- [docs/ARCHITECTURE.es.md](docs/ARCHITECTURE.es.md): cómo está organizada la app y por qué.
+- [docs/DEVELOPMENT.es.md](docs/DEVELOPMENT.es.md): puesta en marcha, scripts, convenciones y cómo generar el instalador.
+- [docs/TESTING.es.md](docs/TESTING.es.md): estrategia de pruebas.
+- [docs/GIT-WORKFLOW.es.md](docs/GIT-WORKFLOW.es.md) y [docs/RELEASING.es.md](docs/RELEASING.es.md): ramas, pull requests y publicación de versiones.
+- [CHANGELOG.md](CHANGELOG.md): los cambios de cada versión.
+- [docs/ROADMAP.md](docs/ROADMAP.md): estado del proyecto y decisiones acordadas; las decisiones de arquitectura están en [docs/adr/](docs/adr/) y la especificación original en [docs/SPECIFICATION.md](docs/SPECIFICATION.md).
+- [CLAUDE.md](CLAUDE.md): cómo se trabaja con Claude Code en este proyecto.
+
+## Desarrollo con IA
+
+El proyecto se ha desarrollado con la ayuda de [Claude Code](https://claude.com/claude-code), un asistente de programación con IA de Anthropic. El responsable del proyecto escribió la especificación, decide el alcance y el diseño de cada entrega, aprueba el plan antes de que se implemente, y revisa y fusiona cada pull request. El asistente propone los planes, implementa el código, las pruebas y la documentación, y ejecuta las comprobaciones.
+
+La forma de trabajar está escrita en [CLAUDE.md](CLAUDE.md): un plan aprobado antes de cada tarea, una rama y una PR por entrega, comprobaciones obligatorias antes de cada push y decisiones documentadas en el [ROADMAP](docs/ROADMAP.md) y en los [ADR](docs/adr/). Los commits hechos con el asistente lo indican con la línea `Co-Authored-By`.
+
+## Licencia
 
 [MIT](LICENSE)

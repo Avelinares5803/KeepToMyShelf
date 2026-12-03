@@ -8,14 +8,14 @@ Es el proyecto de mi Trabajo de Fin de Máster (TFM): una aplicación completa, 
 
 ## Entrega del TFM
 
-| Recurso                 | Acceso                                                                                                                               |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Código fuente (público) | [github.com/Avelinares5803/KeepToMyShelf](https://github.com/Avelinares5803/KeepToMyShelf)                                           |
-| Aplicación publicada    | [Última versión en GitHub Releases](https://github.com/Avelinares5803/KeepToMyShelf/releases/latest) (ver [Despliegue](#despliegue)) |
-| Datos de demostración   | Pendiente                                                                                                                            |
-| Presentación (slides)   | Pendiente                                                                                                                            |
-| Vídeo de la explicación | Pendiente                                                                                                                            |
-| Usuario y contraseña    | No hacen falta: la app no tiene login (ver [Acceso y datos de prueba](#acceso-y-datos-de-prueba))                                    |
+| Recurso                 | Acceso                                                                                                                                                                          |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Código fuente (público) | [github.com/Avelinares5803/KeepToMyShelf](https://github.com/Avelinares5803/KeepToMyShelf)                                                                                      |
+| Aplicación publicada    | [Última versión en GitHub Releases](https://github.com/Avelinares5803/KeepToMyShelf/releases/latest) (ver [Despliegue](#despliegue))                                            |
+| Datos de demostración   | [docs/tfm/KeepToMyShelf-demo.zip](docs/tfm/KeepToMyShelf-demo.zip), una copia de seguridad para restaurar en la app (ver [Acceso y datos de prueba](#acceso-y-datos-de-prueba)) |
+| Presentación (slides)   | Pendiente                                                                                                                                                                       |
+| Vídeo de la explicación | Pendiente                                                                                                                                                                       |
+| Usuario y contraseña    | No hacen falta: la app no tiene login (ver [Acceso y datos de prueba](#acceso-y-datos-de-prueba))                                                                               |
 
 ## Funcionalidades
 
@@ -95,6 +95,14 @@ Cada versión se publica con un proceso automático ([RELEASING.es.md](docs/RELE
 ## Acceso y datos de prueba
 
 **La app no tiene login, ni usuarios ni contraseñas.** Al abrirla por primera vez, se crea un perfil con el nombre que quieras; cada perfil es una biblioteca independiente en el mismo equipo.
+
+**Datos de demostración:** para probarla con una biblioteca ya rellena, descarga [docs/tfm/KeepToMyShelf-demo.zip](docs/tfm/KeepToMyShelf-demo.zip) (botón «Download raw file» en GitHub). Es una copia de seguridad de un perfil «Demo» con 27 elementos de los cuatro tipos, tres colecciones, un elemento en la papelera y datos variados para probar los filtros y las estadísticas. Las portadas son imágenes generadas, no carátulas oficiales.
+
+1. Abre KeepToMyShelf. En la pantalla de perfiles (también en la primera, antes de crear ninguno), pulsa **«Restaurar copia de seguridad…»**.
+2. Elige `KeepToMyShelf-demo.zip`. Aparece el mensaje «Perfil «Demo» restaurado.».
+3. Pulsa el perfil **Demo** para abrirlo.
+
+No es una importación: se restaura como un perfil nuevo y no cambia ningún otro perfil. Para quitarla, elimina el perfil «Demo».
 
 ## Estructura del proyecto
 

@@ -780,8 +780,12 @@ El detalle técnico está en el [ADR 0010](adr/0010-distribution.md).
 
 **Entregas, en este orden:**
 
-- **TFM-A: README y este plan** (`docs/tfm-readme`).
-- **TFM-B: copia de demostración** (`chore/tfm-demo-data`). Se comprueba restaurándola en la app real y con capturas; el README pasa a enlazarla.
+- **TFM-A: README y este plan** (`docs/tfm-readme`). ✅ Hecha (PR #113). Además, el README aclara que la CI comprueba el código en Linux, pero la app solo se publica y se prueba en Windows.
+- **TFM-B: copia de demostración** (`chore/tfm-demo-data`). Se comprueba restaurándola en la app real y con capturas; el README pasa a enlazarla. ✅ Hecha (2026-12-03):
+  - `docs/tfm/KeepToMyShelf-demo.zip` (unos 540 KB): perfil «Demo» en español, escrito como por la app 2.0.0, con 8 videojuegos, 7 películas, 5 series y 7 anime, una película en la papelera y tres colecciones («Favoritos de siempre» y «Ciencia ficción», con la portada de uno de sus elementos, y «Pendientes»). Usa los valores de las listas iniciales (plataformas, géneros, regiones y países) para no crear duplicados, y tiene estados, valoraciones, fechas, horas, sagas, etiquetas, temporadas (también un rango, «temporadas 2 y 3»), formatos de emisión, openings y endings.
+  - Los títulos, las personas y las fechas son datos públicos; las descripciones están redactadas para la demo, y las portadas son degradados generados con el título.
+  - **Comprobado:** restaurada con `RestoreService` en una carpeta temporal (cuenta de elementos por tipo, papelera y colecciones) y en la app real desde la primera pantalla, sin perfiles, con «Restaurar copia de seguridad…», revisando capturas de las bibliotecas y de una ficha de anime. Los dos scripts temporales no se subieron.
+  - **Para rehacerla** (si cambia el formato de las copias): el procedimiento es el mismo, con un script que monta los servicios como `tests/support/profile-fixture.ts`, crea los elementos con `ItemService.create` y su portada, y escribe la copia con `BackupService.createForSession`.
 - **TFM-C: material de trabajo** (sin rama): borrador de la presentación, guía del vídeo y explicación del stack.
 - **TFM-D: enlaces finales** (`docs/tfm-links`): el PDF de las slides en `docs/tfm/` y los enlaces a las slides y al vídeo en el README.
 

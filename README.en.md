@@ -8,14 +8,14 @@ It is the project of my Master's Thesis (TFM, _Trabajo de Fin de Máster_): a co
 
 ## Master's Thesis submission
 
-| Resource              | Access                                                                                                                               |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Source code (public)  | [github.com/Avelinares5803/KeepToMyShelf](https://github.com/Avelinares5803/KeepToMyShelf)                                           |
-| Published app         | [Latest version on GitHub Releases](https://github.com/Avelinares5803/KeepToMyShelf/releases/latest) (see [Deployment](#deployment)) |
-| Demo data             | Pending                                                                                                                              |
-| Presentation (slides) | Pending                                                                                                                              |
-| Explanation video     | Pending                                                                                                                              |
-| Username and password | Not needed: the app has no login (see [Access and test data](#access-and-test-data))                                                 |
+| Resource              | Access                                                                                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Source code (public)  | [github.com/Avelinares5803/KeepToMyShelf](https://github.com/Avelinares5803/KeepToMyShelf)                                                             |
+| Published app         | [Latest version on GitHub Releases](https://github.com/Avelinares5803/KeepToMyShelf/releases/latest) (see [Deployment](#deployment))                   |
+| Demo data             | [docs/tfm/KeepToMyShelf-demo.zip](docs/tfm/KeepToMyShelf-demo.zip), a backup to restore in the app (see [Access and test data](#access-and-test-data)) |
+| Presentation (slides) | Pending                                                                                                                                                |
+| Explanation video     | Pending                                                                                                                                                |
+| Username and password | Not needed: the app has no login (see [Access and test data](#access-and-test-data))                                                                   |
 
 ## Features
 
@@ -95,6 +95,14 @@ Each version is published by an automated process ([RELEASING.md](docs/RELEASING
 ## Access and test data
 
 **The app has no login, users or passwords.** The first time it opens, you create a profile with any name you like; each profile is a separate library on the same computer.
+
+**Demo data:** to try it with a library already filled in, download [docs/tfm/KeepToMyShelf-demo.zip](docs/tfm/KeepToMyShelf-demo.zip) ("Download raw file" button on GitHub). It is a backup of a "Demo" profile, in Spanish, with 27 items of the four kinds, three collections, one item in the trash and varied data to try the filters and statistics. The covers are generated images, not official artwork.
+
+1. Open KeepToMyShelf. On the profile screen (also on the first one, before creating any), click **"Restore backup…"**.
+2. Choose `KeepToMyShelf-demo.zip`. The message _Profile “Demo” restored._ appears.
+3. Click the **Demo** profile to open it.
+
+It is not an import: it is restored as a new profile and does not change any other profile. To remove it, delete the "Demo" profile.
 
 ## Project structure
 

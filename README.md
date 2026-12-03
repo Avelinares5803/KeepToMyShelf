@@ -34,23 +34,23 @@ Es el proyecto de mi Trabajo de Fin de Máster (TFM): una aplicación completa, 
 
 ## Stack tecnológico
 
-| Área             | Tecnología (versión)                                                                              | Para qué se usa                                                                                        |
-| ---------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Aplicación       | [Electron](https://www.electronjs.org/) 45                                                        | App de escritorio para Windows con tecnologías web: Chromium para la interfaz y Node.js para el disco  |
-| Lenguaje         | [TypeScript](https://www.typescriptlang.org/) 6                                                   | Todo el código, en modo estricto                                                                       |
-| Interfaz         | [React](https://react.dev/) 19                                                                    | Pantallas y componentes                                                                                |
-| Base de datos    | [SQLite](https://sqlite.org/) con [better-sqlite3](https://github.com/WiseLibs/better-sqlite3) 13 | Una base de datos local por perfil, en un solo archivo, sin servidor                                   |
-| Consultas        | [Kysely](https://kysely.dev/) 0.29                                                                | Consultas SQL con tipos, sobre todo para la búsqueda y los filtros combinables                         |
-| Validación       | [zod](https://zod.dev/) 4                                                                         | Comprobar los datos que llegan al proceso principal y los archivos que se importan                     |
-| Imágenes         | [sharp](https://sharp.pixelplumbing.com/) 0.35                                                    | Convertir a WebP, reducir el tamaño y generar miniaturas                                               |
-| Archivos zip     | [yazl](https://github.com/thejoshwolfe/yazl) y [yauzl](https://github.com/thejoshwolfe/yauzl) 3   | Crear y leer las copias de seguridad                                                                   |
-| Idiomas          | [i18next](https://www.i18next.com/) 27 y react-i18next 18                                         | Interfaz en español e inglés, con cambio de idioma al momento                                          |
-| Listas largas    | [TanStack Virtual](https://tanstack.com/virtual) 3                                                | Dibujar solo las filas visibles de la cuadrícula, para bibliotecas de miles de elementos               |
-| Compilación      | [electron-vite](https://electron-vite.org/) 6 y [Vite](https://vite.dev/) 8                       | Compilar las tres partes de la app y recargarla al cambiar el código                                   |
-| Pruebas          | [Vitest](https://vitest.dev/) 5 y [Playwright](https://playwright.dev/) 1.65                      | Pruebas unitarias y de integración; pruebas E2E sobre la app real y prueba del instalador              |
-| Calidad          | [ESLint](https://eslint.org/) 10, typescript-eslint y [Prettier](https://prettier.io/) 3          | Análisis del código y formato uniforme                                                                 |
-| Empaquetado      | [electron-builder](https://www.electron.build/) 26                                                | Instalador para Windows (NSIS) y versión portable                                                      |
-| CI y publicación | [GitHub Actions](https://github.com/features/actions) y Dependabot                                | Comprobaciones en Windows y Linux en cada PR, publicación de versiones y actualización de dependencias |
+| Área             | Tecnología (versión)                                                                              | Para qué se usa                                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Aplicación       | [Electron](https://www.electronjs.org/) 45                                                        | App de escritorio para Windows con tecnologías web: Chromium para la interfaz y Node.js para el disco                                 |
+| Lenguaje         | [TypeScript](https://www.typescriptlang.org/) 6                                                   | Todo el código, en modo estricto                                                                                                      |
+| Interfaz         | [React](https://react.dev/) 19                                                                    | Pantallas y componentes                                                                                                               |
+| Base de datos    | [SQLite](https://sqlite.org/) con [better-sqlite3](https://github.com/WiseLibs/better-sqlite3) 13 | Una base de datos local por perfil, en un solo archivo, sin servidor                                                                  |
+| Consultas        | [Kysely](https://kysely.dev/) 0.29                                                                | Consultas SQL con tipos, sobre todo para la búsqueda y los filtros combinables                                                        |
+| Validación       | [zod](https://zod.dev/) 4                                                                         | Comprobar los datos que llegan al proceso principal y los archivos que se importan                                                    |
+| Imágenes         | [sharp](https://sharp.pixelplumbing.com/) 0.35                                                    | Convertir a WebP, reducir el tamaño y generar miniaturas                                                                              |
+| Archivos zip     | [yazl](https://github.com/thejoshwolfe/yazl) y [yauzl](https://github.com/thejoshwolfe/yauzl) 3   | Crear y leer las copias de seguridad                                                                                                  |
+| Idiomas          | [i18next](https://www.i18next.com/) 27 y react-i18next 18                                         | Interfaz en español e inglés, con cambio de idioma al momento                                                                         |
+| Listas largas    | [TanStack Virtual](https://tanstack.com/virtual) 3                                                | Dibujar solo las filas visibles de la cuadrícula, para bibliotecas de miles de elementos                                              |
+| Compilación      | [electron-vite](https://electron-vite.org/) 6 y [Vite](https://vite.dev/) 8                       | Compilar las tres partes de la app y recargarla al cambiar el código                                                                  |
+| Pruebas          | [Vitest](https://vitest.dev/) 5 y [Playwright](https://playwright.dev/) 1.65                      | Pruebas unitarias y de integración; pruebas E2E sobre la app real y prueba del instalador                                             |
+| Calidad          | [ESLint](https://eslint.org/) 10, typescript-eslint y [Prettier](https://prettier.io/) 3          | Análisis del código y formato uniforme                                                                                                |
+| Empaquetado      | [electron-builder](https://www.electron.build/) 26                                                | Instalador para Windows (NSIS) y versión portable                                                                                     |
+| CI y publicación | [GitHub Actions](https://github.com/features/actions) y Dependabot                                | Comprobaciones del código en Windows y Linux en cada PR, publicación de versiones (solo para Windows) y actualización de dependencias |
 
 Las versiones exactas están en [package.json](package.json).
 
@@ -58,7 +58,7 @@ Las versiones exactas están en [package.json](package.json).
 
 ### Para usar la app
 
-KeepToMyShelf funciona en **Windows 10 y 11** (64 bits). Descárgala en la página de [Releases](https://github.com/Avelinares5803/KeepToMyShelf/releases/latest). Hay dos opciones:
+KeepToMyShelf funciona en **Windows 10 y 11** (64 bits); no hay versión para macOS ni para Linux. Descárgala en la página de [Releases](https://github.com/Avelinares5803/KeepToMyShelf/releases/latest). Hay dos opciones:
 
 | Archivo                                | Cuándo elegirlo                                                                                                                                                                            |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -128,7 +128,7 @@ La organización en capas, el arranque y la comunicación entre procesos se expl
 ## Calidad y pruebas
 
 - **Pruebas automáticas:** más de 1.300 pruebas unitarias y de integración y más de 150 pruebas E2E sobre la app real. Cada migración de la base de datos tiene su prueba con datos de la versión anterior.
-- **Integración continua:** cada pull request pasa el formato, el análisis del código, los tipos, las pruebas y la compilación en Windows y en Linux, más las E2E y el empaquetado en Windows. `main` está protegida y solo acepta cambios con todo en verde.
+- **Integración continua:** cada pull request pasa el formato, el análisis del código, los tipos, las pruebas y la compilación en Windows y en Linux, más las E2E y el empaquetado en Windows. `main` está protegida y solo acepta cambios con todo en verde. Las comprobaciones en Linux vigilan que el código no dependa de Windows sin darse cuenta, pero **la app solo se publica y se prueba en Windows**.
 - La estrategia de pruebas está en [docs/TESTING.es.md](docs/TESTING.es.md).
 
 ## Tus datos

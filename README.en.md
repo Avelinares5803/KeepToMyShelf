@@ -34,23 +34,23 @@ It is the project of my Master's Thesis (TFM, _Trabajo de Fin de Máster_): a co
 
 ## Tech stack
 
-| Area            | Technology (version)                                                                               | What it is used for                                                                                  |
-| --------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Application     | [Electron](https://www.electronjs.org/) 45                                                         | Windows desktop app built with web technologies: Chromium for the interface and Node.js for the disk |
-| Language        | [TypeScript](https://www.typescriptlang.org/) 6                                                    | All the code, in strict mode                                                                         |
-| Interface       | [React](https://react.dev/) 19                                                                     | Screens and components                                                                               |
-| Database        | [SQLite](https://sqlite.org/) with [better-sqlite3](https://github.com/WiseLibs/better-sqlite3) 13 | One local database per profile, in a single file, with no server                                     |
-| Queries         | [Kysely](https://kysely.dev/) 0.29                                                                 | Typed SQL queries, mainly for search and combinable filters                                          |
-| Validation      | [zod](https://zod.dev/) 4                                                                          | Checking the data that reaches the main process and the files being imported                         |
-| Images          | [sharp](https://sharp.pixelplumbing.com/) 0.35                                                     | Converting to WebP, resizing and making thumbnails                                                   |
-| Zip files       | [yazl](https://github.com/thejoshwolfe/yazl) and [yauzl](https://github.com/thejoshwolfe/yauzl) 3  | Writing and reading backups                                                                          |
-| Languages       | [i18next](https://www.i18next.com/) 27 and react-i18next 18                                        | Interface in Spanish and English, switching language instantly                                       |
-| Long lists      | [TanStack Virtual](https://tanstack.com/virtual) 3                                                 | Drawing only the visible rows of the grid, for libraries of thousands of items                       |
-| Build           | [electron-vite](https://electron-vite.org/) 6 and [Vite](https://vite.dev/) 8                      | Building the three parts of the app and reloading it when the code changes                           |
-| Tests           | [Vitest](https://vitest.dev/) 5 and [Playwright](https://playwright.dev/) 1.65                     | Unit and integration tests; end-to-end tests on the real app and a test of the installer             |
-| Code quality    | [ESLint](https://eslint.org/) 10, typescript-eslint and [Prettier](https://prettier.io/) 3         | Static analysis and consistent formatting                                                            |
-| Packaging       | [electron-builder](https://www.electron.build/) 26                                                 | Windows installer (NSIS) and portable version                                                        |
-| CI and releases | [GitHub Actions](https://github.com/features/actions) and Dependabot                               | Checks on Windows and Linux in every PR, publishing versions and updating dependencies               |
+| Area            | Technology (version)                                                                               | What it is used for                                                                                            |
+| --------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Application     | [Electron](https://www.electronjs.org/) 45                                                         | Windows desktop app built with web technologies: Chromium for the interface and Node.js for the disk           |
+| Language        | [TypeScript](https://www.typescriptlang.org/) 6                                                    | All the code, in strict mode                                                                                   |
+| Interface       | [React](https://react.dev/) 19                                                                     | Screens and components                                                                                         |
+| Database        | [SQLite](https://sqlite.org/) with [better-sqlite3](https://github.com/WiseLibs/better-sqlite3) 13 | One local database per profile, in a single file, with no server                                               |
+| Queries         | [Kysely](https://kysely.dev/) 0.29                                                                 | Typed SQL queries, mainly for search and combinable filters                                                    |
+| Validation      | [zod](https://zod.dev/) 4                                                                          | Checking the data that reaches the main process and the files being imported                                   |
+| Images          | [sharp](https://sharp.pixelplumbing.com/) 0.35                                                     | Converting to WebP, resizing and making thumbnails                                                             |
+| Zip files       | [yazl](https://github.com/thejoshwolfe/yazl) and [yauzl](https://github.com/thejoshwolfe/yauzl) 3  | Writing and reading backups                                                                                    |
+| Languages       | [i18next](https://www.i18next.com/) 27 and react-i18next 18                                        | Interface in Spanish and English, switching language instantly                                                 |
+| Long lists      | [TanStack Virtual](https://tanstack.com/virtual) 3                                                 | Drawing only the visible rows of the grid, for libraries of thousands of items                                 |
+| Build           | [electron-vite](https://electron-vite.org/) 6 and [Vite](https://vite.dev/) 8                      | Building the three parts of the app and reloading it when the code changes                                     |
+| Tests           | [Vitest](https://vitest.dev/) 5 and [Playwright](https://playwright.dev/) 1.65                     | Unit and integration tests; end-to-end tests on the real app and a test of the installer                       |
+| Code quality    | [ESLint](https://eslint.org/) 10, typescript-eslint and [Prettier](https://prettier.io/) 3         | Static analysis and consistent formatting                                                                      |
+| Packaging       | [electron-builder](https://www.electron.build/) 26                                                 | Windows installer (NSIS) and portable version                                                                  |
+| CI and releases | [GitHub Actions](https://github.com/features/actions) and Dependabot                               | Code checks on Windows and Linux in every PR, publishing versions (for Windows only) and updating dependencies |
 
 The exact versions are in [package.json](package.json).
 
@@ -58,7 +58,7 @@ The exact versions are in [package.json](package.json).
 
 ### To use the app
 
-KeepToMyShelf runs on **Windows 10 and 11** (64-bit). Download it from the [Releases](https://github.com/Avelinares5803/KeepToMyShelf/releases/latest) page. There are two options:
+KeepToMyShelf runs on **Windows 10 and 11** (64-bit); there is no version for macOS or Linux. Download it from the [Releases](https://github.com/Avelinares5803/KeepToMyShelf/releases/latest) page. There are two options:
 
 | File                                   | When to choose it                                                                                                                                                        |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -128,7 +128,7 @@ The layers, the startup and the communication between processes are explained in
 ## Quality and tests
 
 - **Automated tests:** more than 1,300 unit and integration tests and more than 150 end-to-end tests on the real app. Each database migration has its test with data from the previous version.
-- **Continuous integration:** every pull request runs formatting, static analysis, type checks, tests and the build on Windows and Linux, plus the end-to-end tests and packaging on Windows. `main` is protected and only accepts changes with everything green.
+- **Continuous integration:** every pull request runs formatting, static analysis, type checks, tests and the build on Windows and Linux, plus the end-to-end tests and packaging on Windows. `main` is protected and only accepts changes with everything green. The Linux checks make sure the code does not come to depend on Windows by accident, but **the app is only published and tested on Windows**.
 - The testing strategy is in [docs/TESTING.md](docs/TESTING.md).
 
 ## Your data

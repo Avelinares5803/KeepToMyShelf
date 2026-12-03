@@ -6,7 +6,7 @@ Todos los cambios importantes de KeepToMyShelf, en español y en inglés. El for
 
 ## [Unreleased]
 
-## [2.0.0] - 2026-12-02
+## [2.0.0] - 2026-12-03
 
 ### Español
 

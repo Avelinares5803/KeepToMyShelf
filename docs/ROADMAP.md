@@ -8,7 +8,7 @@ Este documento reúne **qué se quiere construir, qué está hecho y todo lo aco
 - La arquitectura, el desarrollo y las pruebas se explican en [ARCHITECTURE.es.md](ARCHITECTURE.es.md), [DEVELOPMENT.es.md](DEVELOPMENT.es.md) y [TESTING.es.md](TESTING.es.md).
 - La forma de trabajar con Claude Code está en [CLAUDE.md](../CLAUDE.md).
 
-**Última actualización:** 2026-12-02, con la v2.0-C, la versión 2.0.0 (apartado 3.15).
+**Última actualización:** 2026-12-03, con la v2.0-C, la versión 2.0.0 (apartado 3.15).
 
 ---
 
@@ -750,7 +750,7 @@ El detalle técnico está en el [ADR 0010](adr/0010-distribution.md).
   - **Otros nombres de columna** (`otherLabels`, antes `formerLabels`): el anime acepta «Revisionada», «Capítulos», «Fechas de estreno» y «Reparto». La columna «Temporadas» de un CSV de series importado como anime da `import.csv_seasons_count_in_anime`; un formato de emisión desconocido, `import.csv_invalid_release_format`.
   - **Estadísticas:** `animeGenres` con el catálogo `anime_genre`; con «Todo», tres bloques de géneros, y el anime con su vocabulario en masculino («Revisionados», «Terminado»).
   - **Copiar catálogos** ya recorría los doce: solo se añadió su prueba.
-- **v2.0-C: versión 2.0.0** (`chore/release-2.0.0`), como la v1.4-E, con la prueba de humo local. El `CHANGELOG.md` avisa de que las copias y los JSON de la 2.0 no se abren en la 1.4. ✅ Hecha: `npm version 2.0.0 --no-git-tag-version`, la `description` de `package.json` con el anime y la versión 2.0.0 en el `CHANGELOG.md` con fecha 2026-12-02 y enlaces de comparación. Las PR de la v2.0 no habían añadido sus entradas al `CHANGELOG.md`, así que se redactaron en esta entrega, con un apartado nuevo, «Antes de actualizar», para el aviso de la versión mayor. Antes del merge se pasó la prueba de humo en local con los archivos 2.0.0. Después del merge: la etiqueta `v2.0.0`, el borrador del workflow y su publicación, según [RELEASING.es.md](RELEASING.es.md).
+- **v2.0-C: versión 2.0.0** (`chore/release-2.0.0`), como la v1.4-E, con la prueba de humo local. El `CHANGELOG.md` avisa de que las copias y los JSON de la 2.0 no se abren en la 1.4. ✅ Hecha: `npm version 2.0.0 --no-git-tag-version`, la `description` de `package.json` con el anime y la versión 2.0.0 en el `CHANGELOG.md` con fecha 2026-12-03 y enlaces de comparación. El CI de la PR no llegó a empezar por una caída de GitHub Actions (2026-12-02), y se lanzó con el commit que cambió la fecha al día del merge. Las PR de la v2.0 no habían añadido sus entradas al `CHANGELOG.md`, así que se redactaron en esta entrega, con un apartado nuevo, «Antes de actualizar», para el aviso de la versión mayor. Antes del merge se pasó la prueba de humo en local con los archivos 2.0.0. Después del merge: la etiqueta `v2.0.0`, el borrador del workflow y su publicación, según [RELEASING.es.md](RELEASING.es.md).
 
 **Riesgos:** la migración rehace tres tablas a la vez (lo cubren la copia previa a migrar y su prueba). Entre la B1 y la B2, `main` tendrá el anime sin su exportación completa; no se publica nada hasta la C. Las E2E que recorren los tipos hay que adaptarlas.
 

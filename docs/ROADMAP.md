@@ -8,13 +8,13 @@ Este documento reúne **qué se quiere construir, qué está hecho y todo lo aco
 - La arquitectura, el desarrollo y las pruebas se explican en [ARCHITECTURE.es.md](ARCHITECTURE.es.md), [DEVELOPMENT.es.md](DEVELOPMENT.es.md) y [TESTING.es.md](TESTING.es.md).
 - La forma de trabajar con Claude Code está en [CLAUDE.md](../CLAUDE.md).
 
-**Última actualización:** 2026-12-02, con la v2.0-B2, el anime en la exportación, la importación y las estadísticas (apartado 3.15).
+**Última actualización:** 2026-12-03, con la v2.0-C, la versión 2.0.0 (apartado 3.15).
 
 ---
 
 ## 1. Objetivo del producto
 
-Aplicación de escritorio **local, sin servidor y sin conexión obligatoria** para Windows 10 y 11 (sin cerrar la puerta a Linux y macOS) que permite catalogar **videojuegos, películas y series**. Resumen de la especificación original (2026-10-20):
+Aplicación de escritorio **local, sin servidor y sin conexión obligatoria** para Windows 10 y 11 (sin cerrar la puerta a Linux y macOS) que permite catalogar **videojuegos, películas, series y, desde la v2.0, anime**. Resumen de la especificación original (2026-10-20):
 
 - **Perfiles** independientes, cada uno con su biblioteca, preferencias, valoraciones, etiquetas y colecciones.
 - **Tres modos** (Videojuegos, Películas, Series), cada uno con su biblioteca visual de portadas, ficha de detalle y edición.
@@ -32,26 +32,26 @@ Aplicación de escritorio **local, sin servidor y sin conexión obligatoria** pa
 
 ## 2. Estado de las fases
 
-| Fase                           | Contenido                                                                                                                                             | Estado                               |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| F0 Fundaciones                 | Proyecto base, calidad (ESLint, Prettier, TypeScript estricto, Vitest), CI en Windows y Linux, empaquetado validado con rutas con «á»                 | ✅ Hecha                             |
-| F1 Núcleo                      | Fechas parciales, normalización de texto, nombres provisionales, conexión SQLite, migrador                                                            | ✅ Hecha                             |
-| F2 Perfiles                    | `app.db`, crear, abrir, renombrar y eliminar perfiles, sesión con token                                                                               | ✅ Hecha                             |
-| F3 Estructura de la UI         | Navegación, barra superior, i18n en tiempo real, tema claro/oscuro, pantalla de modos                                                                 | ✅ Hecha                             |
-| F4 Elementos                   | Los tres tipos: alta, ficha, edición, papelera                                                                                                        | ✅ Hecha                             |
-| F5 Catálogos                   | Catálogos, relaciones, fechas de lanzamiento, pantalla «Catálogos», autocompletado, países de origen y listas iniciales                               | ✅ Hecha (PR #12 a #19 y #23)        |
-| F6 Multimedia                  | Portadas, galería, PDF, miniaturas, protocolo seguro                                                                                                  | ✅ Hecha (PR #25 a #28 y la F6-C)    |
-| F7 Búsqueda y filtros          | Buscador, filtros AND/OR, ordenación, cuadrícula virtualizada                                                                                         | ✅ Hecha (PR #33 a #36 y la F7-E)    |
-| F8 Películas y series          | Absorbida por completo: la F4 hizo los tres tipos y la F5 sus papeles (dirección, reparto, productoras). Revisada el 2026-11-07: no quedaba nada      | ✅ Hecha (sin entregas propias)      |
-| F9 Colecciones                 | Colecciones mixtas con portada                                                                                                                        | ✅ Hecha (PR #38, #39 y la F9-C)     |
-| F10 Personalización            | Fondos predeterminados e importados, desenfoque y atenuación                                                                                          | ✅ Hecha (PR #45 a #48 y la F10-C2)  |
-| F11 Copias de seguridad        | Copia y restauración manual, copia antes de borrar un perfil                                                                                          | ✅ Hecha (F11-A, PR #52 y F11-B2)    |
-| F12 Distribución v1.0          | Workflow de release, instalador y portable, documentación final                                                                                       | ✅ Hecha (v1.0.0)                    |
-| v1.1 Uso diario                | Orden natural, filtros numéricos, mejoras de colecciones, tamaño de las portadas, arrastrar y soltar, versión 1.1.0                                   | ✅ Hecha (v1.1.1)                    |
-| v1.2 Catálogos y formularios   | Errores por campo en el formulario, fusionar valores duplicados, copiar catálogos de otro perfil, versión 1.2.0                                       | ✅ Hecha (v1.2.0)                    |
-| v1.3 Tus datos                 | Copias programadas, exportar e importar (JSON y CSV), estadísticas, versión 1.3.0                                                                     | ✅ Hecha (v1.3.0)                    |
-| v1.4 Moverse por la biblioteca | Desplegable con buscador en los filtros avanzados, barra de herramientas fija, filtros nuevos, estadísticas que llevan a la biblioteca, versión 1.4.0 | ✅ Hecha (v1.4.1)                    |
-| v2.0 Anime                     | El anime como cuarto tipo: migración que rehace `item`, el anime en toda la app y en los datos, versión 2.0.0                                         | 🚧 En curso (v2.0-A, B1 y B2 hechas) |
+| Fase                           | Contenido                                                                                                                                             | Estado                              |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| F0 Fundaciones                 | Proyecto base, calidad (ESLint, Prettier, TypeScript estricto, Vitest), CI en Windows y Linux, empaquetado validado con rutas con «á»                 | ✅ Hecha                            |
+| F1 Núcleo                      | Fechas parciales, normalización de texto, nombres provisionales, conexión SQLite, migrador                                                            | ✅ Hecha                            |
+| F2 Perfiles                    | `app.db`, crear, abrir, renombrar y eliminar perfiles, sesión con token                                                                               | ✅ Hecha                            |
+| F3 Estructura de la UI         | Navegación, barra superior, i18n en tiempo real, tema claro/oscuro, pantalla de modos                                                                 | ✅ Hecha                            |
+| F4 Elementos                   | Los tres tipos: alta, ficha, edición, papelera                                                                                                        | ✅ Hecha                            |
+| F5 Catálogos                   | Catálogos, relaciones, fechas de lanzamiento, pantalla «Catálogos», autocompletado, países de origen y listas iniciales                               | ✅ Hecha (PR #12 a #19 y #23)       |
+| F6 Multimedia                  | Portadas, galería, PDF, miniaturas, protocolo seguro                                                                                                  | ✅ Hecha (PR #25 a #28 y la F6-C)   |
+| F7 Búsqueda y filtros          | Buscador, filtros AND/OR, ordenación, cuadrícula virtualizada                                                                                         | ✅ Hecha (PR #33 a #36 y la F7-E)   |
+| F8 Películas y series          | Absorbida por completo: la F4 hizo los tres tipos y la F5 sus papeles (dirección, reparto, productoras). Revisada el 2026-11-07: no quedaba nada      | ✅ Hecha (sin entregas propias)     |
+| F9 Colecciones                 | Colecciones mixtas con portada                                                                                                                        | ✅ Hecha (PR #38, #39 y la F9-C)    |
+| F10 Personalización            | Fondos predeterminados e importados, desenfoque y atenuación                                                                                          | ✅ Hecha (PR #45 a #48 y la F10-C2) |
+| F11 Copias de seguridad        | Copia y restauración manual, copia antes de borrar un perfil                                                                                          | ✅ Hecha (F11-A, PR #52 y F11-B2)   |
+| F12 Distribución v1.0          | Workflow de release, instalador y portable, documentación final                                                                                       | ✅ Hecha (v1.0.0)                   |
+| v1.1 Uso diario                | Orden natural, filtros numéricos, mejoras de colecciones, tamaño de las portadas, arrastrar y soltar, versión 1.1.0                                   | ✅ Hecha (v1.1.1)                   |
+| v1.2 Catálogos y formularios   | Errores por campo en el formulario, fusionar valores duplicados, copiar catálogos de otro perfil, versión 1.2.0                                       | ✅ Hecha (v1.2.0)                   |
+| v1.3 Tus datos                 | Copias programadas, exportar e importar (JSON y CSV), estadísticas, versión 1.3.0                                                                     | ✅ Hecha (v1.3.0)                   |
+| v1.4 Moverse por la biblioteca | Desplegable con buscador en los filtros avanzados, barra de herramientas fija, filtros nuevos, estadísticas que llevan a la biblioteca, versión 1.4.0 | ✅ Hecha (v1.4.1)                   |
+| v2.0 Anime                     | El anime como cuarto tipo: migración que rehace `item`, el anime en toda la app y en los datos, versión 2.0.0                                         | ✅ Hecha (v2.0.0)                   |
 
 Cada fase se divide en entregas pequeñas (F5-A, F5-B…), cada una con su rama y su PR. Desde la v1.0, las entregas se nombran por versión (v1.1-A, v1.1-B…).
 
@@ -750,7 +750,7 @@ El detalle técnico está en el [ADR 0010](adr/0010-distribution.md).
   - **Otros nombres de columna** (`otherLabels`, antes `formerLabels`): el anime acepta «Revisionada», «Capítulos», «Fechas de estreno» y «Reparto». La columna «Temporadas» de un CSV de series importado como anime da `import.csv_seasons_count_in_anime`; un formato de emisión desconocido, `import.csv_invalid_release_format`.
   - **Estadísticas:** `animeGenres` con el catálogo `anime_genre`; con «Todo», tres bloques de géneros, y el anime con su vocabulario en masculino («Revisionados», «Terminado»).
   - **Copiar catálogos** ya recorría los doce: solo se añadió su prueba.
-- **v2.0-C: versión 2.0.0** (`chore/release-2.0.0`), como la v1.4-E, con la prueba de humo local. El `CHANGELOG.md` avisa de que las copias y los JSON de la 2.0 no se abren en la 1.4.
+- **v2.0-C: versión 2.0.0** (`chore/release-2.0.0`), como la v1.4-E, con la prueba de humo local. El `CHANGELOG.md` avisa de que las copias y los JSON de la 2.0 no se abren en la 1.4. ✅ Hecha: `npm version 2.0.0 --no-git-tag-version`, la `description` de `package.json` con el anime y la versión 2.0.0 en el `CHANGELOG.md` con fecha 2026-12-03 y enlaces de comparación. El CI de la PR no llegó a empezar por una caída de GitHub Actions (2026-12-02), y se lanzó con el commit que cambió la fecha al día del merge. Las PR de la v2.0 no habían añadido sus entradas al `CHANGELOG.md`, así que se redactaron en esta entrega, con un apartado nuevo, «Antes de actualizar», para el aviso de la versión mayor. Antes del merge se pasó la prueba de humo en local con los archivos 2.0.0. Después del merge: la etiqueta `v2.0.0`, el borrador del workflow y su publicación, según [RELEASING.es.md](RELEASING.es.md).
 
 **Riesgos:** la migración rehace tres tablas a la vez (lo cubren la copia previa a migrar y su prueba). Entre la B1 y la B2, `main` tendrá el anime sin su exportación completa; no se publica nada hasta la C. Las E2E que recorren los tipos hay que adaptarlas.
 

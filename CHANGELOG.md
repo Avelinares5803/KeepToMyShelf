@@ -6,6 +6,20 @@ Todos los cambios importantes de KeepToMyShelf, en español y en inglés. El for
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-16
+
+### Español
+
+#### Cambiado
+
+- Actualizados los componentes internos de la app, con sus correcciones de errores y de seguridad: Electron 45.6.1 (que incluye Chromium y Node.js) y sharp 0.35.6, que procesa las imágenes. No cambian las funciones ni el formato de los datos.
+
+### English
+
+#### Changed
+
+- Updated the app's internal components, with their bug and security fixes: Electron 45.6.1 (which includes Chromium and Node.js) and sharp 0.35.6, which processes the images. Features and the data format do not change.
+
 ## [2.0.0] - 2026-12-03
 
 ### Español
@@ -232,7 +246,8 @@ First published version.
 - The window **opens as it was closed** (size, position, maximized or full screen). **Full screen** with F11 or a button.
 - **Installer** for Windows 10 and 11, per user and with no administrator rights, and a **portable version** in a `.zip` that keeps its data next to the `.exe`.
 
-[Unreleased]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v2.0.1...HEAD
+[2.0.1]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v1.4.1...v2.0.0
 [1.4.1]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v1.3.0...v1.4.0

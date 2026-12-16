@@ -90,7 +90,7 @@ La guía completa está en [docs/DEVELOPMENT.es.md](docs/DEVELOPMENT.es.md).
 
 KeepToMyShelf es una **aplicación de escritorio local, sin servidor y sin cuentas**, por diseño: los datos de cada persona no salen de su equipo. Por eso no se despliega en una web, sino que **se publica como descarga** en [GitHub Releases](https://github.com/Avelinares5803/KeepToMyShelf/releases/latest).
 
-Cada versión se publica con un proceso automático ([RELEASING.es.md](docs/RELEASING.es.md)): al crear una etiqueta `vX.Y.Z`, un workflow de GitHub Actions pasa todas las pruebas, genera el instalador y el zip portable, **instala y prueba la app generada** (prueba de humo), calcula los `SHA256SUMS.txt` y deja un borrador del release que se revisa y se publica a mano. La versión actual es la **2.0.0**, y los cambios de cada versión están en el [CHANGELOG.md](CHANGELOG.md).
+Cada versión se publica con un proceso automático ([RELEASING.es.md](docs/RELEASING.es.md)): al crear una etiqueta `vX.Y.Z`, un workflow de GitHub Actions pasa todas las pruebas, genera el instalador y el zip portable, **instala y prueba la app generada** (prueba de humo), calcula los `SHA256SUMS.txt` y deja un borrador del release que se revisa y se publica a mano. La versión actual es la **2.0.1**, y los cambios de cada versión están en el [CHANGELOG.md](CHANGELOG.md).
 
 ## Acceso y datos de prueba
 

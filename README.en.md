@@ -90,7 +90,7 @@ The full guide is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 KeepToMyShelf is a **local desktop app, with no server and no accounts**, by design: each person's data never leaves their computer. That is why it is not deployed as a website, but **published as a download** on [GitHub Releases](https://github.com/Avelinares5803/KeepToMyShelf/releases/latest).
 
-Each version is published by an automated process ([RELEASING.md](docs/RELEASING.md)): when a `vX.Y.Z` tag is created, a GitHub Actions workflow runs all the tests, builds the installer and the portable zip, **installs and tests the built app** (smoke test), computes the `SHA256SUMS.txt` and leaves a draft release that is reviewed and published by hand. The current version is **2.0.0**, and the changes in each version are in the [CHANGELOG.md](CHANGELOG.md).
+Each version is published by an automated process ([RELEASING.md](docs/RELEASING.md)): when a `vX.Y.Z` tag is created, a GitHub Actions workflow runs all the tests, builds the installer and the portable zip, **installs and tests the built app** (smoke test), computes the `SHA256SUMS.txt` and leaves a draft release that is reviewed and published by hand. The current version is **2.0.1**, and the changes in each version are in the [CHANGELOG.md](CHANGELOG.md).
 
 ## Access and test data
 

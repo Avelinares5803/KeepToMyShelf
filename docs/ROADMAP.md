@@ -8,7 +8,7 @@ Este documento reúne **qué se quiere construir, qué está hecho y todo lo aco
 - La arquitectura, el desarrollo y las pruebas se explican en [ARCHITECTURE.es.md](ARCHITECTURE.es.md), [DEVELOPMENT.es.md](DEVELOPMENT.es.md) y [TESTING.es.md](TESTING.es.md).
 - La forma de trabajar con Claude Code está en [CLAUDE.md](../CLAUDE.md).
 
-**Última actualización:** 2026-12-03, con el plan de la entrega del TFM (apartado 3.16).
+**Última actualización:** 2026-12-16, con los enlaces finales de la entrega del TFM (apartado 3.16).
 
 ---
 
@@ -52,7 +52,7 @@ Aplicación de escritorio **local, sin servidor y sin conexión obligatoria** pa
 | v1.3 Tus datos                 | Copias programadas, exportar e importar (JSON y CSV), estadísticas, versión 1.3.0                                                                     | ✅ Hecha (v1.3.0)                   |
 | v1.4 Moverse por la biblioteca | Desplegable con buscador en los filtros avanzados, barra de herramientas fija, filtros nuevos, estadísticas que llevan a la biblioteca, versión 1.4.0 | ✅ Hecha (v1.4.1)                   |
 | v2.0 Anime                     | El anime como cuarto tipo: migración que rehace `item`, el anime en toda la app y en los datos, versión 2.0.0                                         | ✅ Hecha (v2.0.0)                   |
-| Entrega del TFM                | README de la entrega, copia de demostración, presentación y vídeo (apartado 3.16)                                                                     | 🚧 En curso (planificada)           |
+| Entrega del TFM                | README de la entrega, copia de demostración, presentación y vídeo (apartado 3.16)                                                                     | ✅ Hecha                            |
 
 Cada fase se divide en entregas pequeñas (F5-A, F5-B…), cada una con su rama y su PR. Desde la v1.0, las entregas se nombran por versión (v1.1-A, v1.1-B…).
 
@@ -767,8 +767,8 @@ El detalle técnico está en el [ADR 0010](adr/0010-distribution.md).
 | README: descripción, stack, instalación y ejecución, estructura, funcionalidades, login | `README.md`, con las secciones «Entrega del TFM», «Stack tecnológico», «Instalación y ejecución», «Despliegue», «Acceso y datos de prueba» y «Estructura del proyecto» |
 | Código en un repositorio público de GitHub                                              | El repositorio ya es público, con licencia MIT                                                                                                                         |
 | Despliegue o publicación, con su URL en la documentación                                | GitHub Releases (`/releases/latest`). La app es local y sin servidor por diseño, así que se publica como descarga y no como web; el README lo explica                  |
-| Slides con URL pública, también en el directorio del código                             | Pendiente: el PDF irá en `docs/tfm/` y su enlace, en el README                                                                                                         |
-| Vídeo con la explicación y captura de pantalla, con URL pública                         | Pendiente: lo graba el responsable; su enlace irá en el README                                                                                                         |
+| Slides con URL pública, también en el directorio del código                             | Google Slides, enlazado en el README, y el PDF en `docs/tfm/KeepToMyShelf-slides.pdf`                                                                                  |
+| Vídeo con la explicación y captura de pantalla, con URL pública                         | YouTube, enlazado en el README                                                                                                                                         |
 
 **Acordado el 2026-12-03:**
 
@@ -786,8 +786,8 @@ El detalle técnico está en el [ADR 0010](adr/0010-distribution.md).
   - Los títulos, las personas y las fechas son datos públicos; las descripciones están redactadas para la demo, y las portadas son degradados generados con el título.
   - **Comprobado:** restaurada con `RestoreService` en una carpeta temporal (cuenta de elementos por tipo, papelera y colecciones) y en la app real desde la primera pantalla, sin perfiles, con «Restaurar copia de seguridad…», revisando capturas de las bibliotecas y de una ficha de anime. Los dos scripts temporales no se subieron.
   - **Para rehacerla** (si cambia el formato de las copias): el procedimiento es el mismo, con un script que monta los servicios como `tests/support/profile-fixture.ts`, crea los elementos con `ItemService.create` y su portada, y escribe la copia con `BackupService.createForSession`.
-- **TFM-C: material de trabajo** (sin rama): borrador de la presentación, guía del vídeo y explicación del stack.
-- **TFM-D: enlaces finales** (`docs/tfm-links`): el PDF de las slides en `docs/tfm/` y los enlaces a las slides y al vídeo en el README.
+- **TFM-C: material de trabajo** (sin rama): borrador de la presentación, guía del vídeo y explicación del stack. ✅ Hecha.
+- **TFM-D: enlaces finales** (`docs/tfm-links`): el PDF de las slides en `docs/tfm/` y los enlaces a las slides y al vídeo en el README. ✅ Hecha (2026-12-16). Si cambian las slides, hay que volver a exportar el PDF.
 
 **Riesgos:**
 

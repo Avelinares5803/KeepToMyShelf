@@ -8,14 +8,14 @@ Es el proyecto de mi Trabajo de Fin de Máster (TFM): una aplicación completa, 
 
 ## Entrega del TFM
 
-| Recurso                 | Acceso                                                                                                                                                                          |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Código fuente (público) | [github.com/Avelinares5803/KeepToMyShelf](https://github.com/Avelinares5803/KeepToMyShelf)                                                                                      |
-| Aplicación publicada    | [Última versión en GitHub Releases](https://github.com/Avelinares5803/KeepToMyShelf/releases/latest) (ver [Despliegue](#despliegue))                                            |
-| Datos de demostración   | [docs/tfm/KeepToMyShelf-demo.zip](docs/tfm/KeepToMyShelf-demo.zip), una copia de seguridad para restaurar en la app (ver [Acceso y datos de prueba](#acceso-y-datos-de-prueba)) |
-| Presentación (slides)   | Pendiente                                                                                                                                                                       |
-| Vídeo de la explicación | Pendiente                                                                                                                                                                       |
-| Usuario y contraseña    | No hacen falta: la app no tiene login (ver [Acceso y datos de prueba](#acceso-y-datos-de-prueba))                                                                               |
+| Recurso                 | Acceso                                                                                                                                                                                                    |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Código fuente (público) | [github.com/Avelinares5803/KeepToMyShelf](https://github.com/Avelinares5803/KeepToMyShelf)                                                                                                                |
+| Aplicación publicada    | [Última versión en GitHub Releases](https://github.com/Avelinares5803/KeepToMyShelf/releases/latest) (ver [Despliegue](#despliegue))                                                                      |
+| Datos de demostración   | [docs/tfm/KeepToMyShelf-demo.zip](docs/tfm/KeepToMyShelf-demo.zip), una copia de seguridad para restaurar en la app (ver [Acceso y datos de prueba](#acceso-y-datos-de-prueba))                           |
+| Presentación (slides)   | [Google Slides](https://docs.google.com/presentation/d/1RBJO_1QtIojgCvnDsLN5p3ROIWIYPCWCo3In9Lsqli4/edit?usp=sharing), y en PDF en [docs/tfm/KeepToMyShelf-slides.pdf](docs/tfm/KeepToMyShelf-slides.pdf) |
+| Vídeo de la explicación | [youtu.be/QCBE0GSKGCE](https://youtu.be/QCBE0GSKGCE)                                                                                                                                                      |
+| Usuario y contraseña    | No hacen falta: la app no tiene login (ver [Acceso y datos de prueba](#acceso-y-datos-de-prueba))                                                                                                         |
 
 ## Funcionalidades
 

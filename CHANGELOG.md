@@ -6,6 +6,20 @@ Todos los cambios importantes de KeepToMyShelf, en español y en inglés. El for
 
 ## [Unreleased]
 
+## [2.0.3] - 2026-12-23
+
+### Español
+
+#### Cambiado
+
+- Renombradas las etiquetas «Año de finalización», «Fecha de finalización» y «Finalización», con sus equivalentes en inglés. Los CSV anteriores con «Fin» o «End» siguen importándose.
+
+### English
+
+#### Changed
+
+- Renamed the labels to “Completion year”, “Completion date” and “Completion”, with their Spanish equivalents. Earlier CSV files using “Fin” or “End” are still imported.
+
 ## [2.0.2] - 2026-12-23
 
 ### Español
@@ -260,7 +274,8 @@ First published version.
 - The window **opens as it was closed** (size, position, maximized or full screen). **Full screen** with F11 or a button.
 - **Installer** for Windows 10 and 11, per user and with no administrator rights, and a **portable version** in a `.zip` that keeps its data next to the `.exe`.
 
-[Unreleased]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v2.0.2...HEAD
+[Unreleased]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v2.0.3...HEAD
+[2.0.3]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v2.0.2...v2.0.3
 [2.0.2]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v1.4.1...v2.0.0

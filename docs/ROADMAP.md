@@ -50,6 +50,7 @@ Aplicación de escritorio **local, sin servidor y sin conexión obligatoria** pa
 | v1.3 Tus datos                 | Copias programadas, exportar e importar (JSON y CSV), estadísticas, versión 1.3.0                                                                     | ✅ Hecha (v1.3.0)                   |
 | v1.4 Moverse por la biblioteca | Desplegable con buscador en los filtros avanzados, barra de herramientas fija, filtros nuevos, estadísticas que llevan a la biblioteca, versión 1.4.0 | ✅ Hecha (v1.4.1)                   |
 | v2.0 Anime                     | El anime como cuarto tipo: migración que rehace `item`, el anime en toda la app y en los datos, versión 2.0.0                                         | ✅ Hecha (v2.0.2)                   |
+| v2.1 Navegación entre elementos | Recorrer los resultados filtrados de bibliotecas y colecciones desde la ficha, versión 2.1.0                                                        | ✅ Hecha (preparada para release)   |
 
 Cada fase se divide en entregas pequeñas (F5-A, F5-B…), cada una con su rama y su PR. Desde la v1.0, las entregas se nombran por versión (v1.1-A, v1.1-B…).
 
@@ -756,6 +757,10 @@ El detalle técnico está en el [ADR 0010](adr/0010-distribution.md).
 - **Anotado para la PR de Dependabot #103** (seis actualizaciones de desarrollo, entre ellas Electron 45.4.1, creada sobre la 1.4.1): su CI falló solo en Windows, por límites de tiempo de 10 s en los `beforeEach` de `copy-catalogs.test.ts` (dos pruebas) y `settings-service.test.ts` (una). Es el mismo bloqueo del runner de Windows que se estudió en `fix/slow-ci-tests`, pero en archivos que no escriben copias en ZIP, así que el patrón no se limita a ellos. Antes del merge, `@dependabot rebase` y la prueba en local con el paquete y la prueba de humo. Si esos archivos vuelven a fallar, se les da un límite propio, como a `restore-service` e `import-service`.
 
 **Riesgos:** la migración rehace tres tablas a la vez (lo cubren la copia previa a migrar y su prueba). Entre la B1 y la B2, `main` tendrá el anime sin su exportación completa; no se publica nada hasta la C. Las E2E que recorren los tipos hay que adaptarlas.
+
+### 3.16 Versión 2.1: navegación entre elementos (acordada el 2026-12-23)
+
+- La ficha permite ir al elemento anterior o siguiente con botones y las flechas del teclado. Sigue el orden actual de los resultados de bibliotecas y colecciones (búsqueda, filtros y orden incluidos), y vuelve al primero o al último al llegar a un extremo. Los botones solo aparecen cuando hay al menos dos resultados. Las flechas del teclado siguen controlando el visor multimedia cuando está abierto.
 
 ---
 

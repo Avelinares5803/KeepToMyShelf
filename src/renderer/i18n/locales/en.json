@@ -182,6 +182,10 @@
     },
     "edit": "Edit",
     "editItem": "Edit “{{title}}”",
+    "navigation": {
+      "previous": "Previous item",
+      "next": "Next item"
+    },
     "delete": "Delete",
     "deleteConfirm": "Are you sure you want to delete “{{title}}”? It will be moved to the trash.",
     "markFavorite": "Mark as favorite",

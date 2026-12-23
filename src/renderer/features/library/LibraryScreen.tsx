@@ -36,7 +36,7 @@ interface LibraryScreenProps {
   /** The columns of covers, a preference of the profile shared by every library. */
   columns: number;
   onColumnsChange: (columns: number) => void;
-  onOpenItem: (item: ItemSummary) => void;
+  onOpenItem: (item: ItemSummary, items: readonly ItemSummary[]) => void;
   onAdd: () => void;
   onOpenTrash: () => void;
   onOpenCatalogs: () => void;

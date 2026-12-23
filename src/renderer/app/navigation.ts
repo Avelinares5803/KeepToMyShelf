@@ -1,4 +1,5 @@
 import type { ItemKind } from '../../shared/content';
+import type { ItemNavigationContext } from '../../shared/items';
 
 /** Screens inside an open profile. The profile selection screen lives outside the stack. */
 export type Screen =
@@ -9,6 +10,7 @@ export type Screen =
       readonly kind: ItemKind;
       readonly itemId: number;
       readonly label: string;
+      readonly itemNavigation?: ItemNavigationContext;
     }
   /** `itemId` is null when creating a new item. */
   | { readonly name: 'edit'; readonly kind: ItemKind; readonly itemId: number | null }

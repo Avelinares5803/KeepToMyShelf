@@ -261,11 +261,22 @@ export function App({ initialSettings }: AppProps) {
         }
       }),
   };
-  const openItem = (item: ItemSummary) =>
+  const openItem = (item: ItemSummary, items: readonly ItemSummary[]) => {
+    const itemNavigationItems = items.map(({ id, kind }) => ({ id, kind }));
+    const index = itemNavigationItems.findIndex(
+      (entry) => entry.id === item.id && entry.kind === item.kind,
+    );
     dispatch({
       type: 'open',
-      screen: { name: 'item', kind: item.kind, itemId: item.id, label: '' },
+      screen: {
+        name: 'item',
+        kind: item.kind,
+        itemId: item.id,
+        label: '',
+        ...(index === -1 ? {} : { itemNavigation: { items: itemNavigationItems, index } }),
+      },
     });
+  };
 
   const screenLabel = (screen: Screen): string => {
     switch (screen.name) {
@@ -344,9 +355,23 @@ export function App({ initialSettings }: AppProps) {
       case 'item':
         return (
           <ItemDetailScreen
+            key={`${screen.kind}:${screen.itemId}`}
             token={token}
             kind={screen.kind}
             itemId={screen.itemId}
+            itemNavigation={screen.itemNavigation}
+            onNavigateItem={(target, itemNavigation) =>
+              dispatch({
+                type: 'replace',
+                screen: {
+                  ...screen,
+                  kind: target.kind,
+                  itemId: target.id,
+                  label: '',
+                  itemNavigation,
+                },
+              })
+            }
             onTitle={relabel}
             onEdit={() =>
               dispatch({

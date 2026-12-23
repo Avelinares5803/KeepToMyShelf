@@ -201,10 +201,10 @@ test('filters by no status, an exact rating and the end year', async () => {
 
   // The year of the end date; an unknown one has no year.
   const number = (name: string) => panel().getByRole('spinbutton', { name, exact: true });
-  await section('Año de fin').click();
-  await expect(number('Año de fin, desde')).toHaveAttribute('placeholder', '2021');
-  await expect(number('Año de fin, hasta')).toHaveAttribute('placeholder', '2024');
-  await number('Año de fin, desde').fill('2022');
+  await section('Año de finalización').click();
+  await expect(number('Año de finalización, desde')).toHaveAttribute('placeholder', '2021');
+  await expect(number('Año de finalización, hasta')).toHaveAttribute('placeholder', '2024');
+  await number('Año de finalización, desde').fill('2022');
   await expectTitles(['Terminado']);
 });
 

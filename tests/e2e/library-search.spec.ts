@@ -150,7 +150,7 @@ test('sorts by every field both ways, always with missing data last', async () =
   await button('Más reciente primero').click();
   await expectOrder(['zelda', 'Ábaco', 'Sin datos', 'Sin nombre 1']);
 
-  await sortField().selectOption({ label: 'Fecha de fin' });
+  await sortField().selectOption({ label: 'Fecha de finalización' });
   await expectOrder(['zelda', 'Ábaco', 'Sin datos', 'Sin nombre 1']);
   await button('Más reciente primero').click();
   await expectOrder(['Ábaco', 'zelda', 'Sin datos', 'Sin nombre 1']);

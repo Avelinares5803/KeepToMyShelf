@@ -302,7 +302,7 @@ describe('ExportService', () => {
         Valoración: '4,5',
         Formato: 'Físico',
         Inicio: '2021-03',
-        Fin: 'Indeterminada',
+        Finalización: 'Indeterminada',
         'Horas jugadas': '45:30',
         'Fechas de lanzamiento': 'Nipón: 2006-04-20 | 2007',
         Géneros: 'Zen | Acuarela',

@@ -199,7 +199,8 @@ export function csvColumns(kind: ItemKind): CsvColumn[] {
     },
     {
       id: 'finishedOn',
-      label: label('Fin', 'End'),
+      label: label('Finalización', 'Completion'),
+      otherLabels: [label('Fin', 'End')],
       value: (item, context) => usageDate(item.finishedOn, context),
     },
   ];

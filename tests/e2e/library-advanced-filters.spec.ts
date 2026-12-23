@@ -323,7 +323,7 @@ test('finds the items without a status, and by the year they were finished', asy
   await expect(button('Filtros (1)')).toBeVisible();
 
   await builder().getByRole('button', { name: 'Quitar condición', exact: true }).click();
-  await addRow('Año de fin', null, 'al menos');
+  await addRow('Año de finalización', null, 'al menos');
   await builder()
     .locator('.advanced-filters__condition')
     .last()

@@ -32,6 +32,12 @@ export const ArrowLeftIcon = () => (
   </Icon>
 );
 
+export const ArrowRightIcon = () => (
+  <Icon>
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </Icon>
+);
+
 export const SunIcon = () => (
   <Icon>
     <circle cx="12" cy="12" r="4" />

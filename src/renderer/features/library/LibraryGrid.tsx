@@ -47,7 +47,7 @@ interface LibraryGridProps {
   restoreTo: LibraryAnchor | null;
   /** Told when the grid goes away, with the item to return to. */
   onLeave: (anchor: LibraryAnchor | null) => void;
-  onOpenItem: (item: ItemSummary) => void;
+  onOpenItem: (item: ItemSummary, items: readonly ItemSummary[]) => void;
   /**
    * The toolbar that stays at the top of the scrolling area (see LibraryToolbar). The rows under
    * it are hidden, so the item returned to is placed below it, and the one noted is the first
@@ -247,7 +247,7 @@ export function LibraryGrid({
                 coverWidth={cardWidth}
                 showKind={showKind}
                 selected={selection ? selection.selected.has(item.id) : null}
-                onOpen={() => (selection ? selection.onToggle(item.id) : onOpenItem(item))}
+                onOpen={() => (selection ? selection.onToggle(item.id) : onOpenItem(item, items))}
               />
             </div>
           ))}

@@ -20,6 +20,13 @@ export interface ItemSummary {
   readonly cover: ItemCover | null;
 }
 
+export type ItemNavigationEntry = Pick<ItemSummary, 'id' | 'kind'>;
+
+export interface ItemNavigationContext {
+  readonly items: readonly ItemNavigationEntry[];
+  readonly index: number;
+}
+
 /** Enough to show a cover: its thumbnails are served by ktms-media:// by hash. */
 export interface ItemCover {
   readonly sha256: string;

@@ -182,6 +182,10 @@
     },
     "edit": "Editar",
     "editItem": "Editar «{{title}}»",
+    "navigation": {
+      "previous": "Elemento anterior",
+      "next": "Elemento siguiente"
+    },
     "delete": "Eliminar",
     "deleteConfirm": "¿Seguro que quieres eliminar «{{title}}»? Se enviará a la papelera.",
     "markFavorite": "Marcar como favorito",
@@ -869,7 +873,9 @@
       "allTitle": "Imágenes de «{{title}}» ({{count}})",
       "position": "Imagen {{number}} de {{count}}",
       "previous": "Imagen anterior",
-      "next": "Imagen siguiente"
+      "next": "Imagen siguiente",
+      "actualSize": "Ver a tamaño real",
+      "fit": "Ajustar a la ventana"
     },
     "import": {
       "title": "Añadir «{{name}}»",

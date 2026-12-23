@@ -32,7 +32,7 @@ interface CollectionScreenProps {
   columns: number;
   onColumnsChange: (columns: number) => void;
   imageImport: ImageImportOptions;
-  onOpenItem: (item: ItemSummary) => void;
+  onOpenItem: (item: ItemSummary, items: readonly ItemSummary[]) => void;
   onDeleted: () => void;
   /** Reports the collection's name so the breadcrumbs can show it. */
   onTitle: (name: string) => void;

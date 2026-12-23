@@ -103,7 +103,7 @@ test('shows covers in the library and the trash, and only the title without one'
 test('shows the cover and the images in the detail view, and opens them full screen', async () => {
   await addGame(
     'Chrono Trigger',
-    [await imageFile(300, 600), await imageFile(800, 400), await imageFile(500, 500)],
+    [await imageFile(300, 600), await imageFile(800, 400), await imageFile(1800, 1200)],
     await imageFile(400, 600),
   );
 
@@ -126,6 +126,29 @@ test('shows the cover and the images in the detail view, and opens them full scr
   const viewer = (number: number) => page.getByRole('dialog', { name: `Imagen ${number} de 3` });
   await expect(viewer(1)).toBeVisible();
   await expect(viewer(1).getByRole('button', { name: 'Cerrar', exact: true })).toBeFocused();
+  for (const name of ['Cerrar', 'Imagen anterior', 'Imagen siguiente']) {
+    const control = viewer(1).getByRole('button', { name, exact: true });
+    const centerOffset = await control.evaluate((element) => {
+      type Box = { left: number; top: number; width: number; height: number };
+      const button = element as unknown as {
+        getBoundingClientRect: () => Box;
+        querySelector: (selector: string) => {
+          getBoundingClientRect: () => Box;
+          getAttribute: (name: string) => string | null;
+        } | null;
+      };
+      const icon = button.querySelector('svg');
+      if (icon === null) return null;
+      const buttonBox = button.getBoundingClientRect();
+      const iconBox = icon.getBoundingClientRect();
+      return {
+        x: Math.abs(buttonBox.left + buttonBox.width / 2 - (iconBox.left + iconBox.width / 2)),
+        y: Math.abs(buttonBox.top + buttonBox.height / 2 - (iconBox.top + iconBox.height / 2)),
+      };
+    });
+    expect(centerOffset?.x).toBeLessThanOrEqual(0.5);
+    expect(centerOffset?.y).toBeLessThanOrEqual(0.5);
+  }
   await expect(viewer(1).getByRole('img')).toHaveAttribute('src', /^ktms-media:\/\/file\//);
   await expect(viewer(1).getByRole('button', { name: 'Imagen anterior' })).toBeDisabled();
 
@@ -134,6 +157,70 @@ test('shows the cover and the images in the detail view, and opens them full scr
   await expect.poll(() => loaded(viewer(2).getByRole('img'))).toBe(true);
   await viewer(2).getByRole('button', { name: 'Imagen siguiente' }).click();
   await expect(viewer(3)).toBeVisible();
+  const largeImage = viewer(3).getByRole('img');
+  await expect.poll(() => loaded(largeImage)).toBe(true);
+  await expect(viewer(3).getByRole('button', { name: 'Ver a tamaño real' })).toBeVisible();
+  const fittedImage = await largeImage.evaluate((element) => {
+    const image = element as unknown as {
+      naturalWidth: number;
+      getBoundingClientRect: () => {
+        x: number;
+        y: number;
+        right: number;
+        bottom: number;
+        width: number;
+      };
+    };
+    const { x, y, right, bottom, width } = image.getBoundingClientRect();
+    return {
+      x,
+      y,
+      right,
+      bottom,
+      width,
+      naturalWidth: image.naturalWidth,
+    };
+  });
+  const viewport = await page.evaluate(() => {
+    const browserWindow = globalThis as unknown as { innerWidth: number; innerHeight: number };
+    return { width: browserWindow.innerWidth, height: browserWindow.innerHeight };
+  });
+  expect(fittedImage.x).toBeGreaterThanOrEqual(0);
+  expect(fittedImage.y).toBeGreaterThanOrEqual(0);
+  expect(fittedImage.right).toBeLessThanOrEqual(viewport.width);
+  expect(fittedImage.bottom).toBeLessThanOrEqual(viewport.height);
+  expect(fittedImage.width).toBeLessThan(fittedImage.naturalWidth);
+
+  await viewer(3).getByRole('button', { name: 'Ver a tamaño real' }).click();
+  await expect(viewer(3).getByRole('button', { name: 'Ajustar a la ventana' })).toBeVisible();
+  const actualSize = await largeImage.evaluate((element) => {
+    const image = element as unknown as {
+      naturalWidth: number;
+      naturalHeight: number;
+      getBoundingClientRect: () => { width: number; height: number };
+      parentElement: {
+        scrollWidth: number;
+        clientWidth: number;
+        scrollHeight: number;
+        clientHeight: number;
+      };
+    };
+    const { width, height } = image.getBoundingClientRect();
+    const stage = image.parentElement;
+    return {
+      width,
+      height,
+      naturalWidth: image.naturalWidth,
+      naturalHeight: image.naturalHeight,
+      hasOverflow: stage.scrollWidth > stage.clientWidth || stage.scrollHeight > stage.clientHeight,
+    };
+  });
+  expect(actualSize.width).toBe(actualSize.naturalWidth);
+  expect(actualSize.height).toBe(actualSize.naturalHeight);
+  expect(actualSize.hasOverflow).toBe(true);
+
+  await viewer(3).getByRole('button', { name: 'Ajustar a la ventana' }).click();
+  await expect(viewer(3).getByRole('button', { name: 'Ver a tamaño real' })).toBeVisible();
   await expect(viewer(3).getByRole('button', { name: 'Imagen siguiente' })).toBeDisabled();
   await page.keyboard.press('ArrowLeft');
   await expect(viewer(2)).toBeVisible();

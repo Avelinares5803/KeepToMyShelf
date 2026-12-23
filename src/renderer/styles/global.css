@@ -1364,6 +1364,10 @@ h1 {
   color: #f5f5f7;
 }
 
+.viewer {
+  overflow: hidden;
+}
+
 .viewer::backdrop,
 .gallery::backdrop {
   background: rgb(0 0 0 / 70%);
@@ -1381,10 +1385,20 @@ h1 {
 .viewer__image {
   display: block;
   width: auto;
-  max-width: 100%;
+  max-width: calc(100vw - 9rem);
   height: auto;
-  max-height: 100%;
+  max-height: calc(100dvh - 7rem);
   object-fit: contain;
+}
+
+.viewer--actual-size .viewer__stage {
+  display: block;
+  overflow: auto;
+}
+
+.viewer--actual-size .viewer__image {
+  max-width: none;
+  max-height: none;
 }
 
 .viewer__missing {
@@ -1404,9 +1418,18 @@ h1 {
   background: rgb(255 255 255 / 10%);
   color: #f5f5f7;
   font: inherit;
-  font-size: 1.6rem;
-  line-height: 1;
   cursor: pointer;
+}
+
+.viewer__icon {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
 }
 
 .viewer__button:hover:not(:disabled),
@@ -1428,6 +1451,16 @@ h1 {
   position: absolute;
   top: 0.75rem;
   right: 0.75rem;
+}
+
+.viewer__fit {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  width: auto;
+  padding: 0 0.9rem;
+  font-size: 0.9rem;
+  white-space: nowrap;
 }
 
 .viewer__previous,

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ItemRole } from '../../../core/catalogs/catalogs';
 import { formatPartialDate, localDayOf } from '../../../core/dates/format-date';
@@ -7,7 +7,11 @@ import { formatDuration } from '../../../core/items/duration';
 import type { SongType } from '../../../core/items/item-songs';
 import { toOwnershipFormat } from '../../../core/items/ownership';
 import type { Language } from '../../../shared/settings';
-import type { ItemDetails } from '../../../shared/items';
+import type {
+  ItemDetails,
+  ItemNavigationContext,
+  ItemNavigationEntry,
+} from '../../../shared/items';
 import type { ItemKind } from '../../../shared/content';
 import type { MediaAttachment } from '../../../shared/media';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
@@ -17,7 +21,14 @@ import { ImageStrip } from '../media/ImageStrip';
 import { ImageViewer } from '../media/ImageViewer';
 import { Thumbnail } from '../media/Thumbnail';
 import type { CollectionName } from '../../../shared/collections';
-import { CollectionIcon, HeartIcon, PencilIcon, TrashIcon } from '../../components/icons';
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  CollectionIcon,
+  HeartIcon,
+  PencilIcon,
+  TrashIcon,
+} from '../../components/icons';
 import { ItemCollectionsDialog } from '../collections/ItemCollectionsDialog';
 import { errorMessage, unwrap } from '../../lib/ipc';
 import { useLoad } from '../../lib/use-load';
@@ -42,6 +53,8 @@ interface ItemDetailScreenProps {
   /** Reports the visible title so the breadcrumbs can show it. */
   onTitle: (title: string) => void;
   onOpenCollection: (collection: CollectionName) => void;
+  itemNavigation: ItemNavigationContext | undefined;
+  onNavigateItem: (target: ItemNavigationEntry, itemNavigation: ItemNavigationContext) => void;
 }
 
 export function ItemDetailScreen(props: ItemDetailScreenProps) {
@@ -91,6 +104,8 @@ function ItemDetail({
   onChanged,
   onOpenCollection,
   onCollectionsChanged,
+  itemNavigation,
+  onNavigateItem,
 }: ItemDetailScreenProps & {
   item: ItemDetails;
   cover: MediaAttachment | null;
@@ -113,6 +128,48 @@ function ItemDetail({
   const [seeingAll, setSeeingAll] = useState(false);
   const [choosingCollections, setChoosingCollections] = useState(false);
   const viewGallery = (index: number) => setViewing({ images, index });
+  const canNavigate = itemNavigation !== undefined && itemNavigation.items.length > 1;
+  const navigateItem = useCallback(
+    (offset: -1 | 1) => {
+      if (itemNavigation === undefined || itemNavigation.items.length < 2) return;
+      const index =
+        (itemNavigation.index + offset + itemNavigation.items.length) % itemNavigation.items.length;
+      const target = itemNavigation.items[index];
+      if (target === undefined) return;
+      onNavigateItem(target, { ...itemNavigation, index });
+    },
+    [itemNavigation, onNavigateItem],
+  );
+
+  useEffect(() => {
+    if (!canNavigate) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey
+      )
+        return;
+      const offset = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
+      if (offset === 0 || document.querySelector('dialog[open]') !== null) return;
+      const target = event.target;
+      if (
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        (target instanceof HTMLElement && target.isContentEditable)
+      ) {
+        return;
+      }
+      event.preventDefault();
+      navigateItem(offset);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [canNavigate, navigateItem]);
+
   const language = i18n.language as Language;
   const formatDate = (value: UsageDate) =>
     value.kind === 'unknown' ? t('items.dates.unknown') : formatPartialDate(value.date, language);
@@ -180,6 +237,28 @@ function ItemDetail({
       <header className="item-detail__header">
         <h1>{title}</h1>
         <div className="item-detail__actions">
+          {canNavigate && (
+            <>
+              <button
+                type="button"
+                className="icon-button"
+                aria-label={t('items.navigation.previous')}
+                title={t('items.navigation.previous')}
+                onClick={() => navigateItem(-1)}
+              >
+                <ArrowLeftIcon />
+              </button>
+              <button
+                type="button"
+                className="icon-button"
+                aria-label={t('items.navigation.next')}
+                title={t('items.navigation.next')}
+                onClick={() => navigateItem(1)}
+              >
+                <ArrowRightIcon />
+              </button>
+            </>
+          )}
           <button
             type="button"
             className={`icon-button${item.isFavorite ? ' icon-button--active' : ''}`}

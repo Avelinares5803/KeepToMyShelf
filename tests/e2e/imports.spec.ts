@@ -243,7 +243,7 @@ test('imports a CSV file, leaving out the rows chosen among those that exist', a
 
 test('lists the errors of a CSV file by row and column, and imports nothing', async () => {
   await chooseOpenPath(
-    writeCsv('mal.csv', ['Título;Valoración;Fin', 'Okami;4,5;2021', 'Ico;7;ayer']),
+    writeCsv('mal.csv', ['Título;Valoración;Finalización', 'Okami;4,5;2021', 'Ico;7;ayer']),
   );
   await csvButton().click();
   const alert = section().getByRole('alert');
@@ -252,7 +252,7 @@ test('lists the errors of a CSV file by row and column, and imports nothing', as
   );
   await expect(alert.getByRole('listitem')).toHaveText([
     'Fila 3, «Valoración»: La valoración va de 0,5 a 5 estrellas, en medias estrellas.',
-    'Fila 3, «Fin»: Escribe la fecha como AAAA, AAAA-MM o AAAA-MM-DD, o «Indeterminada».',
+    'Fila 3, «Finalización»: Escribe la fecha como AAAA, AAAA-MM o AAAA-MM-DD, o «Indeterminada».',
   ]);
 
   // A file of games chosen as movies says so.

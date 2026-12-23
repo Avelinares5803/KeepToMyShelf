@@ -76,7 +76,7 @@
         "screen": "Año de estreno",
         "anime": "Año de emisión"
       },
-      "finishedYear": "Año de fin",
+      "finishedYear": "Año de finalización",
       "from": "Desde",
       "to": "Hasta",
       "fromField": "{{field}}, desde",
@@ -146,7 +146,7 @@
       "airDate": "Fecha de emisión",
       "releaseOrPremiereDate": "Fecha de lanzamiento, estreno o emisión",
       "startedOn": "Fecha de inicio",
-      "finishedOn": "Fecha de fin",
+      "finishedOn": "Fecha de finalización",
       "direction": {
         "text": {
           "asc": "A-Z",
@@ -266,7 +266,7 @@
       "screen": "Fechas de visionado",
       "anime": "Fechas de visionado",
       "start": "Inicio",
-      "end": "Fin",
+      "end": "Finalización",
       "day": "Día",
       "month": "Mes",
       "year": "Año",

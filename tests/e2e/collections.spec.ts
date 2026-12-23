@@ -212,7 +212,7 @@ test('sorts a collection by when each item was added to it', async () => {
     'Valoración',
     'Fecha de lanzamiento',
     'Fecha de inicio',
-    'Fecha de fin',
+    'Fecha de finalización',
   ]);
 });
 

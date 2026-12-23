@@ -301,7 +301,7 @@ describe('readCsvItems', () => {
     const errors = errorsOf(
       'game',
       sheet(
-        'Título;Valoración;Estado;Inicio;Fin;Horas jugadas;Favorito;Formato;Añadido el',
+        'Título;Valoración;Estado;Inicio;Finalización;Horas jugadas;Favorito;Formato;Añadido el',
         'Bien;4;En curso;2020;2021;10:00;No;Físico;2025-01-01',
         'Mal;0;Jugando;2021-13;ayer;10:75;quizá;Caja;06/05/2025',
         'Fechas;;;2022;2021;;;;',
@@ -311,13 +311,13 @@ describe('readCsvItems', () => {
       { row: 3, column: 'Valoración', code: 'import.csv_invalid_rating' },
       { row: 3, column: 'Estado', code: 'import.csv_invalid_status' },
       { row: 3, column: 'Inicio', code: 'import.csv_invalid_date' },
-      { row: 3, column: 'Fin', code: 'import.csv_invalid_date' },
+      { row: 3, column: 'Finalización', code: 'import.csv_invalid_date' },
       { row: 3, column: 'Horas jugadas', code: 'import.csv_invalid_hours' },
       { row: 3, column: 'Favorito', code: 'import.csv_invalid_yes_no' },
       { row: 3, column: 'Formato', code: 'import.csv_invalid_format' },
       { row: 3, column: 'Añadido el', code: 'import.csv_invalid_added_on' },
       // The rules of the item form apply too.
-      { row: 4, column: 'Fin', code: 'date.end_before_start' },
+      { row: 4, column: 'Finalización', code: 'date.end_before_start' },
     ]);
   });
 

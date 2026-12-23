@@ -70,7 +70,7 @@ test('creates, shows and edits items, hiding empty fields and guarding unsaved c
   const start = page.getByRole('group', { name: 'Inicio' });
   await start.getByLabel('Mes').selectOption('3');
   await start.getByLabel('Año').fill('1995');
-  await page.getByRole('group', { name: 'Fin' }).getByLabel('Indeterminada').check();
+  await page.getByRole('group', { name: 'Finalización' }).getByLabel('Indeterminada').check();
   await page.getByLabel('Horas', { exact: true }).fill('45');
   await page.getByLabel('Minutos').fill('30');
   await page.getByLabel('Notas').fill('Final 13 de 13');
@@ -86,7 +86,7 @@ test('creates, shows and edits items, hiding empty fields and guarding unsaved c
     'Terminado · Rejugado',
     'Físico',
     'Inicio: 03/1995',
-    'Fin: Indeterminada',
+    'Finalización: Indeterminada',
     '45:30',
     'Final 13 de 13',
   ]) {
@@ -130,12 +130,12 @@ test('creates, shows and edits items, hiding empty fields and guarding unsaved c
   // Invalid data shows a translated error next to the field and keeps the form open.
   await button('Chrono Trigger (SNES) Favorito').click();
   await button('Editar').click();
-  await page.getByRole('group', { name: 'Fin' }).getByLabel('Indeterminada').uncheck();
-  await page.getByRole('group', { name: 'Fin' }).getByLabel('Año').fill('1990');
+  await page.getByRole('group', { name: 'Finalización' }).getByLabel('Indeterminada').uncheck();
+  await page.getByRole('group', { name: 'Finalización' }).getByLabel('Año').fill('1990');
   await button('Guardar').click();
   await expect(page.getByRole('alert')).toHaveText('Revisa el campo marcado.');
   await expect(
-    page.getByRole('group', { name: 'Fin' }).getByLabel('Año'),
+    page.getByRole('group', { name: 'Finalización' }).getByLabel('Año'),
   ).toHaveAccessibleDescription('La fecha de finalización no puede ser anterior a la de comienzo.');
   await button('Cancelar').click();
   await unsaved.getByRole('button', { name: 'Descartar cambios' }).click();

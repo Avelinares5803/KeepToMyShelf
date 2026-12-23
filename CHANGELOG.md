@@ -6,6 +6,20 @@ Todos los cambios importantes de KeepToMyShelf, en español y en inglés. El for
 
 ## [Unreleased]
 
+## [2.0.4] - 2026-12-23
+
+### Español
+
+#### Cambiado
+
+- El visor de imágenes ahora las abre ajustadas y centradas en la ventana, con opción de verlas a tamaño real. Los iconos de cerrar y navegar quedan centrados.
+
+### English
+
+#### Changed
+
+- The image viewer now opens images fitted and centered in the window, with an option to view them at actual size. The close and navigation icons are centered.
+
 ## [2.0.3] - 2026-12-23
 
 ### Español
@@ -274,7 +288,8 @@ First published version.
 - The window **opens as it was closed** (size, position, maximized or full screen). **Full screen** with F11 or a button.
 - **Installer** for Windows 10 and 11, per user and with no administrator rights, and a **portable version** in a `.zip` that keeps its data next to the `.exe`.
 
-[Unreleased]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v2.0.3...HEAD
+[Unreleased]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v2.0.4...HEAD
+[2.0.4]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v2.0.3...v2.0.4
 [2.0.3]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v2.0.2...v2.0.3
 [2.0.2]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v2.0.0...v2.0.1

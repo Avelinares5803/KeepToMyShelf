@@ -205,7 +205,7 @@ Los canales IPC (elegir archivos, importar, ordenar…) van en la F6-B, junto co
 
 - **Cuadrícula de la biblioteca:** tarjetas de ancho fijo (unos 10 rem) **alineadas por abajo, como libros en una estantería**. Los títulos quedan a la misma altura y cada portada conserva su forma.
 - **Ficha:** la portada se muestra grande a la izquierda de los datos (encima en ventanas estrechas) y abre el visor. La sección «Multimedia» va al final, antes de «Añadido el», con las imágenes de la galería en su orden (desde la F6-B3, la portada no se repite ahí salvo que también esté en la galería).
-- **Visor a pantalla completa** con fondo oscuro, flechas, contador y teclado (←, →, Esc). Muestra el archivo completo, no la miniatura. Desde la F6-B3, la portada se abre sola en el visor, y una imagen de la galería abre la galería.
+- **Visor a pantalla completa** con fondo oscuro, flechas, contador y teclado (←, →, Esc). Muestra el archivo completo, no la miniatura. Se abre ajustando y centrando la imagen en la ventana; un control permite verla a tamaño real, con desplazamiento si hace falta. Al cambiar de imagen vuelve al ajuste. Desde la F6-B3, la portada se abre sola en el visor, y una imagen de la galería abre la galería.
 - **Papelera:** cada fila muestra una miniatura pequeña de la portada, si la tiene, para reconocer lo que se va a eliminar.
 - ~~**La portada siempre es la imagen 1**~~: sustituido en la F6-B3 por la portada independiente.
 

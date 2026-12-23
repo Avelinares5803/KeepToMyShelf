@@ -869,7 +869,9 @@
       "allTitle": "Images of “{{title}}” ({{count}})",
       "position": "Image {{number}} of {{count}}",
       "previous": "Previous image",
-      "next": "Next image"
+      "next": "Next image",
+      "actualSize": "View at actual size",
+      "fit": "Fit to window"
     },
     "import": {
       "title": "Add “{{name}}”",

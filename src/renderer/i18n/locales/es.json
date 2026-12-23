@@ -869,7 +869,9 @@
       "allTitle": "Imágenes de «{{title}}» ({{count}})",
       "position": "Imagen {{number}} de {{count}}",
       "previous": "Imagen anterior",
-      "next": "Imagen siguiente"
+      "next": "Imagen siguiente",
+      "actualSize": "Ver a tamaño real",
+      "fit": "Ajustar a la ventana"
     },
     "import": {
       "title": "Añadir «{{name}}»",

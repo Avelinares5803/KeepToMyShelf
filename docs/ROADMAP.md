@@ -30,27 +30,27 @@ Aplicación de escritorio **local, sin servidor y sin conexión obligatoria** pa
 
 ## 2. Estado de las fases
 
-| Fase                           | Contenido                                                                                                                                             | Estado                              |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| F0 Fundaciones                 | Proyecto base, calidad (ESLint, Prettier, TypeScript estricto, Vitest), CI en Windows y Linux, empaquetado validado con rutas con «á»                 | ✅ Hecha                            |
-| F1 Núcleo                      | Fechas parciales, normalización de texto, nombres provisionales, conexión SQLite, migrador                                                            | ✅ Hecha                            |
-| F2 Perfiles                    | `app.db`, crear, abrir, renombrar y eliminar perfiles, sesión con token                                                                               | ✅ Hecha                            |
-| F3 Estructura de la UI         | Navegación, barra superior, i18n en tiempo real, tema claro/oscuro, pantalla de modos                                                                 | ✅ Hecha                            |
-| F4 Elementos                   | Los tres tipos: alta, ficha, edición, papelera                                                                                                        | ✅ Hecha                            |
-| F5 Catálogos                   | Catálogos, relaciones, fechas de lanzamiento, pantalla «Catálogos», autocompletado, países de origen y listas iniciales                               | ✅ Hecha (PR #12 a #19 y #23)       |
-| F6 Multimedia                  | Portadas, galería, PDF, miniaturas, protocolo seguro                                                                                                  | ✅ Hecha (PR #25 a #28 y la F6-C)   |
-| F7 Búsqueda y filtros          | Buscador, filtros AND/OR, ordenación, cuadrícula virtualizada                                                                                         | ✅ Hecha (PR #33 a #36 y la F7-E)   |
-| F8 Películas y series          | Absorbida por completo: la F4 hizo los tres tipos y la F5 sus papeles (dirección, reparto, productoras). Revisada el 2026-11-07: no quedaba nada      | ✅ Hecha (sin entregas propias)     |
-| F9 Colecciones                 | Colecciones mixtas con portada                                                                                                                        | ✅ Hecha (PR #38, #39 y la F9-C)    |
-| F10 Personalización            | Fondos predeterminados e importados, desenfoque y atenuación                                                                                          | ✅ Hecha (PR #45 a #48 y la F10-C2) |
-| F11 Copias de seguridad        | Copia y restauración manual, copia antes de borrar un perfil                                                                                          | ✅ Hecha (F11-A, PR #52 y F11-B2)   |
-| F12 Distribución v1.0          | Workflow de release, instalador y portable, documentación final                                                                                       | ✅ Hecha (v1.0.0)                   |
-| v1.1 Uso diario                | Orden natural, filtros numéricos, mejoras de colecciones, tamaño de las portadas, arrastrar y soltar, versión 1.1.0                                   | ✅ Hecha (v1.1.1)                   |
-| v1.2 Catálogos y formularios   | Errores por campo en el formulario, fusionar valores duplicados, copiar catálogos de otro perfil, versión 1.2.0                                       | ✅ Hecha (v1.2.0)                   |
-| v1.3 Tus datos                 | Copias programadas, exportar e importar (JSON y CSV), estadísticas, versión 1.3.0                                                                     | ✅ Hecha (v1.3.0)                   |
-| v1.4 Moverse por la biblioteca | Desplegable con buscador en los filtros avanzados, barra de herramientas fija, filtros nuevos, estadísticas que llevan a la biblioteca, versión 1.4.0 | ✅ Hecha (v1.4.1)                   |
-| v2.0 Anime                     | El anime como cuarto tipo: migración que rehace `item`, el anime en toda la app y en los datos, versión 2.0.0                                         | ✅ Hecha (v2.0.2)                   |
-| v2.1 Navegación entre elementos | Recorrer los resultados filtrados de bibliotecas y colecciones desde la ficha, versión 2.1.0                                                        | ✅ Hecha (preparada para release)   |
+| Fase                            | Contenido                                                                                                                                             | Estado                              |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| F0 Fundaciones                  | Proyecto base, calidad (ESLint, Prettier, TypeScript estricto, Vitest), CI en Windows y Linux, empaquetado validado con rutas con «á»                 | ✅ Hecha                            |
+| F1 Núcleo                       | Fechas parciales, normalización de texto, nombres provisionales, conexión SQLite, migrador                                                            | ✅ Hecha                            |
+| F2 Perfiles                     | `app.db`, crear, abrir, renombrar y eliminar perfiles, sesión con token                                                                               | ✅ Hecha                            |
+| F3 Estructura de la UI          | Navegación, barra superior, i18n en tiempo real, tema claro/oscuro, pantalla de modos                                                                 | ✅ Hecha                            |
+| F4 Elementos                    | Los tres tipos: alta, ficha, edición, papelera                                                                                                        | ✅ Hecha                            |
+| F5 Catálogos                    | Catálogos, relaciones, fechas de lanzamiento, pantalla «Catálogos», autocompletado, países de origen y listas iniciales                               | ✅ Hecha (PR #12 a #19 y #23)       |
+| F6 Multimedia                   | Portadas, galería, PDF, miniaturas, protocolo seguro                                                                                                  | ✅ Hecha (PR #25 a #28 y la F6-C)   |
+| F7 Búsqueda y filtros           | Buscador, filtros AND/OR, ordenación, cuadrícula virtualizada                                                                                         | ✅ Hecha (PR #33 a #36 y la F7-E)   |
+| F8 Películas y series           | Absorbida por completo: la F4 hizo los tres tipos y la F5 sus papeles (dirección, reparto, productoras). Revisada el 2026-11-07: no quedaba nada      | ✅ Hecha (sin entregas propias)     |
+| F9 Colecciones                  | Colecciones mixtas con portada                                                                                                                        | ✅ Hecha (PR #38, #39 y la F9-C)    |
+| F10 Personalización             | Fondos predeterminados e importados, desenfoque y atenuación                                                                                          | ✅ Hecha (PR #45 a #48 y la F10-C2) |
+| F11 Copias de seguridad         | Copia y restauración manual, copia antes de borrar un perfil                                                                                          | ✅ Hecha (F11-A, PR #52 y F11-B2)   |
+| F12 Distribución v1.0           | Workflow de release, instalador y portable, documentación final                                                                                       | ✅ Hecha (v1.0.0)                   |
+| v1.1 Uso diario                 | Orden natural, filtros numéricos, mejoras de colecciones, tamaño de las portadas, arrastrar y soltar, versión 1.1.0                                   | ✅ Hecha (v1.1.1)                   |
+| v1.2 Catálogos y formularios    | Errores por campo en el formulario, fusionar valores duplicados, copiar catálogos de otro perfil, versión 1.2.0                                       | ✅ Hecha (v1.2.0)                   |
+| v1.3 Tus datos                  | Copias programadas, exportar e importar (JSON y CSV), estadísticas, versión 1.3.0                                                                     | ✅ Hecha (v1.3.0)                   |
+| v1.4 Moverse por la biblioteca  | Desplegable con buscador en los filtros avanzados, barra de herramientas fija, filtros nuevos, estadísticas que llevan a la biblioteca, versión 1.4.0 | ✅ Hecha (v1.4.1)                   |
+| v2.0 Anime                      | El anime como cuarto tipo: migración que rehace `item`, el anime en toda la app y en los datos, versión 2.0.0                                         | ✅ Hecha (v2.0.2)                   |
+| v2.1 Navegación entre elementos | Recorrer los resultados filtrados de bibliotecas y colecciones desde la ficha, versión 2.1.0                                                          | ✅ Hecha (preparada para release)   |
 
 Cada fase se divide en entregas pequeñas (F5-A, F5-B…), cada una con su rama y su PR. Desde la v1.0, las entregas se nombran por versión (v1.1-A, v1.1-B…).
 

@@ -6,6 +6,20 @@ Todos los cambios importantes de KeepToMyShelf, en español y en inglés. El for
 
 ## [Unreleased]
 
+## [2.0.2] - 2026-12-23
+
+### Español
+
+#### Cambiado
+
+- Actualizados los componentes de la app: Electron 45.7.0 (que incluye Chromium y Node.js), TanStack Virtual 3.15.1 e i18next 27.2.13. No cambian las funciones ni el formato de los datos.
+
+### English
+
+#### Changed
+
+- Updated the app's components: Electron 45.7.0 (which includes Chromium and Node.js), TanStack Virtual 3.15.1 and i18next 27.2.13. Features and the data format do not change.
+
 ## [2.0.1] - 2026-12-16
 
 ### Español
@@ -246,7 +260,8 @@ First published version.
 - The window **opens as it was closed** (size, position, maximized or full screen). **Full screen** with F11 or a button.
 - **Installer** for Windows 10 and 11, per user and with no administrator rights, and a **portable version** in a `.zip` that keeps its data next to the `.exe`.
 
-[Unreleased]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v2.0.1...HEAD
+[Unreleased]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v2.0.2...HEAD
+[2.0.2]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v1.4.1...v2.0.0
 [1.4.1]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v1.4.0...v1.4.1

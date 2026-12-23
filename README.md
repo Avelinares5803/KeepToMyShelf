@@ -4,19 +4,6 @@
 
 Aplicación de escritorio para organizar tu colección de **videojuegos, películas, series y anime**: portadas, valoraciones, seguimiento, filtros, colecciones y perfiles independientes. Funciona sin conexión: todo se queda en tu equipo, sin cuentas y sin internet.
 
-Es el proyecto de mi Trabajo de Fin de Máster (TFM): una aplicación completa, publicada y mantenida, con su documentación, sus pruebas automáticas y su integración continua.
-
-## Entrega del TFM
-
-| Recurso                 | Acceso                                                                                                                                                                                                    |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Código fuente (público) | [github.com/Avelinares5803/KeepToMyShelf](https://github.com/Avelinares5803/KeepToMyShelf)                                                                                                                |
-| Aplicación publicada    | [Última versión en GitHub Releases](https://github.com/Avelinares5803/KeepToMyShelf/releases/latest) (ver [Despliegue](#despliegue))                                                                      |
-| Datos de demostración   | [docs/tfm/KeepToMyShelf-demo.zip](docs/tfm/KeepToMyShelf-demo.zip), una copia de seguridad para restaurar en la app (ver [Acceso y datos de prueba](#acceso-y-datos-de-prueba))                           |
-| Presentación (slides)   | [Google Slides](https://docs.google.com/presentation/d/1RBJO_1QtIojgCvnDsLN5p3ROIWIYPCWCo3In9Lsqli4/edit?usp=sharing), y en PDF en [docs/tfm/KeepToMyShelf-slides.pdf](docs/tfm/KeepToMyShelf-slides.pdf) |
-| Vídeo de la explicación | [youtu.be/QCBE0GSKGCE](https://youtu.be/QCBE0GSKGCE)                                                                                                                                                      |
-| Usuario y contraseña    | No hacen falta: la app no tiene login (ver [Acceso y datos de prueba](#acceso-y-datos-de-prueba))                                                                                                         |
-
 ## Funcionalidades
 
 - **Perfiles:** cada persona tiene su propia biblioteca, sus catálogos, sus colecciones y sus preferencias.
@@ -96,7 +83,7 @@ Cada versión se publica con un proceso automático ([RELEASING.es.md](docs/RELE
 
 **La app no tiene login, ni usuarios ni contraseñas.** Al abrirla por primera vez, se crea un perfil con el nombre que quieras; cada perfil es una biblioteca independiente en el mismo equipo.
 
-**Datos de demostración:** para probarla con una biblioteca ya rellena, descarga [docs/tfm/KeepToMyShelf-demo.zip](docs/tfm/KeepToMyShelf-demo.zip) (botón «Download raw file» en GitHub). Es una copia de seguridad de un perfil «Demo» con 27 elementos de los cuatro tipos, tres colecciones, un elemento en la papelera y datos variados para probar los filtros y las estadísticas. Las portadas son imágenes generadas, no carátulas oficiales.
+**Datos de demostración:** para probarla con una biblioteca ya rellena, descarga [docs/demo/KeepToMyShelf-demo.zip](docs/demo/KeepToMyShelf-demo.zip) (botón «Download raw file» en GitHub). Es una copia de seguridad de un perfil «Demo» con 27 elementos de los cuatro tipos, tres colecciones, un elemento en la papelera y datos variados para probar los filtros y las estadísticas. Las portadas son imágenes generadas, no carátulas oficiales.
 
 1. Abre KeepToMyShelf. En la pantalla de perfiles (también en la primera, antes de crear ninguno), pulsa **«Restaurar copia de seguridad…»**.
 2. Elige `KeepToMyShelf-demo.zip`. Aparece el mensaje «Perfil «Demo» restaurado.».
@@ -175,12 +162,6 @@ Una versión nueva puede actualizar el formato de tus datos la primera vez que l
 - [CHANGELOG.md](CHANGELOG.md): los cambios de cada versión.
 - [docs/ROADMAP.md](docs/ROADMAP.md): estado del proyecto y decisiones acordadas; las decisiones de arquitectura están en [docs/adr/](docs/adr/) y la especificación original en [docs/SPECIFICATION.md](docs/SPECIFICATION.md).
 - [CLAUDE.md](CLAUDE.md): cómo se trabaja con Claude Code en este proyecto.
-
-## Desarrollo con IA
-
-El proyecto se ha desarrollado con la ayuda de [Claude Code](https://claude.com/claude-code), un asistente de programación con IA de Anthropic. El responsable del proyecto escribió la especificación, decide el alcance y el diseño de cada entrega, aprueba el plan antes de que se implemente, y revisa y fusiona cada pull request. El asistente propone los planes, implementa el código, las pruebas y la documentación, y ejecuta las comprobaciones.
-
-La forma de trabajar está escrita en [CLAUDE.md](CLAUDE.md): un plan aprobado antes de cada tarea, una rama y una PR por entrega, comprobaciones obligatorias antes de cada push y decisiones documentadas en el [ROADMAP](docs/ROADMAP.md) y en los [ADR](docs/adr/). Los commits hechos con el asistente lo indican con la línea `Co-Authored-By`.
 
 ## Licencia
 

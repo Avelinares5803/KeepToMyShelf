@@ -4,19 +4,6 @@
 
 A desktop app to organize your collection of **video games, movies, TV series and anime**: covers, ratings, progress, filters, collections and separate profiles. It works offline: everything stays on your computer, with no account and no internet connection.
 
-It is the project of my Master's Thesis (TFM, _Trabajo de Fin de Máster_): a complete, published and maintained application, with its documentation, automated tests and continuous integration.
-
-## Master's Thesis submission
-
-| Resource              | Access                                                                                                                                                                                                                     |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Source code (public)  | [github.com/Avelinares5803/KeepToMyShelf](https://github.com/Avelinares5803/KeepToMyShelf)                                                                                                                                 |
-| Published app         | [Latest version on GitHub Releases](https://github.com/Avelinares5803/KeepToMyShelf/releases/latest) (see [Deployment](#deployment))                                                                                       |
-| Demo data             | [docs/tfm/KeepToMyShelf-demo.zip](docs/tfm/KeepToMyShelf-demo.zip), a backup to restore in the app (see [Access and test data](#access-and-test-data))                                                                     |
-| Presentation (slides) | [Google Slides](https://docs.google.com/presentation/d/1RBJO_1QtIojgCvnDsLN5p3ROIWIYPCWCo3In9Lsqli4/edit?usp=sharing), and as a PDF in [docs/tfm/KeepToMyShelf-slides.pdf](docs/tfm/KeepToMyShelf-slides.pdf) (in Spanish) |
-| Explanation video     | [youtu.be/QCBE0GSKGCE](https://youtu.be/QCBE0GSKGCE) (in Spanish)                                                                                                                                                          |
-| Username and password | Not needed: the app has no login (see [Access and test data](#access-and-test-data))                                                                                                                                       |
-
 ## Features
 
 - **Profiles:** each person gets their own library, catalogs, collections and preferences.
@@ -96,7 +83,7 @@ Each version is published by an automated process ([RELEASING.md](docs/RELEASING
 
 **The app has no login, users or passwords.** The first time it opens, you create a profile with any name you like; each profile is a separate library on the same computer.
 
-**Demo data:** to try it with a library already filled in, download [docs/tfm/KeepToMyShelf-demo.zip](docs/tfm/KeepToMyShelf-demo.zip) ("Download raw file" button on GitHub). It is a backup of a "Demo" profile, in Spanish, with 27 items of the four kinds, three collections, one item in the trash and varied data to try the filters and statistics. The covers are generated images, not official artwork.
+**Demo data:** to try it with a library already filled in, download [docs/demo/KeepToMyShelf-demo.zip](docs/demo/KeepToMyShelf-demo.zip) ("Download raw file" button on GitHub). It is a backup of a "Demo" profile, in Spanish, with 27 items of the four kinds, three collections, one item in the trash and varied data to try the filters and statistics. The covers are generated images, not official artwork.
 
 1. Open KeepToMyShelf. On the profile screen (also on the first one, before creating any), click **"Restore backup…"**.
 2. Choose `KeepToMyShelf-demo.zip`. The message _Profile “Demo” restored._ appears.
@@ -174,12 +161,6 @@ A new version may update the format of your data the first time it opens it, aft
 - [docs/GIT-WORKFLOW.md](docs/GIT-WORKFLOW.md) and [docs/RELEASING.md](docs/RELEASING.md): branches, pull requests and releases.
 - [CHANGELOG.md](CHANGELOG.md): changes in each version.
 - The project plan ([docs/ROADMAP.md](docs/ROADMAP.md)), the architecture decision records ([docs/adr/](docs/adr/)), the original specification ([docs/SPECIFICATION.md](docs/SPECIFICATION.md)) and [CLAUDE.md](CLAUDE.md) are written in Spanish.
-
-## AI-assisted development
-
-The project has been developed with the help of [Claude Code](https://claude.com/claude-code), an AI coding assistant by Anthropic. The project owner wrote the specification, decides the scope and design of each delivery, approves the plan before it is implemented, and reviews and merges every pull request. The assistant proposes the plans, implements the code, tests and documentation, and runs the checks.
-
-The way of working is written in [CLAUDE.md](CLAUDE.md) (in Spanish): an approved plan before each task, one branch and one PR per delivery, mandatory checks before every push, and decisions recorded in the [ROADMAP](docs/ROADMAP.md) and the [ADRs](docs/adr/). Commits made with the assistant say so with a `Co-Authored-By` line.
 
 ## License
 

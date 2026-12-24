@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { EMPTY_ITEM_DRAFT } from '../../../src/core/items/item-draft';
 import { createMediaProtocolHandler, parseMediaUrl } from '../../../src/main/media-protocol';
 import type { MediaAttachment } from '../../../src/shared/media';
-import { PDF_BYTES, pngImage, writeFile } from '../../support/media-files';
+import { PDF_BYTES, pngImage, solidPng, writeFile } from '../../support/media-files';
 import { createProfileFixture, type ProfileFixture } from '../../support/profile-fixture';
 
 const SHA = 'ab'.repeat(32);
@@ -153,7 +153,7 @@ describe('ktms-media:// handler', () => {
   });
 
   it('never serves the kept originals, only the files items use', async () => {
-    const original = await pngImage(900, 300);
+    const original = await solidPng(900, 300);
     await attach('optimizada.png', original, 'optimized_with_original');
     const { createHash } = await import('node:crypto');
     const originalSha = createHash('sha256').update(original).digest('hex');
@@ -237,7 +237,7 @@ describe('ktms-media:// handler', () => {
     });
 
     it('never serves the kept original of a background', async () => {
-      const original = await pngImage(900, 300);
+      const original = await solidPng(900, 300);
       await importBackground('fondo.png', original, 'optimized_with_original');
       const { createHash } = await import('node:crypto');
       const originalSha = createHash('sha256').update(original).digest('hex');

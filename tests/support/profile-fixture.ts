@@ -65,6 +65,8 @@ export interface ProfileFixture {
   advanceDays(days: number): void;
   /** Folders "opened in the file explorer", in order. */
   readonly openedFolders: string[];
+  /** Managed files shown in the file explorer, in order. */
+  readonly revealedFiles: string[];
   /** Temporary folder for test files outside the app's data folder (e.g. files to import). */
   readonly scratchDir: string;
   /** Where the copies of opened documents go. */
@@ -103,6 +105,7 @@ export function createProfileFixture(): ProfileFixture {
   // The system viewer is replaced by a recorder.
   const openedDocumentsDir = join(tempDir.path, 'opened-documents');
   const openedFiles: string[] = [];
+  const revealedFiles: string[] = [];
   let viewerAnswer = '';
   const media = new MediaService({
     sessions,
@@ -121,6 +124,7 @@ export function createProfileFixture(): ProfileFixture {
       openedFiles.push(path);
       return Promise.resolve(viewerAnswer);
     },
+    showItemInFolder: (path) => revealedFiles.push(path),
   });
   // The file explorer is replaced by a recorder too.
   const openedFolders: string[] = [];
@@ -186,6 +190,7 @@ export function createProfileFixture(): ProfileFixture {
     sessions,
     settings,
     now,
+    showItemInFolder: (path) => revealedFiles.push(path),
   });
 
   return {
@@ -201,6 +206,7 @@ export function createProfileFixture(): ProfileFixture {
       tick += days * 24 * 60 * 60 * 1000;
     },
     openedFolders,
+    revealedFiles,
     catalogs,
     collections,
     media,

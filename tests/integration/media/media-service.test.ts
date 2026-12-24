@@ -16,6 +16,7 @@ import {
   PDF_BYTES,
   pngImage,
   rotatedJpeg,
+  solidPng,
   SVG_BYTES,
   writeFile,
 } from '../../support/media-files';
@@ -74,7 +75,7 @@ describe('MediaService', () => {
     fx = createProfileFixture();
     profileId = fx.profiles.create({ name: 'Ana' }).profile.id;
     token = fx.sessions.open(profileId).token;
-    bigPng ??= await pngImage(3000, 1500);
+    bigPng ??= await solidPng(3000, 1500);
   });
 
   afterEach(() => {
@@ -99,6 +100,61 @@ describe('MediaService', () => {
       expect(prepared.optimized!.byteSize).toBeGreaterThan(0);
       expect(filesIn(join(mediaDir(), 'files'))).toEqual([]);
       expect(filesIn(join(mediaDir(), 'originals'))).toEqual([]);
+    });
+
+    describe('showing managed files in the explorer', () => {
+      it("shows an item's standalone cover, but refuses another item's image", async () => {
+        const bytes = await pngImage(30, 20);
+        const cover = await prepare('cover.png', bytes);
+        const itemId = fx.items.create(
+          token,
+          'game',
+          { ...EMPTY_ITEM_DRAFT, title: 'Portada' },
+          {
+            cover: { kind: 'prepared', preparedId: cover.id, choice: 'original' },
+          },
+        ).id;
+        const otherItemId = newItem('Otro');
+        const mediaId = fx.media.list(token, itemId).cover!.mediaId;
+        const expected = join(
+          mediaDir(),
+          'files',
+          sha256(bytes).slice(0, 2),
+          `${sha256(bytes)}.png`,
+        );
+
+        fx.media.showImageInFolder(token, itemId, mediaId);
+        await expectCode(
+          () => fx.media.showImageInFolder(token, otherItemId, mediaId),
+          'media.not_attached',
+        );
+        expect(fx.revealedFiles).toEqual([expected]);
+      });
+
+      it('shows collection covers and rejects missing stored files', async () => {
+        const bytes = await pngImage(30, 20);
+        const image = await prepare('collection.png', bytes);
+        const collection = fx.collections.create(token, {
+          name: 'Favoritos',
+          cover: { kind: 'prepared', preparedId: image.id, choice: 'original' },
+        });
+        const coverPath = join(
+          mediaDir(),
+          'files',
+          sha256(bytes).slice(0, 2),
+          `${sha256(bytes)}.png`,
+        );
+
+        fx.media.showCollectionCoverInFolder(token, collection.id);
+        expect(fx.revealedFiles).toEqual([coverPath]);
+
+        rmSync(coverPath);
+        expectCode(
+          () => fx.media.showCollectionCoverInFolder(token, collection.id),
+          'media.file_missing',
+        );
+        expect(fx.revealedFiles).toEqual([coverPath]);
+      });
     });
 
     it('never enlarges an image that already fits, and says so', async () => {
@@ -176,6 +232,7 @@ describe('MediaService', () => {
         limitsFor: () => ({ ...DEFAULT_MEDIA_LIMITS, maxImageBytes: 100, maxDocumentBytes: 1000 }),
         openedDocumentsDir: fx.openedDocumentsDir,
         openWithSystem: () => Promise.resolve(''),
+        showItemInFolder: () => {},
       });
       const image = writeFile(fx.scratchDir, 'grande.png', await pngImage(20, 20));
       const pdf = writeFile(fx.scratchDir, 'pequeño.pdf', PDF_BYTES);
@@ -263,6 +320,59 @@ describe('MediaService', () => {
       expect(media).toMatchObject({ format: 'webp', width: 2000, height: 1000, hasOriginal: true });
       expect(filesIn(join(mediaDir(), 'files'))).toEqual([`${media.sha256}.webp`]);
       expect(filesIn(join(mediaDir(), 'originals'))).toEqual([`${sha256(bigPng)}.png`]);
+    });
+
+    it('keeps exact original bytes for both optimized choices when they save no space', async () => {
+      const source = await pngImage(3000, 1500);
+      const preparation = await prepare('sin-ahorro.png', source);
+      expect(preparation.optimized!.byteSize).toBeGreaterThanOrEqual(preparation.byteSize);
+
+      const withOriginal = fx.media.commitImport(
+        token,
+        preparation.id,
+        newItem('Con original'),
+        'optimized_with_original',
+      );
+      const usedPath = join(
+        mediaDir(),
+        'files',
+        sha256(source).slice(0, 2),
+        `${sha256(source)}.png`,
+      );
+      const originalPath = join(
+        mediaDir(),
+        'originals',
+        sha256(source).slice(0, 2),
+        `${sha256(source)}.png`,
+      );
+      expect(withOriginal).toMatchObject({
+        format: 'png',
+        sha256: sha256(source),
+        hasOriginal: true,
+      });
+      expect(readFileSync(usedPath).equals(source)).toBe(true);
+      expect(readFileSync(originalPath).equals(source)).toBe(true);
+
+      const onlySource = await pngImage(2900, 1400);
+      const onlyPreparation = await prepare('solo-original.png', onlySource);
+      expect(onlyPreparation.optimized!.byteSize).toBeGreaterThanOrEqual(onlyPreparation.byteSize);
+      const only = fx.media.commitImport(
+        token,
+        onlyPreparation.id,
+        newItem('Solo original'),
+        'optimized_only',
+      );
+      expect(only).toMatchObject({
+        format: 'png',
+        sha256: sha256(onlySource),
+        hasOriginal: false,
+      });
+      expect(filesIn(join(mediaDir(), 'originals'))).toHaveLength(1);
+      expect(
+        readFileSync(
+          join(mediaDir(), 'files', sha256(onlySource).slice(0, 2), `${sha256(onlySource)}.png`),
+        ).equals(onlySource),
+      ).toBe(true);
     });
 
     it('can keep only the optimized copy', async () => {

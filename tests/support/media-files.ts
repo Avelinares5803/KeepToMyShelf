@@ -13,6 +13,13 @@ export async function pngImage(width: number, height: number): Promise<Buffer> {
     .toBuffer();
 }
 
+/** A large, solid PNG whose WebP copy is reliably smaller. */
+export function solidPng(width: number, height: number): Promise<Buffer> {
+  return sharp({ create: { width, height, channels: 3, background: '#476a83' } })
+    .png()
+    .toBuffer();
+}
+
 /** A JPEG stored sideways with an EXIF orientation that tells viewers to rotate it. */
 export function rotatedJpeg(width: number, height: number): Promise<Buffer> {
   return sharp({ create: { width, height, channels: 3, background: '#c33' } })

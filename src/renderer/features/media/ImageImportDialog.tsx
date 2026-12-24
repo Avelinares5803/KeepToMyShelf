@@ -27,7 +27,7 @@ interface ImageImportDialogProps {
 
 /**
  * Asks how to keep an imported image, showing what each choice takes. When the optimized
- * copy would not be smaller, it asks once more before making it.
+ * copy would not be smaller, it keeps the original bytes and explains why.
  */
 export function ImageImportDialog({
   prepared,
@@ -45,50 +45,10 @@ export function ImageImportDialog({
   );
   const [remember, setRemember] = useState(false);
   const [applyToRest, setApplyToRest] = useState(false);
-  const [askingCopy, setAskingCopy] = useState(false);
 
   const size = (bytes: number) => formatFileSize(bytes, i18n.language);
   const confirm = (chosen: ImageStorageChoice) =>
     onConfirm({ choice: chosen, remember, applyToRest });
-
-  function add() {
-    if (choice !== 'original' && optimizingSavesNothing(prepared)) setAskingCopy(true);
-    else confirm(choice);
-  }
-
-  if (askingCopy) {
-    return (
-      <Dialog open title={t('media.import.notSmallerTitle')} onClose={() => setAskingCopy(false)}>
-        <div className="form">
-          <p>{t('media.import.notSmallerQuestion')}</p>
-          <div className="form__actions">
-            <button
-              type="button"
-              className="button button--ghost"
-              autoFocus
-              onClick={() => setAskingCopy(false)}
-            >
-              {t('common.cancel')}
-            </button>
-            <button
-              type="button"
-              className="button button--ghost"
-              onClick={() => confirm('original')}
-            >
-              {t('media.import.useOriginal')}
-            </button>
-            <button
-              type="button"
-              className="button button--primary"
-              onClick={() => confirm(choice)}
-            >
-              {t('media.import.makeCopy')}
-            </button>
-          </div>
-        </div>
-      </Dialog>
-    );
-  }
 
   const source = preparedThumbnailSource(prepared.id);
   return (
@@ -116,9 +76,14 @@ export function ImageImportDialog({
             {prepared.isAnimated ? (
               <p className="muted">{t('media.import.animated')}</p>
             ) : (
-              prepared.fitsOptimizedSize && (
-                <p className="muted">{t('media.import.fits', { pixels: optimizedMaxSide })}</p>
-              )
+              <>
+                {prepared.fitsOptimizedSize && (
+                  <p className="muted">{t('media.import.fits', { pixels: optimizedMaxSide })}</p>
+                )}
+                {choice !== 'original' && optimizingSavesNothing(prepared) && (
+                  <p className="muted">{t('media.import.noSavings')}</p>
+                )}
+              </>
             )}
           </div>
         </div>
@@ -164,7 +129,12 @@ export function ImageImportDialog({
           <button type="button" className="button button--ghost" onClick={onCancel}>
             {t('common.cancel')}
           </button>
-          <button type="button" className="button button--primary" autoFocus onClick={add}>
+          <button
+            type="button"
+            className="button button--primary"
+            autoFocus
+            onClick={() => confirm(choice)}
+          >
             {t('media.import.add')}
           </button>
         </div>

@@ -176,6 +176,12 @@ export function filesForChoice(
   const { source, optimized } = written;
   if (choice === 'original') return { used: source, original: null };
   // Only animated images have no optimized copy, and they only allow 'original'.
+  if (optimized!.byteSize >= source.byteSize) {
+    return {
+      used: source,
+      original: choice === 'optimized_with_original' ? source : null,
+    };
+  }
   return { used: optimized!, original: choice === 'optimized_with_original' ? source : null };
 }
 

@@ -120,6 +120,7 @@ export function BackgroundSettings({
         gallery={gallery ?? []}
         onChange={(choice) => onChange({ key: 'background', value: choice })}
         onDelete={(background, number) => void askToDelete(background, number)}
+        onShowInFolder={(background) => window.api.backgrounds.showInFolder({ id: background.id })}
       >
         <button
           type="button"

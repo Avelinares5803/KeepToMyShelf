@@ -271,6 +271,42 @@ test('imports a background while creating a profile, which gets it', async () =>
   await expect(button('Abrir el perfil de Ana').locator('img')).toHaveCount(0);
 });
 
+test('reveals imported backgrounds from Settings, not from profile creation', async () => {
+  await openProfile('Ana');
+  await openSettings();
+  await chooseFile(await photoFile('montaña.png'));
+  await settings().getByRole('button', { name: 'Importar…', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'Añadir «montaña.png»' })
+    .getByRole('button', { name: 'Añadir', exact: true })
+    .click();
+
+  const action = settings().getByLabel('Acciones para Fondo importado 1', {
+    exact: true,
+  });
+  await expect(action).toBeVisible();
+  await app!.evaluate(({ shell }) => {
+    (globalThis as { revealedFiles?: string[] }).revealedFiles = [];
+    shell.showItemInFolder = (path: string) => {
+      (globalThis as { revealedFiles?: string[] }).revealedFiles!.push(path);
+    };
+  });
+  await action.click();
+  await settings().getByRole('button', { name: 'Mostrar en carpeta', exact: true }).click();
+  const revealedFiles = await app!.evaluate(
+    () => (globalThis as { revealedFiles?: string[] }).revealedFiles ?? [],
+  );
+  expect(revealedFiles).toHaveLength(1);
+  expect(existsSync(revealedFiles[0]!)).toBe(true);
+  await closeSettings();
+
+  await leaveProfile();
+  await button('Nuevo perfil').click();
+  await expect(
+    page.getByRole('dialog', { name: 'Nuevo perfil' }).locator('.media-file-menu'),
+  ).toHaveCount(0);
+});
+
 test('imports a background to the shared gallery; deleting it sends its users to none', async () => {
   await openProfile('Ana');
   await openSettings();

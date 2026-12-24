@@ -35,6 +35,7 @@ Los elementos tienen portada, galería de imágenes y documentos PDF (manuales, 
 2. **Confirmar** (síncrono): según la elección (`original`, `optimized_with_original` u `optimized_only`), se colocan los archivos y se escriben las filas.
 
 - **Optimizar:** se aplica la orientación EXIF, el lado mayor se reduce al máximo de Ajustes (2000 px por defecto; nunca se amplía) y se recomprime en WebP con calidad 90. Se eliminan los metadatos (EXIF, GPS). Un original guardado los conserva.
+- **La copia no reduce el tamaño** (actualizado tras la v2.1.0): las opciones `optimized_with_original` y `optimized_only` usan los bytes exactos de la fuente si el WebP ocupa lo mismo o más. La ventana lo indica bajo los tamaños; no pregunta otra vez. Con `optimized_with_original`, esos bytes se copian también a `originals`, como en cualquier imagen que conserva el original. La elección automática ya usa el original en ese caso.
 - **Imágenes animadas:** solo se pueden guardar como original.
 - **Miniaturas:** WebP de 320 y 640 px de lado mayor, con la proporción de la imagen. Las animadas muestran su primer fotograma.
 - Antes de escribir en el perfil se vuelve a comprobar el token de sesión, porque el usuario puede haber cambiado de perfil mientras sharp trabajaba.
@@ -55,6 +56,12 @@ Los elementos tienen portada, galería de imágenes y documentos PDF (manuales, 
 - **«Usar el original»** copia el original de `originals` a `files`. La copia optimizada y el original dejan de usarse y el barrido los elimina.
 - **Selector de archivos:** `media:pick-images` abre el diálogo del sistema en el proceso principal y prepara los archivos elegidos uno tras otro. Los rechazados se devuelven con su código. **La interfaz nunca recibe ni envía rutas del disco**, solo identificadores de importación.
 - `ktms-media://prepared/<id>/<320|640>` sirve las miniaturas de las importaciones aún no guardadas, solo a la sesión que las preparó.
+
+### Mostrar archivos gestionados en el Explorador
+
+- En los formularios de edición, un menú discreto de tres puntos permite mostrar en el Explorador las portadas, imágenes, documentos PDF y portadas de colecciones guardadas. En Ajustes, la galería de fondos importados ofrece la misma acción; no aparece al crear perfiles ni para fondos predeterminados.
+- La interfaz envía identificadores, nunca rutas. El proceso principal comprueba la sesión y que el archivo siga asociado al elemento o a la colección; para fondos, comprueba que la fila siga en la galería. Después resuelve la ruta con el almacén y llama a `shell.showItemInFolder`.
+- La ruta de origen no se conserva: se revela la copia gestionada por KeepToMyShelf, que es la que usa la aplicación.
 - La elección de la ventana de importación puede recordarse como preferencia del perfil (`imageImportChoice`). Con una elección recordada, si la copia optimizada no ocupa menos (o la imagen es animada) se usa el original sin preguntar.
 
 ### Mostrar las imágenes (F6-B2)

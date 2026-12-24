@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
+import type { IpcResult } from '../../../shared/ipc';
 import { preparedThumbnailSource, thumbnailSource } from '../../lib/media-url';
+import { MediaFileMenu } from './MediaFileMenu';
 import { moveImage, sameImage, toggleOriginal, type FormImage } from './media-form';
 import { useFileDrop } from './use-file-drop';
 import { useImageImport, type ImageImportOptions } from './use-image-import';
@@ -12,6 +14,7 @@ interface ImagesFieldProps extends ImageImportOptions {
   cover: FormImage | null;
   /** "Use as cover": the image becomes the cover too, and stays in the gallery. */
   onMakeCover: (image: FormImage) => void;
+  onShowInFolder?: (mediaId: number) => Promise<IpcResult<void>>;
 }
 
 /** The thumbnail of an image of the edit form, saved or only prepared. */
@@ -34,6 +37,7 @@ export function ImagesField({
   onChange,
   cover,
   onMakeCover,
+  onShowInFolder,
   ...importOptions
 }: ImagesFieldProps) {
   const { t } = useTranslation();
@@ -57,8 +61,15 @@ export function ImagesField({
             const isCover = sameImage(image, cover);
             return (
               <li key={image.key} className="image-list__item">
-                <figure className="image-tile">
+                <figure className="image-tile image-tile--managed">
                   <FormImageTile image={image} alt={t('media.images.image', { number })} />
+                  {image.source === 'existing' && onShowInFolder !== undefined && (
+                    <MediaFileMenu
+                      name={t('media.images.image', { number })}
+                      onShowInFolder={() => onShowInFolder(image.media.mediaId)}
+                      className="media-file-menu--image"
+                    />
+                  )}
                   <figcaption className="image-tile__badges">
                     {isCover && (
                       <span className="badge badge--accent">{t('media.images.cover')}</span>

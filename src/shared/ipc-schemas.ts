@@ -271,6 +271,19 @@ export const ipcInputSchemas = {
     itemId: itemIdSchema,
     mediaId: mediaIdSchema,
   }),
+  showMediaInFolder: z.discriminatedUnion('kind', [
+    z.object({
+      kind: z.literal('item'),
+      token: sessionTokenSchema,
+      itemId: itemIdSchema,
+      mediaId: mediaIdSchema,
+    }),
+    z.object({
+      kind: z.literal('collection_cover'),
+      token: sessionTokenSchema,
+      collectionId: collectionIdSchema,
+    }),
+  ]),
   discardImports: z.object({
     token: sessionTokenSchema,
     preparedIds: z.array(preparedIdSchema).max(1_000).readonly(),
@@ -319,6 +332,7 @@ export const ipcInputSchemas = {
     preparedIds: z.array(preparedIdSchema).max(1_000).readonly(),
   }),
   deleteBackground: z.object({ id: z.number().int().positive() }),
+  showBackgroundInFolder: z.object({ id: z.number().int().positive() }),
   // The dialog's file-type filter is named in the UI language, which only the UI knows.
   createBackup: z.object({ token: sessionTokenSchema, filterName: z.string().min(1).max(100) }),
   openBackupsFolder: z.undefined(),

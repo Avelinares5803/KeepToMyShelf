@@ -364,6 +364,17 @@ function ItemForm({
             token={token}
             cover={cover}
             onChange={(next) => changeMedia({ cover: next })}
+            onShowInFolder={
+              item !== null && cover?.source === 'existing'
+                ? () =>
+                    window.api.media.showInFolder({
+                      kind: 'item',
+                      token,
+                      itemId: item.id,
+                      mediaId: cover.media.mediaId,
+                    })
+                : undefined
+            }
             importChoice={imageImport.choice}
             optimizedMaxSide={imageImport.optimizedMaxSide}
             onRememberChoice={imageImport.onRemember}
@@ -655,6 +666,17 @@ function ItemForm({
               onChange={(next) => changeMedia({ images: next })}
               cover={cover}
               onMakeCover={(image) => changeMedia({ cover: image })}
+              onShowInFolder={
+                item !== null
+                  ? (mediaId) =>
+                      window.api.media.showInFolder({
+                        kind: 'item',
+                        token,
+                        itemId: item.id,
+                        mediaId,
+                      })
+                  : undefined
+              }
               importChoice={imageImport.choice}
               optimizedMaxSide={imageImport.optimizedMaxSide}
               onRememberChoice={imageImport.onRemember}
@@ -666,6 +688,17 @@ function ItemForm({
               token={token}
               documents={documents}
               onChange={changeDocuments}
+              onShowInFolder={
+                item !== null
+                  ? (mediaId) =>
+                      window.api.media.showInFolder({
+                        kind: 'item',
+                        token,
+                        itemId: item.id,
+                        mediaId,
+                      })
+                  : undefined
+              }
               errorFor={(index) => errorFor(`documents.${index}`)}
             />
           </fieldset>

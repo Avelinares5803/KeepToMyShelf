@@ -6,6 +6,26 @@ Todos los cambios importantes de KeepToMyShelf, en español y en inglés. El for
 
 ## [Unreleased]
 
+### Español
+
+#### Añadido
+
+- En los formularios de edición, un menú de tres puntos permite mostrar en el Explorador las portadas, imágenes, documentos y fondos importados que gestiona la aplicación.
+
+#### Cambiado
+
+- Si la copia optimizada ocupa lo mismo o más, las opciones optimizadas guardan el original exacto y lo indican en la ventana de importación.
+
+### English
+
+#### Added
+
+- In edit forms, a three-dot menu can show managed covers, images, documents and imported backgrounds in the file explorer.
+
+#### Changed
+
+- When the optimized copy takes the same space or more, optimized choices keep the exact original and explain this in the import window.
+
 ## [2.1.0] - 2026-12-23
 
 ### Español

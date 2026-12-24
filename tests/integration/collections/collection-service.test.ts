@@ -8,7 +8,7 @@ import type { ImageStorageChoice } from '../../../src/core/media/import-rules';
 import type { ItemKind } from '../../../src/shared/content';
 import { ipcInputSchemas } from '../../../src/shared/ipc-schemas';
 import type { ImagePlanEntry, PreparedImport } from '../../../src/shared/media';
-import { PDF_BYTES, pngImage, writeFile } from '../../support/media-files';
+import { PDF_BYTES, pngImage, solidPng, writeFile } from '../../support/media-files';
 import { createProfileFixture, type ProfileFixture } from '../../support/profile-fixture';
 
 const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
@@ -499,7 +499,7 @@ describe('CollectionService', () => {
     });
 
     it('replaces an optimized cover by its kept original', async () => {
-      const big = await pngImage(2400, 1200);
+      const big = await solidPng(2400, 1200);
       const id = fx.collections.create(token, {
         name: 'Favoritos',
         cover: prepared(await prepare('grande.png', big), 'optimized_with_original'),

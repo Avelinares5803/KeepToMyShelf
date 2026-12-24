@@ -78,6 +78,7 @@ const api: KeepToMyShelfApi = {
         files: files.map((file) => ({ name: file.name, path: webUtils.getPathForFile(file) })),
       }) as Promise<never>,
     openDocument: invoke(IpcChannels.openDocument),
+    showInFolder: invoke(IpcChannels.showMediaInFolder),
     discardImports: invoke(IpcChannels.discardImports),
     list: invoke(IpcChannels.listItemMedia),
   },
@@ -99,6 +100,7 @@ const api: KeepToMyShelfApi = {
     import: invoke(IpcChannels.importBackground),
     discardImports: invoke(IpcChannels.discardBackgroundImports),
     delete: invoke(IpcChannels.deleteBackground),
+    showInFolder: invoke(IpcChannels.showBackgroundInFolder),
   },
   backups: {
     create: invoke(IpcChannels.createBackup),

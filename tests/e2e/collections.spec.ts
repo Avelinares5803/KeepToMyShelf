@@ -82,6 +82,7 @@ test('creates a collection with a cover, refusing a repeated name', async () => 
   // The import window closes on its own; the collection's window stays open.
   await expect(importWindow).toHaveCount(0);
   await expect(form.getByRole('img', { name: 'Portada', exact: true })).toBeVisible();
+  await expect(form.locator('.media-file-menu')).toHaveCount(0);
   await form.getByRole('button', { name: 'Guardar', exact: true }).click();
 
   // A new collection opens at once.
@@ -89,6 +90,27 @@ test('creates a collection with a cover, refusing a repeated name', async () => 
   await expect(page.getByText('Esta colección está vacía.', { exact: true })).toBeVisible();
   await expect(breadcrumbs()).toContainText('Colecciones');
   await expect(breadcrumbs()).toContainText('Favoritos');
+
+  await button('Volver').click();
+  await button('Favoritos 0 elementos').click();
+  await button('Editar colección').click();
+  const edit = dialog('Editar «Favoritos»');
+  const action = edit.getByLabel('Acciones para Portada', { exact: true });
+  await expect(action).toBeVisible();
+  await app!.evaluate(({ shell }) => {
+    (globalThis as { revealedFiles?: string[] }).revealedFiles = [];
+    shell.showItemInFolder = (path: string) => {
+      (globalThis as { revealedFiles?: string[] }).revealedFiles!.push(path);
+    };
+  });
+  await action.click();
+  await edit.getByRole('button', { name: 'Mostrar en carpeta', exact: true }).click();
+  const revealedFiles = await app!.evaluate(
+    () => (globalThis as { revealedFiles?: string[] }).revealedFiles ?? [],
+  );
+  expect(revealedFiles).toHaveLength(1);
+  expect(existsSync(revealedFiles[0]!)).toBe(true);
+  await edit.getByRole('button', { name: 'Cancelar', exact: true }).click();
 
   await button('Volver').click();
   await expect(heading('Colecciones (1)')).toBeVisible();

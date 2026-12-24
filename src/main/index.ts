@@ -84,6 +84,7 @@ function startApp(): void {
     // shell.openPath asks Windows to open the file with its default program, like a double
     // click in the File Explorer.
     openWithSystem: (path) => shell.openPath(path),
+    showItemInFolder: (path) => shell.showItemInFolder(path),
   });
   // Copies left from the last run that a viewer kept open.
   media.clearOpenedDocuments();
@@ -151,6 +152,7 @@ function startApp(): void {
     sessions,
     settings,
     now,
+    showItemInFolder: (path) => shell.showItemInFolder(path),
   });
   // Imports left half-way by the last run, and files no background uses.
   backgrounds.onStartup();

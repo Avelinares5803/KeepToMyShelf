@@ -6,6 +6,7 @@ import type { PickedImports } from '../../../shared/media';
 import { errorMessage, IpcError, unwrap } from '../../lib/ipc';
 import { formatFileSize } from '../../lib/media-url';
 import { Problems } from './ImagesField';
+import { MediaFileMenu } from './MediaFileMenu';
 import { moveImage, preparedDocument, renameDocument, type FormDocument } from './media-form';
 import { useFileDrop } from './use-file-drop';
 
@@ -15,6 +16,7 @@ interface DocumentsFieldProps {
   onChange: (documents: readonly FormDocument[]) => void;
   /** The error of each document's name, by index, if any. */
   errorFor?: (index: number) => string | undefined;
+  onShowInFolder?: (mediaId: number) => Promise<IpcResult<void>>;
 }
 
 /**
@@ -27,6 +29,7 @@ export function DocumentsField({
   documents,
   onChange,
   errorFor = () => undefined,
+  onShowInFolder,
 }: DocumentsFieldProps) {
   const { t, i18n } = useTranslation();
   const id = useId();
@@ -130,6 +133,13 @@ export function DocumentsField({
                   >
                     {t('media.documents.remove')}
                   </button>
+                  {document.source === 'existing' && onShowInFolder !== undefined && (
+                    <MediaFileMenu
+                      name={document.label}
+                      onShowInFolder={() => onShowInFolder(document.media.mediaId)}
+                      className="media-file-menu--document"
+                    />
+                  )}
                 </span>
                 <FieldErrorMessage id={errorId} message={error} />
               </li>

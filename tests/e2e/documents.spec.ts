@@ -126,6 +126,40 @@ test('adds, names, orders and saves documents, and opens them in the system view
   expect(basename(opened!)).toBe('Manual de Zelda.pdf');
   expect(opened!.startsWith(join(dataDir, 'opened-documents'))).toBe(true);
   expect(existsSync(opened!)).toBe(true);
+
+  await button('Editar').click();
+  const documentAction = page.getByLabel('Acciones para Mapa del mundo', { exact: true });
+  await expect(documentAction).toBeVisible();
+  const row = page.locator('.document-list__item').first();
+  const rowBox = await row.evaluate((element) => {
+    const listBox = element.parentElement!.getBoundingClientRect();
+    const { x, y, width, height } = element.getBoundingClientRect();
+    return [x - listBox.x, y - listBox.y, width, height].map(
+      (value) => Math.round(value * 100) / 100,
+    );
+  });
+  await documentAction.scrollIntoViewIfNeeded();
+  const actionPoint = await documentAction.evaluate((element) => {
+    const { x, y, width, height } = element.getBoundingClientRect();
+    return { x: x + width / 2, y: y + height / 2 };
+  });
+  await page.mouse.move(actionPoint.x, actionPoint.y);
+  await expect
+    .poll(() =>
+      documentAction.evaluate(
+        (element) => element.ownerDocument.defaultView!.getComputedStyle(element).opacity,
+      ),
+    )
+    .toBe('1');
+  expect(
+    await row.evaluate((element) => {
+      const listBox = element.parentElement!.getBoundingClientRect();
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return [x - listBox.x, y - listBox.y, width, height].map(
+        (value) => Math.round(value * 100) / 100,
+      );
+    }),
+  ).toEqual(rowBox);
 });
 
 test('blocks saving a document without a name', async () => {

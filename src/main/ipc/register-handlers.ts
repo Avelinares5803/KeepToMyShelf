@@ -207,6 +207,11 @@ export function registerIpcHandlers({
     openDocument: createAsyncHandler(ipcInputSchemas.openDocument, ({ token, itemId, mediaId }) =>
       media.openDocument(token, itemId, mediaId),
     ),
+    showMediaInFolder: createHandler(ipcInputSchemas.showMediaInFolder, (input) =>
+      input.kind === 'item'
+        ? media.showImageInFolder(input.token, input.itemId, input.mediaId)
+        : media.showCollectionCoverInFolder(input.token, input.collectionId),
+    ),
     discardImports: createHandler(ipcInputSchemas.discardImports, ({ token, preparedIds }) =>
       media.discardImports(token, preparedIds),
     ),
@@ -267,6 +272,9 @@ export function registerIpcHandlers({
     ),
     deleteBackground: createHandler(ipcInputSchemas.deleteBackground, ({ id }) =>
       backgrounds.delete(id),
+    ),
+    showBackgroundInFolder: createHandler(ipcInputSchemas.showBackgroundInFolder, ({ id }) =>
+      backgrounds.showInFolder(id),
     ),
     createBackup: createAsyncHandler(
       ipcInputSchemas.createBackup,

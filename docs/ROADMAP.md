@@ -135,7 +135,7 @@ Toda la F6 está implementada; el detalle técnico está en el [ADR 0005](adr/00
 
   Tendrá una casilla «Recordar mi elección», y la opción por defecto se podrá cambiar en Ajustes. Si la imagen ya es más pequeña que el límite, la ventana lo indica, porque optimizar no aporta nada.
 
-  **Cuando optimizar no reduce el archivo** (acordado el 2026-10-31): la ventana muestra el tamaño del original y el de la copia optimizada. Si la copia no ocupa menos, pregunta «La imagen no se puede optimizar más. ¿Hacer la copia igualmente?», con tres botones: «No, usar la original», «Sí, hacer la copia» y «Cancelar».
+  **Cuando optimizar no reduce el archivo** (revisado tras la v2.1.0): las opciones optimizadas guardan los bytes exactos del original si la copia no ocupa menos, y la ventana lo avisa bajo los tamaños. La opción 2 también conserva esos bytes en `originals`; la opción 3 solo los guarda como archivo usado. La elección automática sigue usando el original sin preguntar.
 
 - **Optimizar** significa reducir la imagen al tamaño máximo y recomprimirla en **WebP de alta calidad**:
   - **2000 px** de lado mayor para portadas y galería;
@@ -171,6 +171,11 @@ Toda la F6 está implementada; el detalle técnico está en el [ADR 0005](adr/00
   - Con portada, se muestra la imagen con el título debajo, de forma discreta.
   - Sin portada, solo el título, sin imagen ficticia.
   - Nunca se cargan los originales a máxima resolución en la cuadrícula.
+
+**Mejoras acordadas y entregadas tras la v2.1.0:**
+
+- En edición de elementos y colecciones, y en Ajustes para los fondos importados, un menú de tres puntos siempre visible con poca opacidad permite mostrar el archivo gestionado en el Explorador. En imágenes y portadas se ancla fuera de la esquina superior derecha sin ocupar espacio; en documentos queda al final de la fila. Hover y foco solo cambian la opacidad, no el flujo ni las dimensiones. No aparece en fichas de solo lectura, bibliotecas, el visor ni el selector al crear perfiles.
+- No se conserva ni se envía la ruta de origen. La UI envía identificadores por IPC; el proceso principal comprueba la asociación y resuelve la copia gestionada.
 
 **Entregas (acordadas el 2026-10-31):**
 

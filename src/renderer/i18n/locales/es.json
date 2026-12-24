@@ -813,6 +813,8 @@
     }
   },
   "media": {
+    "fileActions": "Acciones para {{name}}",
+    "showInFolder": "Mostrar en carpeta",
     "drop": {
       "notFiles": "Solo se pueden soltar archivos guardados en el equipo. Si la imagen viene de un navegador, guárdala antes y suéltala desde la carpeta."
     },
@@ -886,16 +888,13 @@
       "originalSize": "Original: {{size}} · {{width}} × {{height}} px",
       "optimizedSize": "Copia optimizada: {{size}} · {{width}} × {{height}} px",
       "fits": "La imagen ya mide como mucho {{pixels}} px de lado mayor: optimizarla solo la recomprime.",
+      "noSavings": "No se editará la imagen: se guardará el original exacto porque la copia no ocupa menos.",
       "animated": "Es una imagen animada: solo se puede guardar como original, para no perder la animación.",
       "remember": "Recordar mi elección",
       "rememberHint": "Puedes cambiar esta elección en Ajustes.",
       "applyToRest_one": "Usar esta elección para la otra imagen",
       "applyToRest_other": "Usar esta elección para las otras {{count}} imágenes",
-      "add": "Añadir",
-      "notSmallerTitle": "La imagen no se puede optimizar más",
-      "notSmallerQuestion": "La copia optimizada no ocupa menos que el original. ¿Hacer la copia igualmente?",
-      "useOriginal": "No, usar la original",
-      "makeCopy": "Sí, hacer la copia"
+      "add": "Añadir"
     }
   },
   "errors": {
@@ -993,6 +992,7 @@
       "label_too_long": "El nombre del documento no puede tener más de 200 caracteres.",
       "label_invalid_characters": "El nombre del documento contiene caracteres no válidos.",
       "file_missing": "No se encuentra el archivo en la carpeta de la biblioteca.",
+      "not_in_collection": "La portada ya no está en esta colección.",
       "open_failed": "No se ha podido abrir el documento con el programa del sistema. Comprueba que tienes instalado un visor de PDF.",
       "no_original": "Esa imagen no conserva su original.",
       "original_missing": "No se encuentra el original de esa imagen en la carpeta de originales."
@@ -1053,7 +1053,8 @@
       "csv_invalid_added_on": "Escribe el día como AAAA-MM-DD."
     },
     "background": {
-      "not_found": "Ese fondo ya no existe."
+      "not_found": "Ese fondo ya no existe.",
+      "file_missing": "No se encuentra el archivo en la carpeta de fondos."
     },
     "settings": {
       "invalid_value": "Ese valor no es válido."

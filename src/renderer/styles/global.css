@@ -2252,6 +2252,10 @@ h1 {
   margin: 0;
 }
 
+.image-tile--managed {
+  position: relative;
+}
+
 .image-tile__image {
   display: block;
   max-width: 10rem;
@@ -2277,6 +2281,95 @@ h1 {
   align-items: center;
   gap: 0.25rem 0.5rem;
   max-width: 12rem;
+}
+
+.media-file-menu {
+  position: relative;
+  color: var(--color-text);
+}
+
+.media-file-menu__trigger {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: inherit;
+  opacity: 0.65;
+  cursor: pointer;
+  list-style: none;
+  transition: opacity 120ms ease;
+}
+
+.media-file-menu__trigger::-webkit-details-marker {
+  display: none;
+}
+
+.media-file-menu__trigger:hover,
+.media-file-menu__trigger:focus-visible,
+.media-file-menu[open] > .media-file-menu__trigger {
+  opacity: 1;
+}
+
+.media-file-menu__trigger:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.media-file-menu__panel {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  right: 0;
+  z-index: 10;
+  display: grid;
+  min-width: max-content;
+  gap: 0.35rem;
+  padding: 0.4rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow: 0 0.5rem 1.25rem rgb(0 0 0 / 20%);
+}
+
+.media-file-menu__panel button {
+  padding: 0.4rem 0.6rem;
+  border: 0;
+  border-radius: calc(var(--radius) / 2);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.media-file-menu__panel button:hover,
+.media-file-menu__panel button:focus-visible {
+  background: var(--color-bg);
+}
+
+.media-file-menu__error {
+  max-width: 18rem;
+  margin: 0;
+  color: var(--color-danger);
+  white-space: normal;
+}
+
+.media-file-menu--image,
+.media-file-menu--background {
+  position: absolute;
+  z-index: 3;
+}
+
+.media-file-menu--image {
+  top: -1rem;
+  right: -1rem;
+}
+
+.media-file-menu--background {
+  top: -0.9rem;
+  right: -0.9rem;
 }
 
 /* Documents of an item: a list of names, each editable in the form. */
@@ -2322,6 +2415,10 @@ h1 {
   display: flex;
   align-items: center;
   gap: 0.25rem 0.5rem;
+}
+
+.media-file-menu--document {
+  display: inline-flex;
 }
 
 .document-links {

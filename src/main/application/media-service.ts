@@ -61,6 +61,8 @@ export interface MediaServiceDeps {
    * when it worked (like Electron's `shell.openPath`).
    */
   readonly openWithSystem: (path: string) => Promise<string>;
+  /** Shows a managed file in the system file explorer. */
+  readonly showItemInFolder: (path: string) => void;
 }
 
 /**
@@ -421,6 +423,50 @@ export class MediaService implements MediaForItems, MediaForCollections {
     return row === undefined ? null : toAttachment(this.store(session), row);
   }
 
+  /** Shows an image owned by an item's cover or gallery in the file explorer. */
+  showImageInFolder(token: string, itemId: number, mediaId: number): void {
+    const session = this.deps.sessions.require(token);
+    const row = session.db
+      .prepare(
+        `SELECT f.sha256, f.format FROM item i JOIN media_file f ON f.id = ?
+         WHERE i.id = ? AND f.kind = 'image' AND f.store = 'files'
+           AND (i.cover_media_id = f.id OR EXISTS (
+             SELECT 1 FROM item_media im WHERE im.item_id = i.id AND im.media_id = f.id
+           ))`,
+      )
+      .get(mediaId, itemId) as Pick<FileRow, 'sha256' | 'format'> | undefined;
+    if (row === undefined) {
+      throw new NotFoundError('media.not_attached', `Item ${itemId} has no image ${mediaId}`);
+    }
+    this.showStoredFile(this.store(session), row.sha256, row.format);
+  }
+
+  /** Shows a collection's stored cover in the file explorer. */
+  showCollectionCoverInFolder(token: string, collectionId: number): void {
+    const session = this.deps.sessions.require(token);
+    const collection = session.db
+      .prepare('SELECT cover_media_id FROM collection WHERE id = ?')
+      .get(collectionId) as { cover_media_id: number | null } | undefined;
+    if (collection === undefined) {
+      throw new NotFoundError('collection.not_found', `Collection ${collectionId} is gone`);
+    }
+    if (collection.cover_media_id === null) {
+      throw new NotFoundError('media.not_in_collection', `Collection ${collectionId} has no cover`);
+    }
+    const row = session.db
+      .prepare(
+        "SELECT sha256, format FROM media_file WHERE id = ? AND kind = 'image' AND store = 'files'",
+      )
+      .get(collection.cover_media_id) as Pick<FileRow, 'sha256' | 'format'> | undefined;
+    if (row === undefined) {
+      throw new NotFoundError(
+        'media.not_in_collection',
+        `Collection ${collectionId} has no stored cover`,
+      );
+    }
+    this.showStoredFile(this.store(session), row.sha256, row.format);
+  }
+
   /** Checks a new cover or gallery image and finds its files, without copying anything. */
   private resolveImage(
     token: string,
@@ -571,6 +617,7 @@ export class MediaService implements MediaForItems, MediaForCollections {
     if (row === undefined) {
       throw new NotFoundError('media.not_attached', `Item ${itemId} has no document ${mediaId}`);
     }
+
     const stored = this.store(session).filePath('files', row.sha256, row.format);
     if (!existsSync(stored)) {
       throw new NotFoundError('media.file_missing', `${stored} was deleted`);
@@ -587,6 +634,12 @@ export class MediaService implements MediaForItems, MediaForCollections {
     if (failure !== '') {
       throw new AppError('media.open_failed', `Could not open ${copy}: ${failure}`);
     }
+  }
+
+  private showStoredFile(store: MediaStore, sha256: string, format: MediaFormat): void {
+    const path = store.filePath('files', sha256, format);
+    if (!existsSync(path)) throw new NotFoundError('media.file_missing', `${path} was deleted`);
+    this.deps.showItemInFolder(path);
   }
 
   /**
@@ -639,7 +692,16 @@ export class MediaService implements MediaForItems, MediaForCollections {
     const place = (file: PreparedFile, storeName: MediaStoreName) =>
       store.place(file.path, store.filePath(storeName, file.sha256, file.format));
     place(used, 'files');
-    if (original !== null) place(original, 'originals');
+    if (original !== null) {
+      if (original.path === used.path) {
+        store.copyIn(
+          store.filePath('files', used.sha256, used.format),
+          store.filePath('originals', original.sha256, original.format),
+        );
+      } else {
+        place(original, 'originals');
+      }
+    }
     if (summary.kind === 'image') {
       for (const [size, path] of preparation.thumbnails) {
         store.place(path, store.thumbnailPath(used.sha256, size));

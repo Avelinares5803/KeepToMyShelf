@@ -33,6 +33,8 @@ export interface BackgroundServiceDeps {
   readonly sessions: SessionManager;
   readonly settings: SettingsService;
   readonly now: () => Date;
+  /** Shows a managed file in the system file explorer. */
+  readonly showItemInFolder: (path: string) => void;
 }
 
 /** An import waiting in backgrounds/.tmp until the user confirms how to keep it. */
@@ -127,7 +129,16 @@ export class BackgroundService {
     const place = (file: PreparedFile, storeName: MediaStoreName) =>
       this.store.place(file.path, this.store.filePath(storeName, file.sha256, file.format));
     place(used, 'files');
-    if (original !== null) place(original, 'originals');
+    if (original !== null) {
+      if (original.path === used.path) {
+        this.store.copyIn(
+          this.store.filePath('files', used.sha256, used.format),
+          this.store.filePath('originals', original.sha256, original.format),
+        );
+      } else {
+        place(original, 'originals');
+      }
+    }
     for (const [size, path] of preparation.thumbnails) {
       this.store.place(path, this.store.thumbnailPath(used.sha256, size));
     }
@@ -186,6 +197,21 @@ export class BackgroundService {
       settings.resetBackground(backgroundId);
     })();
     this.sweep();
+  }
+
+  /** Shows an imported background in the file explorer. */
+  showInFolder(backgroundId: number): void {
+    const row = this.deps.appDb
+      .prepare("SELECT sha256, format FROM background_file WHERE id = ? AND store = 'files'")
+      .get(backgroundId) as Pick<BackgroundRow, 'sha256' | 'format'> | undefined;
+    if (row === undefined) {
+      throw new NotFoundError('background.not_found', `Background ${backgroundId} is gone`);
+    }
+    const path = this.store.filePath('files', row.sha256, row.format);
+    if (!existsSync(path)) {
+      throw new NotFoundError('background.file_missing', `${path} was deleted`);
+    }
+    this.deps.showItemInFolder(path);
   }
 
   /** Called when the app starts: drops imports left half-way and files nothing uses. */

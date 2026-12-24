@@ -3,6 +3,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readdirSync,
+  readFileSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -176,8 +177,64 @@ test('sets the cover apart from the gallery, also from a gallery image', async (
   expect(stored('.tmp')).toEqual([]);
   await expect(page.getByRole('img', { name: 'Portada de «Chrono Trigger»' })).toBeVisible();
 
+  // These controls exist only in the edit form. Hovering does not move the gallery tiles.
+  await button('Editar').click();
+  await expect(page.locator('.media-file-menu')).toHaveCount(3);
+  const galleryAction = page.getByLabel('Acciones para Imagen 1', { exact: true });
+  const itemBoxes = () =>
+    page.locator('.image-list').evaluate((list) => {
+      const listBox = list.getBoundingClientRect();
+      return [...list.querySelectorAll('.image-list__item')].map((item) => {
+        const { x, y, width, height } = item.getBoundingClientRect();
+        return [x - listBox.x, y - listBox.y, width, height].map(
+          (value) => Math.round(value * 100) / 100,
+        );
+      });
+    });
+  const before = await itemBoxes();
+  const actionBox = await galleryAction.evaluate((element) => {
+    const frame = element.closest('.image-tile')!;
+    const { x, y, width, height } = element.getBoundingClientRect();
+    const frameBox = frame.getBoundingClientRect();
+    return [x - frameBox.x, y - frameBox.y, width, height].map(
+      (value) => Math.round(value * 100) / 100,
+    );
+  });
+  await galleryAction.hover();
+  await expect
+    .poll(() =>
+      galleryAction.evaluate(
+        (element) => element.ownerDocument.defaultView!.getComputedStyle(element).opacity,
+      ),
+    )
+    .toBe('1');
+  expect(
+    await galleryAction.evaluate((element) => {
+      const frame = element.closest('.image-tile')!;
+      const { x, y, width, height } = element.getBoundingClientRect();
+      const frameBox = frame.getBoundingClientRect();
+      return [x - frameBox.x, y - frameBox.y, width, height].map(
+        (value) => Math.round(value * 100) / 100,
+      );
+    }),
+  ).toEqual(actionBox);
+  expect(await itemBoxes()).toEqual(before);
+
+  await app!.evaluate(({ shell }) => {
+    (globalThis as { revealedFiles?: string[] }).revealedFiles = [];
+    shell.showItemInFolder = (path: string) => {
+      (globalThis as { revealedFiles?: string[] }).revealedFiles!.push(path);
+    };
+  });
+  await galleryAction.click();
+  await page.getByRole('button', { name: 'Mostrar en carpeta', exact: true }).click();
+  const revealedFiles = await app!.evaluate(
+    () => (globalThis as { revealedFiles?: string[] }).revealedFiles ?? [],
+  );
+  expect(revealedFiles).toHaveLength(1);
+  expect(existsSync(revealedFiles[0]!)).toBe(true);
+
   // Removing the cover leaves the gallery as it was.
-  await page.getByRole('button', { name: 'Editar', exact: true }).click();
   await button('Quitar portada').click();
   await expect(button('Añadir portada')).toBeVisible();
   await button('Guardar').click();
@@ -246,7 +303,7 @@ async function cancelImportAndLeave(fileName: string): Promise<void> {
   await expect(heading('Videojuegos (0)')).toBeVisible();
 }
 
-test('asks before making an optimized copy that would not be smaller', async () => {
+test('keeps the exact original when an optimized copy would take more space', async () => {
   // Already a tiny WebP: the high-quality copy would take more space.
   const tiny = await sharp(await photoPng(300, 300))
     .webp({ quality: 1 })
@@ -256,17 +313,22 @@ test('asks before making an optimized copy that would not be smaller', async () 
 
   const dialog = importDialog('comprimida.webp');
   await dialog.getByRole('radio', { name: 'Usar solo la copia optimizada', exact: true }).check();
+  await expect(dialog).toContainText(
+    'No se editará la imagen: se guardará el original exacto porque la copia no ocupa menos.',
+  );
   await dialog.getByRole('button', { name: 'Añadir', exact: true }).click();
 
-  const question = page.getByRole('dialog', { name: 'La imagen no se puede optimizar más' });
-  await expect(question.getByRole('button', { name: 'Cancelar', exact: true })).toBeFocused();
-  await question.getByRole('button', { name: 'No, usar la original', exact: true }).click();
   await expect(page.getByRole('img', { name: 'Imagen 1', exact: true })).toBeVisible();
 
   await button('Guardar').click();
   await expect(heading('Chrono Trigger')).toBeVisible();
-  expect(stored('files')).toEqual([expect.stringMatching(/\.webp$/)]);
+  const [storedFile] = stored('files');
+  expect(storedFile).toMatch(/\.webp$/);
   expect(stored('originals')).toEqual([]);
+  const [profile] = readdirSync(join(dataDir, 'profiles'));
+  expect(
+    readFileSync(join(dataDir, 'profiles', profile!, 'media', 'files', storedFile!)).equals(tiny),
+  ).toBe(true);
 });
 
 test('reports files that cannot be added, and adds the rest', async () => {

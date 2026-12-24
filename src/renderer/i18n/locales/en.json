@@ -813,6 +813,8 @@
     }
   },
   "media": {
+    "fileActions": "Actions for {{name}}",
+    "showInFolder": "Show in folder",
     "drop": {
       "notFiles": "Only files saved on this computer can be dropped. If the image comes from a web browser, save it first and drop it from its folder."
     },
@@ -886,16 +888,13 @@
       "originalSize": "Original: {{size}} · {{width}} × {{height}} px",
       "optimizedSize": "Optimized copy: {{size}} · {{width}} × {{height}} px",
       "fits": "The image is already at most {{pixels}} px on its longest side: optimizing it only recompresses it.",
+      "noSavings": "The image will not be edited: the exact original will be kept because the copy is not smaller.",
       "animated": "This is an animated image: it can only be kept as the original, so the animation is not lost.",
       "remember": "Remember my choice",
       "rememberHint": "You can change this choice in Settings.",
       "applyToRest_one": "Use this choice for the other image",
       "applyToRest_other": "Use this choice for the other {{count}} images",
-      "add": "Add",
-      "notSmallerTitle": "The image cannot be optimized further",
-      "notSmallerQuestion": "The optimized copy does not take less space than the original. Make the copy anyway?",
-      "useOriginal": "No, use the original",
-      "makeCopy": "Yes, make the copy"
+      "add": "Add"
     }
   },
   "errors": {
@@ -993,6 +992,7 @@
       "label_too_long": "The document name cannot be longer than 200 characters.",
       "label_invalid_characters": "The document name contains invalid characters.",
       "file_missing": "The file is not in the library folder any more.",
+      "not_in_collection": "The cover is no longer in this collection.",
       "open_failed": "The document could not be opened with the system's program. Check that a PDF viewer is installed.",
       "no_original": "That image does not keep its original.",
       "original_missing": "The original of that image is not in the originals folder."
@@ -1053,7 +1053,8 @@
       "csv_invalid_added_on": "Write the day as YYYY-MM-DD."
     },
     "background": {
-      "not_found": "That background no longer exists."
+      "not_found": "That background no longer exists.",
+      "file_missing": "The file is not in the backgrounds folder any more."
     },
     "settings": {
       "invalid_value": "That value is not valid."

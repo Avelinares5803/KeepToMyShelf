@@ -1,8 +1,10 @@
 import { useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ImportedBackground } from '../../../shared/backgrounds';
+import type { IpcResult } from '../../../shared/ipc';
 import { BACKGROUND_PRESETS, type BackgroundChoice } from '../../../shared/settings';
 import { backgroundThumbnailSource } from '../../lib/media-url';
+import { MediaFileMenu } from '../media/MediaFileMenu';
 import { PRESET_SOURCES } from './presets';
 
 interface BackgroundPickerProps {
@@ -12,6 +14,8 @@ interface BackgroundPickerProps {
   onChange: (choice: BackgroundChoice) => void;
   /** When given, imported backgrounds offer to be deleted. `number` is their visible number. */
   onDelete?: (background: ImportedBackground, number: number) => void;
+  /** When given, imported backgrounds can be shown in their managed folder. */
+  onShowInFolder?: (background: ImportedBackground) => Promise<IpcResult<void>>;
   /** A last tile, e.g. the button that imports backgrounds. */
   children?: ReactNode;
 }
@@ -28,6 +32,7 @@ export function BackgroundPicker({
   gallery,
   onChange,
   onDelete,
+  onShowInFolder,
   children,
 }: BackgroundPickerProps) {
   const { t } = useTranslation();
@@ -39,6 +44,7 @@ export function BackgroundPicker({
     choice: BackgroundChoice,
     label: string,
     preview: ReactNode,
+    menu?: ReactNode,
     action?: ReactNode,
   ) => {
     const checked = sameChoice(choice, value);
@@ -57,6 +63,7 @@ export function BackgroundPicker({
           <span className="background-option__preview">{preview}</span>
           <span className="background-option__name">{label}</span>
         </label>
+        {menu}
         {action}
       </li>
     );
@@ -89,6 +96,13 @@ export function BackgroundPicker({
             ) : (
               <img src={thumbnail.src} srcSet={thumbnail.srcSet} alt="" loading="lazy" />
             ),
+            onShowInFolder && !background.isMissing ? (
+              <MediaFileMenu
+                name={t('background.imported', { number })}
+                onShowInFolder={() => onShowInFolder(background)}
+                className="media-file-menu--background"
+              />
+            ) : undefined,
             onDelete && (
               <button
                 type="button"

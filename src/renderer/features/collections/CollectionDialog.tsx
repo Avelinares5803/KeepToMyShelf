@@ -125,6 +125,19 @@ export function CollectionDialog({
               token={token}
               cover={cover}
               onChange={changeCover}
+              onShowInFolder={
+                collection !== null &&
+                savedCover?.source === 'existing' &&
+                cover?.source === 'existing' &&
+                cover.media.mediaId === savedCover.media.mediaId
+                  ? () =>
+                      window.api.media.showInFolder({
+                        kind: 'collection_cover',
+                        token,
+                        collectionId: collection.id,
+                      })
+                  : undefined
+              }
               importChoice={imageImport.importChoice}
               optimizedMaxSide={imageImport.optimizedMaxSide}
               onRememberChoice={imageImport.onRememberChoice}

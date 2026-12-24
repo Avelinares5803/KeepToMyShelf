@@ -7,7 +7,14 @@ import { AppError } from '../../../src/core/errors';
 import type { ImageStorageChoice } from '../../../src/core/media/import-rules';
 import type { ImportedBackground } from '../../../src/shared/backgrounds';
 import { NO_BACKGROUND } from '../../../src/shared/settings';
-import { animatedGif, PDF_BYTES, pngImage, SVG_BYTES, writeFile } from '../../support/media-files';
+import {
+  animatedGif,
+  PDF_BYTES,
+  pngImage,
+  solidPng,
+  SVG_BYTES,
+  writeFile,
+} from '../../support/media-files';
 import { createProfileFixture, type ProfileFixture } from '../../support/profile-fixture';
 
 const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
@@ -58,7 +65,7 @@ describe('BackgroundService', () => {
     beaId = fx.profiles.create({ name: 'Bea' }).profile.id;
     // A small optimized size keeps the test images small.
     fx.settings.setGlobal({ key: 'backgroundMaxSide', value: 1920 });
-    widePng ??= await pngImage(2400, 1200);
+    widePng ??= await solidPng(2400, 1200);
   });
 
   afterEach(() => {
@@ -164,6 +171,21 @@ describe('BackgroundService', () => {
       expect(filesIn('originals')).toEqual([]);
     });
 
+    it('keeps the exact source in both folders when the optimized copy is not smaller', async () => {
+      const source = await pngImage(2400, 1200);
+      const { prepared } = await pick('sin-ahorro.png', source);
+      expect(prepared[0]!.optimized!.byteSize).toBeGreaterThanOrEqual(prepared[0]!.byteSize);
+
+      const background = fx.backgrounds.commitImport(prepared[0]!.id, 'optimized_with_original');
+      const hash = sha256(source);
+      const usedPath = join(dir(), 'files', hash.slice(0, 2), `${hash}.png`);
+      const originalPath = join(dir(), 'originals', hash.slice(0, 2), `${hash}.png`);
+
+      expect(background).toMatchObject({ format: 'png', sha256: hash, hasOriginal: true });
+      expect(readFileSync(usedPath).equals(source)).toBe(true);
+      expect(readFileSync(originalPath).equals(source)).toBe(true);
+    });
+
     it('keeps animated images only as the original', async () => {
       const gif = await animatedGif(40, 20);
       const { prepared } = await pick('animado.gif', gif);
@@ -243,6 +265,19 @@ describe('BackgroundService', () => {
       rmSync(join(dir(), 'files'), { recursive: true });
 
       expect(fx.backgrounds.list()[0]).toMatchObject({ id: background.id, isMissing: true });
+    });
+
+    it('shows an existing background in its managed folder and reports missing files', async () => {
+      const background = await importBackground('playa.png', widePng);
+      const path = join(dir(), 'files', sha256(widePng).slice(0, 2), `${sha256(widePng)}.png`);
+
+      fx.backgrounds.showInFolder(background.id);
+      expect(fx.revealedFiles).toEqual([path]);
+
+      rmSync(path);
+      await expectCode(() => fx.backgrounds.showInFolder(background.id), 'background.file_missing');
+      await expectCode(() => fx.backgrounds.showInFolder(999), 'background.not_found');
+      expect(fx.revealedFiles).toEqual([path]);
     });
   });
 

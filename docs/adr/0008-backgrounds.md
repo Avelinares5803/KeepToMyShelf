@@ -35,6 +35,7 @@ Se reutiliza `MediaStore`, así que los nombres, las subcarpetas y la escritura 
   - La misma imagen importada dos veces devuelve el fondo que ya existe.
 - **El token es opcional:** solo indica qué preferencias se aplican al preparar (las del perfil abierto o, sin perfil, las globales). Las importaciones no pertenecen a ningún perfil, así que abrir o cerrar uno no las descarta. Se descartan al cancelar la ventana o al arrancar la app.
 - **Lo común con las portadas** (detectar el formato por el contenido, comprobar el tamaño, optimizar, hacer miniaturas, escribir la preparación y elegir los archivos según la opción) se sacó de `MediaService` a `infrastructure/media/prepared-import.ts`. Los dos servicios lo usan.
+- Si la copia WebP ocupa lo mismo o más que la fuente, las opciones optimizadas guardan los bytes exactos del original; el diálogo avisa de que no se editará la imagen. La opción «Mostrar en carpeta» de Ajustes abre la copia gestionada, nunca una ruta de origen.
 - **La base de datos manda:** borrar quita la fila y después un barrido elimina los originales sin copia y los archivos y miniaturas sin fila. Solo se tocan archivos con nombre de archivo guardado.
 
 ### Preferencias

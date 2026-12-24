@@ -63,6 +63,7 @@ export const IpcChannels = {
   pickDocuments: 'media:pick-documents',
   prepareDroppedFiles: 'media:prepare-dropped',
   openDocument: 'media:open-document',
+  showMediaInFolder: 'media:show-in-folder',
   discardImports: 'media:discard-imports',
   listItemMedia: 'media:list',
   listCollections: 'collections:list',
@@ -80,6 +81,7 @@ export const IpcChannels = {
   importBackground: 'backgrounds:import',
   discardBackgroundImports: 'backgrounds:discard-imports',
   deleteBackground: 'backgrounds:delete',
+  showBackgroundInFolder: 'backgrounds:show-in-folder',
   createBackup: 'backups:create',
   openBackupsFolder: 'backups:open-folder',
   getScheduledBackups: 'backups:get-scheduled',
@@ -232,6 +234,8 @@ export interface KeepToMyShelfApi {
      * document is opened, so the stored file is never changed by the viewer.
      */
     openDocument(input: IpcInput<'openDocument'>): Promise<IpcResult<void>>;
+    /** Shows a stored item image or collection cover in the file explorer. */
+    showInFolder(input: IpcInput<'showMediaInFolder'>): Promise<IpcResult<void>>;
     discardImports(input: IpcInput<'discardImports'>): Promise<IpcResult<void>>;
     list(input: IpcInput<'listItemMedia'>): Promise<IpcResult<ItemMedia>>;
   };
@@ -269,6 +273,8 @@ export interface KeepToMyShelfApi {
     discardImports(input: IpcInput<'discardBackgroundImports'>): Promise<IpcResult<void>>;
     /** Deletes it; every preference that used it goes back to no background. */
     delete(input: IpcInput<'deleteBackground'>): Promise<IpcResult<void>>;
+    /** Shows an imported background in the file explorer. */
+    showInFolder(input: IpcInput<'showBackgroundInFolder'>): Promise<IpcResult<void>>;
   };
   backups: {
     /**

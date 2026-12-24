@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { IpcResult } from '../../../shared/ipc';
 import { ImageIcon } from '../../components/icons';
 import { FormImageTile, Problems } from './ImagesField';
+import { MediaFileMenu } from './MediaFileMenu';
 import { withOriginalToggled, type FormImage } from './media-form';
 import { useFileDrop } from './use-file-drop';
 import { useImageImport, type ImageImportOptions } from './use-image-import';
@@ -14,6 +16,8 @@ interface CoverFieldProps extends ImageImportOptions {
   extraActions?: ReactNode;
   /** An image can also be dropped on the field from the file explorer. */
   acceptDrops?: boolean;
+  /** Present only for a saved cover that can be revealed in its managed folder. */
+  onShowInFolder?: () => Promise<IpcResult<void>>;
 }
 
 /**
@@ -26,6 +30,7 @@ export function CoverField({
   onChange,
   extraActions,
   acceptDrops = false,
+  onShowInFolder,
   ...importOptions
 }: CoverFieldProps) {
   const { t } = useTranslation();
@@ -65,8 +70,15 @@ export function CoverField({
         </>
       ) : (
         <div className="image-list__item">
-          <figure className="image-tile">
+          <figure className="image-tile image-tile--managed">
             <FormImageTile image={cover} alt={t('media.cover.current')} />
+            {cover.source === 'existing' && onShowInFolder !== undefined && (
+              <MediaFileMenu
+                name={t('media.cover.current')}
+                onShowInFolder={onShowInFolder}
+                className="media-file-menu--image"
+              />
+            )}
             <figcaption className="image-tile__badges">
               {cover.source === 'prepared' && (
                 <span className="badge">{t('media.images.new')}</span>

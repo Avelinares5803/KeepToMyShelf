@@ -6,6 +6,8 @@ Todos los cambios importantes de KeepToMyShelf, en español y en inglés. El for
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-24
+
 ### Español
 
 #### Añadido
@@ -316,7 +318,8 @@ First published version.
 - The window **opens as it was closed** (size, position, maximized or full screen). **Full screen** with F11 or a button.
 - **Installer** for Windows 10 and 11, per user and with no administrator rights, and a **portable version** in a `.zip` that keeps its data next to the `.exe`.
 
-[Unreleased]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v2.0.3...v2.1.0
 [2.0.3]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v2.0.2...v2.0.3
 [2.0.2]: https://github.com/Avelinares5803/KeepToMyShelf/compare/v2.0.1...v2.0.2
